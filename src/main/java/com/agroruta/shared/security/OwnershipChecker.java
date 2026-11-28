@@ -7,7 +7,9 @@ import org.springframework.stereotype.Component;
  * Verifica que el usuario autenticado sea dueño del recurso solicitado.
  * Crop:   Finca (agricultorId) -> Lote (fincaId) -> Siembra (loteId) -> Cosecha, Fumigación, Actividad.
  * Worker: Trabajador y Cargo (agricultorId); Jornal, Nómina -> Trabajador; Pago -> Nómina.
- * Se usa desde @PreAuthorize("@ownership.xxx(#id, authentication)").
+ * Regla única de AgroRuta: todo id de un dato de la finca que llega en la URL se revisa aquí, desde
+ * @PreAuthorize("@ownership.xxx(#id, authentication)") en el controlador (lo comprueba PermisosTest).
+ * Las listas no llevan id: el caso de uso recibe el id de quien inició sesión y solo trae lo suyo.
  * Si el recurso no existe o no es del usuario, devuelve false (403).
  * El Administrador siempre tiene acceso.
  * Cada verificación es una sola consulta ({@link ConsultaPropiedad}).
@@ -89,6 +91,10 @@ public class OwnershipChecker {
 
     public boolean ventaPropia(Long ventaId, Authentication auth) {
         return propio(Recurso.VENTA, ventaId, auth);
+    }
+
+    public boolean movimientoPropio(Long movimientoId, Authentication auth) {
+        return propio(Recurso.MOVIMIENTO_INVENTARIO, movimientoId, auth);
     }
 
     public boolean programadaPropia(Long programadaId, Authentication auth) {

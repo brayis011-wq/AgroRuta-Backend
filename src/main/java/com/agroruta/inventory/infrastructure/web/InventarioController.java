@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
@@ -85,6 +86,7 @@ public class InventarioController {
     }
 
     @DeleteMapping("/movements/{id}")
+    @PreAuthorize("@ownership.movimientoPropio(#id, authentication)")
     public ResponseEntity<Void> eliminar(@PathVariable Long id, Authentication auth) {
         inventario.eliminarMovimiento(CurrentUser.id(auth), id);
         return ResponseEntity.noContent().build();

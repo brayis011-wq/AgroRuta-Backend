@@ -51,6 +51,9 @@ public class ConsultaPropiedadJdbc implements ConsultaPropiedad {
                 "SELECT COUNT(*) FROM gastos_finca g JOIN fincas f ON f.id = g.finca_id WHERE g.id = ? AND f.agricultor_id = ?");
         CONSULTAS.put(Recurso.VENTA, "SELECT COUNT(*) FROM ventas v WHERE v.id = ? AND v.agricultor_id = ?");
         CONSULTAS.put(Recurso.ACTIVIDAD_PROGRAMADA, "SELECT COUNT(*) FROM actividades_programadas x" + HASTA_FINCA);
+        CONSULTAS.put(
+                Recurso.MOVIMIENTO_INVENTARIO,
+                "SELECT COUNT(*) FROM movimientos_inventario m WHERE m.id = ? AND m.agricultor_id = ?");
     }
 
     private final JdbcTemplate jdbc;

@@ -135,6 +135,15 @@ class ConsultasConBaseRealTest extends ConBaseReal {
                         siembra,
                         DIA,
                         LocalDateTime.now()));
+        long insumo = jdbc.queryForObject("SELECT MIN(id) FROM insumos_agricolas", Long.class);
+        ids.put(
+                Recurso.MOVIMIENTO_INVENTARIO,
+                insertar(
+                        "INSERT INTO movimientos_inventario (agricultor_id, agricultural_input_id, tipo, cantidad, fecha, creado_en) VALUES (?, ?, 'COMPRA', 1000, ?, ?)",
+                        ana,
+                        insumo,
+                        DIA,
+                        LocalDateTime.now()));
     }
 
     // ── propiedad ───────────────────────────────────────────────────────────
