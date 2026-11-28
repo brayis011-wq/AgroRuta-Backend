@@ -63,7 +63,7 @@ class ConsultasConBaseRealTest extends ConBaseReal {
         beto = usuario("beto");
 
         long finca = insertar(
-                "INSERT INTO fincas (agricultor_id, fecha_registro, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'El Triunfo', 'Subia')",
+                "INSERT INTO fincas (agricultor_id, creado_en, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'El Triunfo', 'Subia')",
                 ana,
                 LocalDateTime.now());
         long lote = insertar(
@@ -316,7 +316,7 @@ class ConsultasConBaseRealTest extends ConBaseReal {
 
     private long usuario(String nombre) {
         return insertar(
-                "INSERT INTO usuarios (activo, email, fecha_creacion, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Agricultor')",
+                "INSERT INTO usuarios (activo, email, creado_en, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Agricultor')",
                 nombre + "-" + System.nanoTime() + "@agroruta.test",
                 LocalDateTime.now(),
                 nombre);

@@ -35,7 +35,7 @@ public class NominaEntity {
     @Column(name = "total_jornales", nullable = false)
     private int totalJornales;
 
-    @Column(name = "valor_total", nullable = false, precision = 12, scale = 2)
+    @Column(name = "valor_total", nullable = false, precision = 14, scale = 2)
     private BigDecimal valorTotal;
 
     @Enumerated(EnumType.STRING)

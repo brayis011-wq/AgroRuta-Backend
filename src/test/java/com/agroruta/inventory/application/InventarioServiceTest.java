@@ -48,7 +48,14 @@ class InventarioServiceTest {
 
     private MovimientoInventario compra(Long insumo, double base, Double costo) {
         return MovimientoInventario.compra(
-                ana, insumo, base, costo == null ? null : BigDecimal.valueOf(costo), hoy.minusDays(5), null, null);
+                ana,
+                insumo,
+                base,
+                costo == null ? null : BigDecimal.valueOf(costo),
+                hoy.minusDays(5),
+                null,
+                null,
+                null);
     }
 
     @Test
@@ -103,7 +110,7 @@ class InventarioServiceTest {
 
     @Test
     void elGastoDeUnaFumigacionNoSeBorraDesdeElInventario() {
-        MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L);
+        MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L, null);
         uso.setId(40L);
         when(repo.buscarMovimiento(40L)).thenReturn(Optional.of(uso));
 
@@ -137,7 +144,7 @@ class InventarioServiceTest {
 
     @Test
     void registrarUsoOtraVezCorrigeElMismoMovimiento() {
-        MovimientoInventario anterior = MovimientoInventario.uso(ana, 1L, 500, hoy.minusDays(1), 7L);
+        MovimientoInventario anterior = MovimientoInventario.uso(ana, 1L, 500, hoy.minusDays(1), 7L, null);
         anterior.setId(70L);
         when(repo.usoDeFumigacion(7L)).thenReturn(Optional.of(anterior));
         when(repo.movimientosDe(ana, 1L)).thenReturn(List.of());
@@ -152,7 +159,7 @@ class InventarioServiceTest {
 
     @Test
     void quitarUsoDevuelveElProductoALaBodega() {
-        MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L);
+        MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L, null);
         uso.setId(70L);
         when(repo.usoDeFumigacion(7L)).thenReturn(Optional.of(uso));
 

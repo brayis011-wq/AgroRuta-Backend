@@ -8,11 +8,11 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.worker.application.ports.out.CultivoPort;
-import com.agroruta.worker.application.ports.out.CultivoPort.CultivoInfo;
 import com.agroruta.worker.application.ports.out.JornalRepository;
 import com.agroruta.worker.application.ports.out.LaborRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.*;
+import com.agroruta.worker.domain.CultivoInfo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -40,6 +40,9 @@ class JornalServiceTest {
 
     @Mock
     private CultivoPort cultivoPort;
+
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
 
     @InjectMocks
     private JornalService jornalService;

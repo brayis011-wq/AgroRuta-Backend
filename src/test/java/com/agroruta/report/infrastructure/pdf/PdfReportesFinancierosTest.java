@@ -3,7 +3,6 @@ package com.agroruta.report.infrastructure.pdf;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.agroruta.report.domain.CostosTemporada;
 import com.agroruta.report.domain.CropDetail;
 import com.agroruta.report.domain.CropReport;
 import com.agroruta.report.domain.PayrollReport;
@@ -26,7 +25,7 @@ import org.junit.jupiter.api.Test;
 class PdfReportesFinancierosTest {
 
     private static final LocalDateTime AHORA = LocalDateTime.of(2026, 11, 16, 9, 30);
-    private final PdfReportService service = new PdfReportService();
+    private final PdfReportService service = new PdfReportService(com.agroruta.shared.prueba.RelojDePrueba.colombia());
 
     private static CropDetail siembra(long id, long loteId, String lote, LocalDate fecha, String estado) {
         return new CropDetail(
@@ -52,16 +51,16 @@ class PdfReportesFinancierosTest {
                 List.of(
                         new TemporadaFinanzas(
                                 siembra(1, 4, "Lote Alto", LocalDate.of(2025, 2, 1), "FINALIZADO"),
-                                new CostosTemporada(
+                                costosTemporada(
                                         800_000, 16, 300_000, 100_000, 1_200_000, 2_000_000, 500, 500, 800_000.0,
                                         2400.0)),
                         new TemporadaFinanzas(
                                 siembra(2, 4, "Lote Alto", LocalDate.of(2026, 2, 1), "PRODUCCION"),
-                                new CostosTemporada(
+                                costosTemporada(
                                         900_000, 18, 400_000, 0, 1_300_000, 1_000_000, 400, 400, -300_000.0, 3250.0)),
                         new TemporadaFinanzas(
                                 siembra(3, 5, "Lote Bajo", LocalDate.of(2026, 3, 1), "PRODUCCION"),
-                                new CostosTemporada(0, 0, 0, 0, 0, 0, 0, 0, null, null)),
+                                costosTemporada(0, 0, 0, 0, 0, 0, 0, 0, null, null)),
                         new TemporadaFinanzas(
                                 siembra(4, 6, "Lote Perdido", LocalDate.of(2026, 4, 1), "PRODUCCION"), null)));
     }
@@ -163,11 +162,36 @@ class PdfReportesFinancierosTest {
                             "Lote " + (i % 9),
                             LocalDate.of(2020, 1, 1).plusMonths(i),
                             "FINALIZADO"),
-                    new CostosTemporada(1000 * i, i, 0, 0, 1000 * i, 1500 * i, 10, 10, 500.0 * i, 100.0 * i)));
+                    costosTemporada(1000 * i, i, 0, 0, 1000 * i, 1500 * i, 10, 10, 500.0 * i, 100.0 * i)));
         }
         ReporteFinanciero r = new ReporteFinanciero(AHORA, filas);
 
         assertThat(paginas(service.generateCostsPdf(r, null))).isGreaterThan(1);
         assertThat(paginas(service.generateProfitabilityPdf(r, null))).isGreaterThan(1);
+    }
+
+    /** CostosTemporada con los montos en pesos como números (las pruebas son más fáciles de leer) */
+    private static com.agroruta.report.domain.CostosTemporada costosTemporada(
+            double manoObra,
+            int jornales,
+            double insumos,
+            double otros,
+            double costoTotal,
+            double ingresos,
+            double kgTotal,
+            double kgConPrecio,
+            Double ganancia,
+            Double costoPorKg) {
+        return new com.agroruta.report.domain.CostosTemporada(
+                java.math.BigDecimal.valueOf(manoObra),
+                jornales,
+                java.math.BigDecimal.valueOf(insumos),
+                java.math.BigDecimal.valueOf(otros),
+                java.math.BigDecimal.valueOf(costoTotal),
+                java.math.BigDecimal.valueOf(ingresos),
+                kgTotal,
+                kgConPrecio,
+                ganancia == null ? null : java.math.BigDecimal.valueOf(ganancia),
+                costoPorKg == null ? null : java.math.BigDecimal.valueOf(costoPorKg));
     }
 }

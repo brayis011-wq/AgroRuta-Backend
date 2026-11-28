@@ -14,8 +14,8 @@ import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.user.infrastructure.security.CustomUserDetails;
 import com.agroruta.worker.application.ports.in.JornalUseCase;
-import com.agroruta.worker.application.ports.out.CultivoPort;
 import com.agroruta.worker.domain.Cargo;
+import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.Labor;
 import com.agroruta.worker.domain.TipoContrato;
@@ -355,12 +355,11 @@ class JornalControllerTest {
     @Test
     @DisplayName("cultivosDisponibles() devuelve los cultivos activos del usuario autenticado")
     void cultivosDisponibles_usaElUsuarioAutenticado() {
-        CultivoPort.CultivoInfo info = new CultivoPort.CultivoInfo(
-                10L, 5L, 3L, "La Esperanza", 4L, "Lote 2", "Uchuva", "Colombia", "PRODUCCION");
+        CultivoInfo info =
+                new CultivoInfo(10L, 5L, 3L, "La Esperanza", 4L, "Lote 2", "Uchuva", "Colombia", "PRODUCCION");
         when(jornalUseCase.cultivosDisponibles(5L)).thenReturn(List.of(info));
 
-        ResponseEntity<List<CultivoPort.CultivoInfo>> response =
-                jornalController.cultivosDisponibles(auth(5L, Rol.Agricultor));
+        ResponseEntity<List<CultivoInfo>> response = jornalController.cultivosDisponibles(auth(5L, Rol.Agricultor));
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals("Lote 2 · La Esperanza", response.getBody().get(0).nombre());

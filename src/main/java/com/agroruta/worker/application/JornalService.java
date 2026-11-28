@@ -8,11 +8,11 @@ import com.agroruta.shared.util.Pagina;
 import com.agroruta.shared.util.ZonaHoraria;
 import com.agroruta.worker.application.ports.in.JornalUseCase;
 import com.agroruta.worker.application.ports.out.CultivoPort;
-import com.agroruta.worker.application.ports.out.CultivoPort.CultivoInfo;
 import com.agroruta.worker.application.ports.out.JornalRepository;
 import com.agroruta.worker.application.ports.out.LaborRepository;
 import com.agroruta.worker.application.ports.out.NominaRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
+import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.Labor;
@@ -20,6 +20,7 @@ import com.agroruta.worker.domain.PlanillaSemanal;
 import com.agroruta.worker.domain.ResumenJornales;
 import com.agroruta.worker.domain.ResumenJornalesInicio;
 import com.agroruta.worker.domain.Trabajador;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -36,12 +37,15 @@ public class JornalService implements JornalUseCase {
     private final TrabajadorRepository trabajadorRepository;
     private final LaborRepository laborRepository;
     private final CultivoPort cultivoPort;
+    private final Clock reloj;
 
     public JornalService(
             JornalRepository jornalRepository,
             TrabajadorRepository trabajadorRepository,
             LaborRepository laborRepository,
-            CultivoPort cultivoPort) {
+            CultivoPort cultivoPort,
+            Clock reloj) {
+        this.reloj = reloj;
         this.jornalRepository = jornalRepository;
         this.trabajadorRepository = trabajadorRepository;
         this.laborRepository = laborRepository;
@@ -196,7 +200,7 @@ public class JornalService implements JornalUseCase {
     @Override
     public List<com.agroruta.worker.domain.RendimientoTrabajador> rendimiento(
             Long agricultorId, LocalDate inicio, LocalDate fin) {
-        LocalDate hasta = fin != null ? fin : LocalDate.now(ZONA);
+        LocalDate hasta = fin != null ? fin : LocalDate.now(reloj);
         LocalDate desde = inicio != null ? inicio : hasta.minusDays(89);
         if (hasta.isBefore(desde)) throw new DatoInvalidoException("La fecha final no puede ser antes de la inicial.");
         return jornalRepository.rendimiento(agricultorId, desde, hasta);
@@ -510,6 +514,6 @@ public class JornalService implements JornalUseCase {
     @Transactional(readOnly = true)
     @Override
     public ResumenJornalesInicio resumenInicio(Long agricultorId, LocalDate hoy) {
-        return jornalRepository.resumenInicio(agricultorId, hoy != null ? hoy : LocalDate.now(ZONA));
+        return jornalRepository.resumenInicio(agricultorId, hoy != null ? hoy : LocalDate.now(reloj));
     }
 }

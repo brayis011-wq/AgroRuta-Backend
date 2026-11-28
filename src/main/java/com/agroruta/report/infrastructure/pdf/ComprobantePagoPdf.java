@@ -17,6 +17,7 @@ import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Map;
@@ -26,6 +27,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ComprobantePagoPdf implements ComprobantePdfPort {
 
+    private final Clock reloj;
+
+    public ComprobantePagoPdf(Clock reloj) {
+        this.reloj = reloj;
+    }
+
     private static final ZoneId ZONA = ZonaHoraria.COLOMBIA;
     private static final float LADO_QR = 118;
 
@@ -33,7 +40,7 @@ public class ComprobantePagoPdf implements ComprobantePdfPort {
     public byte[] generar(ComprobantePago c) {
         try (PdfLienzo pdf =
                 new PdfLienzo("Comprobante de pago", "N.º " + c.numero() + " · Pagado el " + fecha(c.fechaPago()))) {
-            pdf.encabezadoDerecha("Generado", fechaHora(LocalDateTime.now(ZONA)));
+            pdf.encabezadoDerecha("Generado", fechaHora(LocalDateTime.now(reloj)));
 
             // Valor pagado, grande
             float alto = 78;

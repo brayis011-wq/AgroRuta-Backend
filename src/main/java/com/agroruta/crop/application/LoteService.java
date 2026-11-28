@@ -9,6 +9,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.EnumParser;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,10 @@ public class LoteService implements LoteUseCase {
 
     private final LoteRepository loteRepository;
     private final FincaUseCase fincaUseCase;
+    private final Clock reloj;
 
-    public LoteService(LoteRepository loteRepository, FincaUseCase fincaUseCase) {
+    public LoteService(LoteRepository loteRepository, FincaUseCase fincaUseCase, Clock reloj) {
+        this.reloj = reloj;
         this.loteRepository = loteRepository;
         this.fincaUseCase = fincaUseCase;
     }
@@ -115,7 +118,7 @@ public class LoteService implements LoteUseCase {
             throw new BusinessException(
                     "El lote tiene una siembra en curso. Finalízala o elimínala antes de borrar el lote.");
         }
-        lote.eliminar(LocalDateTime.now());
+        lote.eliminar(LocalDateTime.now(reloj));
         loteRepository.save(lote);
     }
 

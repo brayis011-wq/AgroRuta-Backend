@@ -9,6 +9,7 @@ import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.ResumenNominas;
 import com.agroruta.worker.infrastructure.persistence.JpaPagoRepository;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ public class PayrollQueryAdapter implements PayrollQueryPort {
 
     private final JpaPagoRepository jpaPagoRepository;
     private final NominaRepository nominaRepository;
+    private final Clock reloj;
 
     @Override
     public BigDecimal getTotalAccumulated() {
@@ -50,7 +52,7 @@ public class PayrollQueryAdapter implements PayrollQueryPort {
     public List<MonthlyPayment> getMonthlyPayments(Long agricultorId, LocalDate desde) {
         // Todos los meses del rango, aunque no tengan pagos, para que la gráfica no salte meses
         Map<YearMonth, MonthlyPayment> porMes = new LinkedHashMap<>();
-        for (YearMonth m = YearMonth.from(desde); !m.isAfter(YearMonth.now()); m = m.plusMonths(1)) {
+        for (YearMonth m = YearMonth.from(desde); !m.isAfter(YearMonth.now(reloj)); m = m.plusMonths(1)) {
             porMes.put(m, new MonthlyPayment(m.toString(), BigDecimal.ZERO, 0));
         }
         // La base suma por mes: [año, mes, total, pagos]. Antes se traían todos los pagos para sumarlos aquí

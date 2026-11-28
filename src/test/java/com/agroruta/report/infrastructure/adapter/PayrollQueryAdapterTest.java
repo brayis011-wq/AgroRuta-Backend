@@ -30,6 +30,9 @@ class PayrollQueryAdapterTest {
     @Mock
     private NominaRepository nominaRepository;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private PayrollQueryAdapter adapter;
 

@@ -1,7 +1,7 @@
 package com.agroruta.worker.application.ports.in;
 
 import com.agroruta.shared.util.Pagina;
-import com.agroruta.worker.application.ports.out.CultivoPort;
+import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.ResumenJornales;
 import java.time.LocalDate;
@@ -87,7 +87,7 @@ public interface JornalUseCase {
     List<Jornal> listarPorCultivoYPeriodo(Long cultivoId, LocalDate inicio, LocalDate fin);
 
     /** Cultivos activos del agricultor, para elegir en qué cultivo se trabajó. */
-    List<CultivoPort.CultivoInfo> cultivosDisponibles(Long agricultorId);
+    List<CultivoInfo> cultivosDisponibles(Long agricultorId);
 
     Pagina<Jornal> paginaPorTrabajador(Long trabajadorId, LocalDate inicio, LocalDate fin, int pagina, int tamano);
 

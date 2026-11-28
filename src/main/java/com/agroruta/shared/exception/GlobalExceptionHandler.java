@@ -2,6 +2,8 @@ package com.agroruta.shared.exception;
 
 import com.agroruta.shared.logging.MdcKeys;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -31,6 +33,16 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    private final Clock reloj;
+
+    public GlobalExceptionHandler(Clock reloj) {
+        this.reloj = reloj;
+    }
+
+    private ErrorResponse error(int status, ErrorCode code, String message, String traceId) {
+        return ErrorResponse.of(status, code, message, traceId, LocalDateTime.now(reloj));
+    }
 
     // ── Duplicado en base de datos (unique constraint) ───────────────────────
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -70,8 +82,7 @@ public class GlobalExceptionHandler {
 
         HttpStatus status = estadoHttp(ex);
 
-        ErrorResponse error =
-                ErrorResponse.of(status.value(), ex.getErrorCode(), ex.getMessage(), MDC.get(MdcKeys.TRACE_ID));
+        ErrorResponse error = error(status.value(), ex.getErrorCode(), ex.getMessage(), MDC.get(MdcKeys.TRACE_ID));
         return ResponseEntity.status(status).body(error);
     }
 
@@ -95,8 +106,8 @@ public class GlobalExceptionHandler {
                 ? "Error de validación en los datos enviados."
                 : fieldErrors.values().iterator().next();
 
-        ErrorResponse error = ErrorResponse.of(
-                HttpStatus.BAD_REQUEST.value(), ErrorCode.VALIDATION_FAILED, mensaje, MDC.get(MdcKeys.TRACE_ID));
+        ErrorResponse error =
+                error(HttpStatus.BAD_REQUEST.value(), ErrorCode.VALIDATION_FAILED, mensaje, MDC.get(MdcKeys.TRACE_ID));
         error.setFieldErrors(fieldErrors);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
@@ -248,7 +259,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ex);
 
-        ErrorResponse error = ErrorResponse.of(
+        ErrorResponse error = error(
                 HttpStatus.BAD_GATEWAY.value(),
                 ErrorCode.EXTERNAL_SERVICE_ERROR,
                 ex.getMessage(),
@@ -262,7 +273,7 @@ public class GlobalExceptionHandler {
 
         log.warn("[{}] Acceso denegado en {} {}", MDC.get(MdcKeys.TRACE_ID), req.getMethod(), req.getRequestURI());
 
-        ErrorResponse error = ErrorResponse.of(
+        ErrorResponse error = error(
                 HttpStatus.FORBIDDEN.value(),
                 ErrorCode.ACCESS_DENIED,
                 "No tienes permiso para acceder a este recurso",
@@ -298,7 +309,7 @@ public class GlobalExceptionHandler {
                 req.getMethod(),
                 req.getRequestURI());
 
-        ErrorResponse error = ErrorResponse.of(
+        ErrorResponse error = error(
                 HttpStatus.UNAUTHORIZED.value(),
                 ErrorCode.AUTHENTICATION_FAILED,
                 "Credenciales inválidas",
@@ -318,7 +329,7 @@ public class GlobalExceptionHandler {
                 ex.getMessage(),
                 ex); // Logback imprime el stack trace automáticamente
 
-        ErrorResponse error = ErrorResponse.of(
+        ErrorResponse error = error(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 ErrorCode.INTERNAL_ERROR,
                 "Error interno del servidor. Contacte al administrador con el código: " + MDC.get(MdcKeys.TRACE_ID),
@@ -350,7 +361,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<ErrorResponse> simple(HttpStatus status, ErrorCode code, String message) {
-        ErrorResponse error = ErrorResponse.of(status.value(), code, message, MDC.get(MdcKeys.TRACE_ID));
+        ErrorResponse error = error(status.value(), code, message, MDC.get(MdcKeys.TRACE_ID));
         return ResponseEntity.status(status).body(error);
     }
 }

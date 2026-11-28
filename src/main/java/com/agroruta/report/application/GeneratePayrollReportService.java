@@ -7,6 +7,7 @@ import com.agroruta.report.domain.PayrollReport;
 import com.agroruta.report.domain.Periodo;
 import com.agroruta.report.domain.WorkerPayrollDetail;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 public class GeneratePayrollReportService implements GeneratePayrollReportUseCase {
 
     private final PayrollQueryPort payrollQueryPort;
+    private final Clock reloj;
 
     /** Meses que muestra la gráfica de pagos (incluido el actual) */
     static final int MESES_SERIE = 6;
@@ -31,7 +33,7 @@ public class GeneratePayrollReportService implements GeneratePayrollReportUseCas
     @Override
     public PayrollReport generateFor(Long agricultorId) {
         if (agricultorId == null) {
-            return new PayrollReport(LocalDateTime.now(), BigDecimal.ZERO, List.of());
+            return new PayrollReport(LocalDateTime.now(reloj), BigDecimal.ZERO, List.of());
         }
         return armar(
                 agricultorId,
@@ -48,7 +50,7 @@ public class GeneratePayrollReportService implements GeneratePayrollReportUseCas
             return todos ? generate() : generateFor(agricultorId);
         }
         if (!todos && agricultorId == null) {
-            return new PayrollReport(LocalDateTime.now(), BigDecimal.ZERO, List.of());
+            return new PayrollReport(LocalDateTime.now(reloj), BigDecimal.ZERO, List.of());
         }
         Long dueno = todos ? null : agricultorId;
         return conDetalle(
@@ -59,12 +61,12 @@ public class GeneratePayrollReportService implements GeneratePayrollReportUseCas
     }
 
     /** La gráfica va del primer mes del periodo al último, sin pasar de hoy ni de {@link #MESES_SERIE_MAXIMO} meses */
-    static LocalDate finSerie(Periodo periodo) {
-        LocalDate hoy = LocalDate.now();
+    LocalDate finSerie(Periodo periodo) {
+        LocalDate hoy = LocalDate.now(reloj);
         return periodo.hasta() == null || periodo.hasta().isAfter(hoy) ? hoy : periodo.hasta();
     }
 
-    static LocalDate inicioSerie(Periodo periodo) {
+    LocalDate inicioSerie(Periodo periodo) {
         LocalDate fin = finSerie(periodo);
         LocalDate tope = fin.withDayOfMonth(1).minusMonths(MESES_SERIE_MAXIMO - 1L);
         LocalDate desde =
@@ -74,7 +76,7 @@ public class GeneratePayrollReportService implements GeneratePayrollReportUseCas
     }
 
     private PayrollReport armar(Long agricultorId, BigDecimal total, List<WorkerPayrollDetail> detalle) {
-        LocalDate desde = LocalDate.now().withDayOfMonth(1).minusMonths(MESES_SERIE - 1L);
+        LocalDate desde = LocalDate.now(reloj).withDayOfMonth(1).minusMonths(MESES_SERIE - 1L);
         return conDetalle(
                 total,
                 detalle,
@@ -95,7 +97,7 @@ public class GeneratePayrollReportService implements GeneratePayrollReportUseCas
                                 WorkerPayrollDetail::totalPaid, Comparator.nullsLast(Comparator.reverseOrder())))
                         .toList();
         return new PayrollReport(
-                LocalDateTime.now(),
+                LocalDateTime.now(reloj),
                 total,
                 ordenado,
                 serie,

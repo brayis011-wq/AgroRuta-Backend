@@ -9,6 +9,7 @@ import com.agroruta.crop.infrastructure.persistence.LoteEntity;
 import com.agroruta.crop.infrastructure.persistence.SiembraEntity;
 import com.agroruta.report.application.ports.out.CropQueryPort;
 import com.agroruta.report.domain.CropDetail;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
@@ -29,6 +30,7 @@ public class CropQueryAdapter implements CropQueryPort {
     private final JpaCosechaRepository jpaCosechaRepository;
     private final JpaLoteRepository jpaLoteRepository;
     private final JpaFincaRepository jpaFincaRepository;
+    private final Clock reloj;
 
     @Override
     public List<CropDetail> getAllCropDetails() {
@@ -82,7 +84,7 @@ public class CropQueryAdapter implements CropQueryPort {
                             nombreCultivo(siembra),
                             siembra.getEstadoCultivo().name(),
                             siembra.getFechaSiembra(),
-                            ChronoUnit.DAYS.between(siembra.getFechaSiembra(), LocalDate.now()),
+                            ChronoUnit.DAYS.between(siembra.getFechaSiembra(), LocalDate.now(reloj)),
                             cosecha == null || cosecha[1] == null ? null : ((Number) cosecha[1]).doubleValue(),
                             cosecha == null ? 0 : ((Number) cosecha[2]).intValue(),
                             siembra.getTipoCultivo(),

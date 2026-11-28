@@ -23,13 +23,17 @@ public class Usuario {
     private boolean emailVerificado = true;
 
     public Usuario(Long id, String nombre, String email, String password, Rol rol) {
+        this(id, nombre, email, password, rol, null);
+    }
+
+    public Usuario(Long id, String nombre, String email, String password, Rol rol, LocalDateTime creadoEn) {
         this.id = id;
         this.nombre = nombre;
         this.email = email;
         this.password = password;
         this.rol = rol;
         this.activo = true;
-        this.fechaCreacion = LocalDateTime.now();
+        this.fechaCreacion = creadoEn;
     }
 
     public void desactivar() {

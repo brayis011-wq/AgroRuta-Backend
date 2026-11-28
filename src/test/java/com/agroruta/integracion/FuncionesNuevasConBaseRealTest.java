@@ -63,11 +63,11 @@ class FuncionesNuevasConBaseRealTest extends ConBaseReal {
     @BeforeEach
     void datos() {
         ana = insertar(
-                "INSERT INTO usuarios (activo, email, fecha_creacion, nombre, password, rol) VALUES (1, ?, ?, 'Ana', 'x', 'Agricultor')",
+                "INSERT INTO usuarios (activo, email, creado_en, nombre, password, rol) VALUES (1, ?, ?, 'Ana', 'x', 'Agricultor')",
                 "ana-" + System.nanoTime() + "@agroruta.test",
                 LocalDateTime.now());
         finca = insertar(
-                "INSERT INTO fincas (agricultor_id, fecha_registro, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'La Esperanza', 'Subia')",
+                "INSERT INTO fincas (agricultor_id, creado_en, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'La Esperanza', 'Subia')",
                 ana,
                 LocalDateTime.now());
         long lote = insertar(
@@ -95,7 +95,8 @@ class FuncionesNuevasConBaseRealTest extends ConBaseReal {
         var r = gastos.resumen(ana, DIA, DIA.plusDays(1));
         assertThat(r.total()).isEqualByComparingTo("135000");
         assertThat(r.porCategoria().get(0).clave()).isEqualTo("TRANSPORTE");
-        assertThat(campo.gastosGenerales(ana, Periodo.de(DIA, DIA)).total()).isEqualTo(115000);
+        assertThat(campo.gastosGenerales(ana, Periodo.de(DIA, DIA)).total())
+                .isEqualByComparingTo(java.math.BigDecimal.valueOf(115000));
     }
 
     @Test
@@ -173,7 +174,7 @@ class FuncionesNuevasConBaseRealTest extends ConBaseReal {
     @Test
     void lasLaboresProgramadasVenLoQueSeHizo() {
         long insumo = insertar(
-                "INSERT INTO agricultural_inputs (activo, creado_en, dosis_sugerida, nombre, reentrada_horas, tipo, unidad_sugerida) "
+                "INSERT INTO insumos_agricolas (activo, creado_en, dosis_sugerida, nombre, reentrada_horas, tipo, unidad_sugerida) "
                         + "VALUES (1, ?, 2, 'Triple 15', 0, 'FERTILIZANTE_SUELO', 'KG')",
                 LocalDateTime.now());
         insertar(

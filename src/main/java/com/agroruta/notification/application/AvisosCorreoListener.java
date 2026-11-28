@@ -7,7 +7,6 @@ import com.agroruta.shared.evento.AccesoPortalSolicitado;
 import com.agroruta.shared.evento.ContrasenaCambiada;
 import com.agroruta.shared.evento.CuentaBloqueada;
 import com.agroruta.shared.evento.PagoRegistrado;
-import com.agroruta.shared.util.ZonaHoraria;
 import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.worker.application.ports.out.PagoRepository;
@@ -39,7 +38,7 @@ public class AvisosCorreoListener {
     private final PreferenciasCorreoUseCase preferencias;
     private final MensajesCorreo mensajes;
     private final CorreoPort correo;
-    private final Clock reloj = Clock.system(ZonaHoraria.COLOMBIA);
+    private final Clock reloj;
 
     public AvisosCorreoListener(
             UsuarioRepository usuarios,
@@ -47,7 +46,9 @@ public class AvisosCorreoListener {
             PagoRepository pagos,
             PreferenciasCorreoUseCase preferencias,
             MensajesCorreo mensajes,
-            CorreoPort correo) {
+            CorreoPort correo,
+            Clock reloj) {
+        this.reloj = reloj;
         this.usuarios = usuarios;
         this.trabajadores = trabajadores;
         this.pagos = pagos;

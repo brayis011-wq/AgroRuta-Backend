@@ -20,10 +20,10 @@ public record RegisterRequest(
         @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres")
         String password,
 
-        // Opcional: AuthService decide qué roles se permiten en el autorregistro.
+        // Opcional: AuthUseCase decide qué roles se permiten en el autorregistro.
         @Size(max = 20, message = "Rol no válido") String rol,
 
-        // Obligatoria solo para el rol Trabajador (lo valida AuthService).
+        // Obligatoria solo para el rol Trabajador (lo valida AuthUseCase).
         @Pattern(
                 regexp = "^$|^[0-9A-Za-z.\\- ]{5,20}$",
                 message = "La cédula debe tener entre 5 y 20 caracteres (números, letras, puntos o guiones)")

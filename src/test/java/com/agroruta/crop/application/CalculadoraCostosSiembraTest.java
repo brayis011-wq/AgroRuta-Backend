@@ -50,17 +50,17 @@ class CalculadoraCostosSiembraTest {
                 List.of(actividad("2026-09-05", 120000.0), actividad("2026-10-02", null)),
                 List.of(cosecha("2026-10-20", 100, 4500.0), cosecha("2026-10-27", 50, null)));
 
-        assertEquals(190000, c.manoObra());
+        assertEquals(java.math.BigDecimal.valueOf(190000), c.manoObra());
         assertEquals(3, c.jornales());
-        assertEquals(45000, c.insumos());
-        assertEquals(120000, c.otros());
-        assertEquals(355000, c.costoTotal());
-        assertEquals(450000, c.ingresos());
+        assertEquals(java.math.BigDecimal.valueOf(45000), c.insumos());
+        assertEquals(java.math.BigDecimal.valueOf(120000), c.otros());
+        assertEquals(java.math.BigDecimal.valueOf(355000), c.costoTotal());
+        assertEquals(java.math.BigDecimal.valueOf(450000), c.ingresos());
         assertEquals(150, c.kgTotal());
         assertEquals(100, c.kgConPrecio());
-        assertEquals(4500, c.precioPromedioKg());
-        assertEquals(95000, c.ganancia());
-        assertEquals(2367, c.costoPorKg());
+        assertEquals(java.math.BigDecimal.valueOf(4500), c.precioPromedioKg());
+        assertEquals(java.math.BigDecimal.valueOf(95000), c.ganancia());
+        assertEquals(java.math.BigDecimal.valueOf(2367), c.costoPorKg());
         assertEquals(1, c.fumigacionesSinCosto());
         assertEquals(1, c.cosechasSinPrecio());
     }
@@ -79,12 +79,13 @@ class CalculadoraCostosSiembraTest {
 
         assertEquals("Juan Pérez", c.trabajadores().get(0).nombre());
         assertEquals(2, c.trabajadores().get(0).jornales());
-        assertEquals(120000, c.trabajadores().get(0).valor());
+        assertEquals(
+                java.math.BigDecimal.valueOf(120000), c.trabajadores().get(0).valor());
         assertEquals(2, c.meses().size());
         assertEquals("2026-09", c.meses().get(0).mes());
-        assertEquals(120000, c.meses().get(0).manoObra());
-        assertEquals(45000, c.meses().get(1).insumos());
-        assertEquals(50000, c.meses().get(1).ingresos());
+        assertEquals(java.math.BigDecimal.valueOf(120000), c.meses().get(0).manoObra());
+        assertEquals(java.math.BigDecimal.valueOf(45000), c.meses().get(1).insumos());
+        assertEquals(java.math.BigDecimal.valueOf(50000), c.meses().get(1).ingresos());
     }
 
     @Test
@@ -94,7 +95,7 @@ class CalculadoraCostosSiembraTest {
 
         assertNull(c.ganancia());
         assertNull(c.precioPromedioKg());
-        assertEquals(0, c.costoPorKg());
+        assertEquals(java.math.BigDecimal.valueOf(0), c.costoPorKg());
     }
 
     @Test
@@ -107,9 +108,9 @@ class CalculadoraCostosSiembraTest {
                 List.of(actividad("2026-10-01", 0.7), actividad("2026-10-02", 1.4), actividad("2026-10-03", 1.4)),
                 List.of());
 
-        assertEquals(4, c.otros());
-        assertEquals(4, c.costoTotal());
-        assertEquals(4, c.meses().get(0).otros());
+        assertEquals(java.math.BigDecimal.valueOf(4), c.otros());
+        assertEquals(java.math.BigDecimal.valueOf(4), c.costoTotal());
+        assertEquals(java.math.BigDecimal.valueOf(4), c.meses().get(0).otros());
     }
 
     @Test
@@ -134,11 +135,11 @@ class CalculadoraCostosSiembraTest {
                 ventas);
 
         assertEquals("VENTAS", c.fuenteIngresos());
-        assertEquals(1_000_000, c.ingresos());
+        assertEquals(java.math.BigDecimal.valueOf(1_000_000), c.ingresos());
         assertEquals(80, c.kgVendidos());
         assertEquals(150, c.kgTotal());
-        assertEquals(12500, c.precioPromedioKg());
-        assertEquals(937_000, c.ganancia());
+        assertEquals(java.math.BigDecimal.valueOf(12500), c.precioPromedioKg());
+        assertEquals(java.math.BigDecimal.valueOf(937_000), c.ganancia());
         assertEquals(0, c.cosechasSinPrecio());
         assertEquals(2, c.meses().size());
     }

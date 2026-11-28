@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
@@ -18,8 +19,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class SuscripcionPushJdbc implements SuscripcionPushRepository {
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public SuscripcionPushJdbc(JdbcTemplate jdbc) {
+    public SuscripcionPushJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -29,7 +32,7 @@ public class SuscripcionPushJdbc implements SuscripcionPushRepository {
         // El mismo navegador se suscribe una sola vez: si entra otra cuenta, los avisos pasan a ser de ella
         jdbc.update("DELETE FROM suscripciones_push WHERE endpoint_hash = ?", huella(endpoint));
         jdbc.update(
-                "INSERT INTO suscripciones_push (usuario_id, endpoint, endpoint_hash, p256dh, auth, dispositivo, creada_en) "
+                "INSERT INTO suscripciones_push (usuario_id, endpoint, endpoint_hash, p256dh, auth, dispositivo, creado_en) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 usuarioId,
                 endpoint,
@@ -37,14 +40,14 @@ public class SuscripcionPushJdbc implements SuscripcionPushRepository {
                 p256dh,
                 auth,
                 dispositivo,
-                Timestamp.from(Instant.now()));
+                Timestamp.from(Instant.now(reloj)));
     }
 
     @Override
     public List<SuscripcionPush> deUsuario(Long usuarioId) {
         return jdbc.query(
                 "SELECT id, usuario_id, endpoint, p256dh, auth, dispositivo FROM suscripciones_push "
-                        + "WHERE usuario_id = ? ORDER BY creada_en DESC, id DESC",
+                        + "WHERE usuario_id = ? ORDER BY creado_en DESC, id DESC",
                 (rs, i) -> new SuscripcionPush(
                         rs.getLong("id"),
                         rs.getLong("usuario_id"),

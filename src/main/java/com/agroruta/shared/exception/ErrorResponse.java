@@ -15,17 +15,18 @@ public class ErrorResponse {
     private final String traceId; // para correlacionar con los logs
     private Map<String, String> fieldErrors; // para errores de validación
 
-    public ErrorResponse(int status, String errorCode, String message, String traceId) {
+    public ErrorResponse(int status, String errorCode, String message, String traceId, LocalDateTime timestamp) {
         this.status = status;
         this.errorCode = errorCode;
         this.message = message;
-        this.timestamp = LocalDateTime.now();
+        this.timestamp = timestamp;
         this.traceId = traceId;
     }
 
     // Builder estático para uso limpio
-    public static ErrorResponse of(int status, ErrorCode errorCode, String message, String traceId) {
-        return new ErrorResponse(status, errorCode.getCode(), message, traceId);
+    public static ErrorResponse of(
+            int status, ErrorCode errorCode, String message, String traceId, LocalDateTime timestamp) {
+        return new ErrorResponse(status, errorCode.getCode(), message, traceId, timestamp);
     }
 
     public void setFieldErrors(Map<String, String> fieldErrors) {

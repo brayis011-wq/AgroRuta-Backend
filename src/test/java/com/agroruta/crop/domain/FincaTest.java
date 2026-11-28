@@ -8,14 +8,15 @@ class FincaTest {
 
     @Test
     void deberiaCrearFincaConConstructorCompleto() {
-        Finca finca = new Finca(1L, "Finca El Paraíso", "Cundinamarca", 50.0, 100L);
+        Finca finca = new Finca(
+                1L, "Finca El Paraíso", "Cundinamarca", 50.0, 100L, java.time.LocalDateTime.of(2026, 11, 28, 8, 0));
 
         assertEquals(1L, finca.getId());
         assertEquals("Finca El Paraíso", finca.getNombre());
         assertEquals("Cundinamarca", finca.getUbicacion());
         assertEquals(50.0, finca.getHectareas());
         assertEquals(100L, finca.getAgricultorId());
-        assertNotNull(finca.getFechaRegistro());
+        assertEquals(java.time.LocalDateTime.of(2026, 11, 28, 8, 0), finca.getFechaRegistro());
     }
 
     @Test

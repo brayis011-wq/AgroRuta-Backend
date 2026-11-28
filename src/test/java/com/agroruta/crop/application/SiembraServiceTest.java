@@ -52,6 +52,9 @@ class SiembraServiceTest {
     @Mock
     private ActividadCultivoRepository actividadRepository;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private SiembraService service;
 

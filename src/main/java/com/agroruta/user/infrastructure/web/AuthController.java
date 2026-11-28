@@ -1,7 +1,7 @@
 package com.agroruta.user.infrastructure.web;
 
 import com.agroruta.shared.security.CookieSesion;
-import com.agroruta.user.application.AuthService;
+import com.agroruta.user.application.ports.in.AuthUseCase;
 import com.agroruta.user.application.ports.in.SesionIniciada;
 import com.agroruta.user.application.ports.in.SesionUseCase;
 import com.agroruta.user.infrastructure.web.dto.AuthResponse;
@@ -24,12 +24,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthUseCase authService;
     private final SesionUseCase sesiones;
     private final CookieSesion cookie;
     private com.agroruta.user.application.ports.in.SesionesAbiertasUseCase abiertas;
 
-    public AuthController(AuthService authService, SesionUseCase sesiones, CookieSesion cookie) {
+    public AuthController(AuthUseCase authService, SesionUseCase sesiones, CookieSesion cookie) {
         this.authService = authService;
         this.sesiones = sesiones;
         this.cookie = cookie;

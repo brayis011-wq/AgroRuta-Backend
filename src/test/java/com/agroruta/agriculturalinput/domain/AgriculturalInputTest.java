@@ -10,11 +10,14 @@ import org.junit.jupiter.api.Test;
 @DisplayName("Pruebas unitarias - AgriculturalInput")
 class AgriculturalInputTest {
 
+    private static final LocalDateTime CREADO = LocalDateTime.of(2026, 11, 28, 8, 0);
+
     private AgriculturalInput input;
 
     @BeforeEach
     void setUp() {
-        input = AgriculturalInput.create("Roundup", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 2.5, 48);
+        input = AgriculturalInput.create(
+                "Roundup", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 2.5, 48, null, CREADO);
     }
 
     // ── 1. Factory method create ─────────────────────────────────────────
@@ -31,15 +34,9 @@ class AgriculturalInputTest {
     }
 
     @Test
-    @DisplayName("create debe registrar creadoEn con fecha cercana al momento actual")
+    @DisplayName("create guarda la fecha de creación que le pasa el servicio")
     void create_debeFijarFechaCreacion() {
-        LocalDateTime antes = LocalDateTime.now().minusSeconds(1);
-        AgriculturalInput nuevo = AgriculturalInput.create(
-                "Bayfolan", AgriculturalInputType.FERTILIZANTE_FOLIAR, MeasurementUnit.ML, 1.0, 0);
-        LocalDateTime despues = LocalDateTime.now().plusSeconds(1);
-
-        assertTrue(nuevo.getCreadoEn().isAfter(antes));
-        assertTrue(nuevo.getCreadoEn().isBefore(despues));
+        assertEquals(CREADO, input.getCreadoEn());
     }
 
     // ── 2. Setters permitidos (id, activo, creadoEn) ─────────────────────

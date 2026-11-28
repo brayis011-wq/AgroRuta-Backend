@@ -1,6 +1,6 @@
 package com.agroruta.crop.infrastructure.web;
 
-import com.agroruta.crop.application.PresupuestoService;
+import com.agroruta.crop.application.ports.in.PresupuestoUseCase;
 import com.agroruta.crop.domain.PresupuestoSiembra;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -16,9 +16,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/plantings/{siembraId}/budget")
 public class PresupuestoController {
 
-    private final PresupuestoService presupuestos;
+    private final PresupuestoUseCase presupuestos;
 
-    public PresupuestoController(PresupuestoService presupuestos) {
+    public PresupuestoController(PresupuestoUseCase presupuestos) {
         this.presupuestos = presupuestos;
     }
 
@@ -44,10 +44,10 @@ public class PresupuestoController {
             BigDecimal insumos,
             BigDecimal otros,
             BigDecimal total,
-            double gastadoManoObra,
-            double gastadoInsumos,
-            double gastadoOtros,
-            double gastadoTotal,
+            BigDecimal gastadoManoObra,
+            BigDecimal gastadoInsumos,
+            BigDecimal gastadoOtros,
+            BigDecimal gastadoTotal,
             Double porcentaje,
             PresupuestoSiembra.Estado estado,
             boolean manoObraSuperada,

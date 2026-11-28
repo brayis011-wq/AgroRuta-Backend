@@ -43,8 +43,9 @@ public class MovimientoInventario {
             BigDecimal costoTotal,
             LocalDate fecha,
             String proveedor,
-            String observaciones) {
-        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.COMPRA, cantidadBase, fecha);
+            String observaciones,
+            LocalDateTime creadoEn) {
+        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.COMPRA, cantidadBase, fecha, creadoEn);
         m.costoTotal = Dinero.redondear(costoTotal);
         m.proveedor = vacioANull(proveedor);
         m.observaciones = vacioANull(observaciones);
@@ -52,23 +53,38 @@ public class MovimientoInventario {
     }
 
     public static MovimientoInventario uso(
-            Long agricultorId, Long insumoId, double cantidadBase, LocalDate fecha, Long fumigacionId) {
-        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.USO, cantidadBase, fecha);
+            Long agricultorId,
+            Long insumoId,
+            double cantidadBase,
+            LocalDate fecha,
+            Long fumigacionId,
+            LocalDateTime creadoEn) {
+        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.USO, cantidadBase, fecha, creadoEn);
         m.fumigacionId = fumigacionId;
         return m;
     }
 
     public static MovimientoInventario usoDeActividad(
-            Long agricultorId, Long insumoId, double cantidadBase, LocalDate fecha, Long actividadId) {
-        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.USO, cantidadBase, fecha);
+            Long agricultorId,
+            Long insumoId,
+            double cantidadBase,
+            LocalDate fecha,
+            Long actividadId,
+            LocalDateTime creadoEn) {
+        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.USO, cantidadBase, fecha, creadoEn);
         m.actividadId = actividadId;
         return m;
     }
 
     /** @param diferencia positiva si sobraba producto, negativa si faltaba */
     public static MovimientoInventario ajuste(
-            Long agricultorId, Long insumoId, double diferencia, LocalDate fecha, String observaciones) {
-        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.AJUSTE, diferencia, fecha);
+            Long agricultorId,
+            Long insumoId,
+            double diferencia,
+            LocalDate fecha,
+            String observaciones,
+            LocalDateTime creadoEn) {
+        MovimientoInventario m = base(agricultorId, insumoId, TipoMovimiento.AJUSTE, diferencia, fecha, creadoEn);
         m.observaciones = vacioANull(observaciones);
         return m;
     }
@@ -82,14 +98,19 @@ public class MovimientoInventario {
     }
 
     private static MovimientoInventario base(
-            Long agricultorId, Long insumoId, TipoMovimiento tipo, double cantidad, LocalDate fecha) {
+            Long agricultorId,
+            Long insumoId,
+            TipoMovimiento tipo,
+            double cantidad,
+            LocalDate fecha,
+            LocalDateTime creadoEn) {
         MovimientoInventario m = new MovimientoInventario();
         m.agricultorId = agricultorId;
         m.insumoId = insumoId;
         m.tipo = tipo;
         m.cantidad = cantidad;
         m.fecha = fecha;
-        m.creadoEn = LocalDateTime.now();
+        m.creadoEn = creadoEn;
         return m;
     }
 

@@ -3,7 +3,7 @@ package com.agroruta.worker.infrastructure.web;
 import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.Pagina;
 import com.agroruta.worker.application.ports.in.JornalUseCase;
-import com.agroruta.worker.application.ports.out.CultivoPort;
+import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.PlanillaSemanal;
 import com.agroruta.worker.domain.ResumenJornales;
@@ -125,7 +125,7 @@ public class JornalController {
     // Cultivos activos de las fincas del usuario, para el selector del formulario de jornal
     @GetMapping("/available-plantings")
     @PreAuthorize("hasAnyRole('Agricultor','Administrador')")
-    public ResponseEntity<List<CultivoPort.CultivoInfo>> cultivosDisponibles(Authentication authentication) {
+    public ResponseEntity<List<CultivoInfo>> cultivosDisponibles(Authentication authentication) {
         return ResponseEntity.ok(jornalUseCase.cultivosDisponibles(CurrentUser.id(authentication)));
     }
 

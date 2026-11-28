@@ -1,6 +1,6 @@
 package com.agroruta.crop.infrastructure.web;
 
-import com.agroruta.crop.application.ResumenSiembraService;
+import com.agroruta.crop.application.ports.in.ResumenSiembraUseCase;
 import com.agroruta.crop.domain.ResumenSiembra;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/plantings")
 public class ResumenSiembraController {
 
-    private final ResumenSiembraService service;
+    private final ResumenSiembraUseCase service;
 
-    public ResumenSiembraController(ResumenSiembraService service) {
+    public ResumenSiembraController(ResumenSiembraUseCase service) {
         this.service = service;
     }
 

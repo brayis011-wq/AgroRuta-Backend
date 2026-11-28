@@ -34,12 +34,17 @@ public class Finca {
     }
 
     public Finca(Long id, String nombre, String ubicacion, Double hectareas, Long agricultorId) {
+        this(id, nombre, ubicacion, hectareas, agricultorId, null);
+    }
+
+    public Finca(
+            Long id, String nombre, String ubicacion, Double hectareas, Long agricultorId, LocalDateTime registradaEn) {
         this.id = id;
         this.nombre = nombre;
         this.ubicacion = ubicacion;
         this.hectareas = hectareas;
         this.agricultorId = agricultorId;
-        this.fechaRegistro = LocalDateTime.now();
+        this.fechaRegistro = registradaEn;
     }
 
     public void actualizarCentroide(Double centroideLat, Double centroideLng) {

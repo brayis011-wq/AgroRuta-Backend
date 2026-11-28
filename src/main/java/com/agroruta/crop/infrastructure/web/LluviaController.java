@@ -1,6 +1,6 @@
 package com.agroruta.crop.infrastructure.web;
 
-import com.agroruta.crop.application.LluviaService;
+import com.agroruta.crop.application.ports.in.LluviaUseCase;
 import com.agroruta.crop.domain.Lluvia;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -18,9 +18,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/farms/{fincaId}/rain")
 public class LluviaController {
 
-    private final LluviaService lluvias;
+    private final LluviaUseCase lluvias;
 
-    public LluviaController(LluviaService lluvias) {
+    public LluviaController(LluviaUseCase lluvias) {
         this.lluvias = lluvias;
     }
 

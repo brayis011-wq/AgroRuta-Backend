@@ -21,7 +21,7 @@ class BandejaAvisosConBaseRealTest extends ConBaseReal {
 
     private long usuario(String nombre) {
         return insertar(
-                "INSERT INTO usuarios (activo, email, fecha_creacion, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Trabajador')",
+                "INSERT INTO usuarios (activo, email, creado_en, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Trabajador')",
                 nombre + "-" + System.nanoTime() + "@agroruta.test",
                 LocalDateTime.now(),
                 nombre);

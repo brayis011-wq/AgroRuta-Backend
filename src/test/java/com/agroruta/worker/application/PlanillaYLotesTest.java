@@ -16,6 +16,7 @@ import com.agroruta.worker.application.ports.out.NominaRepository;
 import com.agroruta.worker.application.ports.out.PagoRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.*;
+import com.agroruta.worker.domain.CultivoInfo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -65,9 +66,12 @@ class PlanillaYLotesTest {
 
     @BeforeEach
     void setUp() {
-        jornalService = new JornalService(jornales, trabajadores, labores, cultivos);
-        nominaService = new NominaService(nominas, jornales, trabajadores);
-        pagoService = new PagoService(pagos, nominas, jornales, eventos);
+        jornalService = new JornalService(
+                jornales, trabajadores, labores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        nominaService =
+                new NominaService(nominas, jornales, trabajadores, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        pagoService =
+                new PagoService(pagos, nominas, jornales, eventos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
         ana = trabajador(1L, "Ana");
         beto = trabajador(2L, "Beto");
     }
@@ -181,7 +185,7 @@ class PlanillaYLotesTest {
         when(trabajadores.buscarPorId(1L)).thenReturn(Optional.of(ana));
         when(jornales.buscarPorTrabajadorYPeriodo(any(), any(), any())).thenReturn(List.of());
         when(cultivos.buscar(5L))
-                .thenReturn(Optional.of(new CultivoPort.CultivoInfo(
+                .thenReturn(Optional.of(new CultivoInfo(
                         5L, AGRICULTOR, 7L, "La Esperanza", 2L, "Lote 1", "Café", "Castillo", "COSECHA")));
         when(labores.buscarPorId(3L)).thenReturn(Optional.of(new Labor(3L, "Recolección", null)));
         when(jornales.guardar(any())).thenAnswer(i -> {

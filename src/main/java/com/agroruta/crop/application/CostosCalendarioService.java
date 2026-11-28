@@ -1,5 +1,6 @@
 package com.agroruta.crop.application;
 
+import com.agroruta.crop.application.ports.in.CostosCalendarioUseCase;
 import com.agroruta.crop.application.ports.in.FincaUseCase;
 import com.agroruta.crop.application.ports.in.SiembraUseCase;
 import com.agroruta.crop.application.ports.out.ActividadCultivoRepository;
@@ -15,6 +16,7 @@ import com.agroruta.crop.domain.CalendarioCultivo.DatosSiembra;
 import com.agroruta.crop.domain.CalendarioCultivo.Historial;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.util.ZonaHoraria;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
@@ -25,7 +27,7 @@ import org.springframework.stereotype.Service;
 
 /** Costos de una temporada y calendario de cultivo (por siembra o por finca). */
 @Service
-public class CostosCalendarioService {
+public class CostosCalendarioService implements CostosCalendarioUseCase {
 
     static final ZoneId ZONA = ZonaHoraria.COLOMBIA;
     /** Rango máximo que se puede pedir al calendario */
@@ -41,6 +43,7 @@ public class CostosCalendarioService {
     private final FumigacionRepository fumigacionRepository;
     private final CosechaRepository cosechaRepository;
     private final ManoObraPort manoObraPort;
+    private final Clock reloj;
 
     public CostosCalendarioService(
             SiembraUseCase siembraUseCase,
@@ -52,7 +55,9 @@ public class CostosCalendarioService {
             ActividadCultivoRepository actividadRepository,
             FumigacionRepository fumigacionRepository,
             CosechaRepository cosechaRepository,
-            ManoObraPort manoObraPort) {
+            ManoObraPort manoObraPort,
+            Clock reloj) {
+        this.reloj = reloj;
         this.siembraUseCase = siembraUseCase;
         this.fincaUseCase = fincaUseCase;
         this.fincaRepository = fincaRepository;
@@ -185,6 +190,6 @@ public class CostosCalendarioService {
     }
 
     LocalDate hoy() {
-        return LocalDate.now(ZONA);
+        return LocalDate.now(reloj);
     }
 }

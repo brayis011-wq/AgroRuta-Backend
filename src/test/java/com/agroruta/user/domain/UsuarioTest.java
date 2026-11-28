@@ -26,10 +26,11 @@ class UsuarioTest {
     }
 
     @Test
-    void deberiaTenerFechaCreacionAlCrearse() {
-        Usuario usuario = new Usuario(1L, "Juan", "juan@mail.com", "pass123", Rol.Agricultor);
+    void deberiaGuardarLaFechaDeCreacionQueRecibe() {
+        java.time.LocalDateTime creado = java.time.LocalDateTime.of(2026, 11, 28, 8, 0);
+        Usuario usuario = new Usuario(1L, "Juan", "juan@mail.com", "pass123", Rol.Agricultor, creado);
 
-        assertNotNull(usuario.getFechaCreacion());
+        assertEquals(creado, usuario.getFechaCreacion());
     }
 
     @Test

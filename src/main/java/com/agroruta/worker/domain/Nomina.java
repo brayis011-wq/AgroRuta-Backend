@@ -31,13 +31,23 @@ public class Nomina {
 
     public Nomina(
             Long id, Trabajador trabajador, LocalDate periodoInicio, LocalDate periodoFin, List<Jornal> jornales) {
+        this(id, trabajador, periodoInicio, periodoFin, jornales, null);
+    }
+
+    public Nomina(
+            Long id,
+            Trabajador trabajador,
+            LocalDate periodoInicio,
+            LocalDate periodoFin,
+            List<Jornal> jornales,
+            LocalDate fechaGeneracion) {
         this.id = id;
         this.trabajador = trabajador;
         this.periodoInicio = periodoInicio;
         this.periodoFin = periodoFin;
         this.jornales = jornales;
         this.estado = EstadoNomina.PENDIENTE;
-        this.fechaGeneracion = LocalDate.now();
+        this.fechaGeneracion = fechaGeneracion;
         calcular();
     }
 

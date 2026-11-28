@@ -1,4 +1,4 @@
-package com.agroruta.user.infrastructure.web;
+package com.agroruta.user.infrastructure.adapter;
 
 import com.agroruta.user.application.ports.out.DispositivoPort;
 import com.agroruta.user.domain.Dispositivo;

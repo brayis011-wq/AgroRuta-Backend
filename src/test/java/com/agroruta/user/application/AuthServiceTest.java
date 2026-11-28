@@ -59,6 +59,9 @@ class AuthServiceTest {
     @Mock
     private com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private AuthService authService;
 

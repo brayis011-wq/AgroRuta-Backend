@@ -35,6 +35,9 @@ class NominaServiceTest {
     @Mock
     private TrabajadorRepository trabajadorRepository;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private NominaService nominaService;
 

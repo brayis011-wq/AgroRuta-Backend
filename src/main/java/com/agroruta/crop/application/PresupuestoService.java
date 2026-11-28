@@ -1,5 +1,7 @@
 package com.agroruta.crop.application;
 
+import com.agroruta.crop.application.ports.in.CostosCalendarioUseCase;
+import com.agroruta.crop.application.ports.in.PresupuestoUseCase;
 import com.agroruta.crop.application.ports.out.PresupuestoRepository;
 import com.agroruta.crop.domain.AlertaCultivo;
 import com.agroruta.crop.domain.PresupuestoSiembra;
@@ -20,14 +22,14 @@ import org.springframework.transaction.annotation.Transactional;
 /** Presupuesto por temporada: lo que se esperaba gastar frente a lo que se lleva. */
 @Service
 @Transactional
-public class PresupuestoService {
+public class PresupuestoService implements PresupuestoUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(PresupuestoService.class);
 
     private final PresupuestoRepository repositorio;
-    private final CostosCalendarioService costos;
+    private final CostosCalendarioUseCase costos;
 
-    public PresupuestoService(PresupuestoRepository repositorio, CostosCalendarioService costos) {
+    public PresupuestoService(PresupuestoRepository repositorio, CostosCalendarioUseCase costos) {
         this.repositorio = repositorio;
         this.costos = costos;
     }
@@ -93,7 +95,7 @@ public class PresupuestoService {
         return res;
     }
 
-    private static String pesos(double v) {
+    private static String pesos(BigDecimal v) {
         NumberFormat f = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"));
         f.setMaximumFractionDigits(0);
         return f.format(v);

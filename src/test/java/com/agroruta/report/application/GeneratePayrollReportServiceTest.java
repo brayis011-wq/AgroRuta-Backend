@@ -36,6 +36,9 @@ class GeneratePayrollReportServiceTest {
     @Mock
     private PayrollQueryPort payrollQueryPort;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private GeneratePayrollReportService service;
 
@@ -300,7 +303,7 @@ class GeneratePayrollReportServiceTest {
         @DisplayName("un periodo de varios años muestra en la gráfica solo los últimos 24 meses")
         void serieConTope() {
             var largo = com.agroruta.report.domain.Periodo.de(java.time.LocalDate.of(2015, 1, 1), null);
-            java.time.LocalDate inicio = GeneratePayrollReportService.inicioSerie(largo);
+            java.time.LocalDate inicio = service.inicioSerie(largo);
             assertThat(inicio)
                     .isEqualTo(java.time.LocalDate.now().withDayOfMonth(1).minusMonths(23));
         }

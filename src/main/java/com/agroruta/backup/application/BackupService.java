@@ -14,6 +14,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
@@ -38,9 +39,14 @@ public class BackupService
 
     // Evita backups/restauraciones simultáneos
     private final ReentrantLock lock = new ReentrantLock();
+    private final Clock reloj;
 
     public BackupService(
-            DatabaseDumpPort dumpPort, BackupStoragePort storage, @Value("${backup.retention:10}") int retention) {
+            DatabaseDumpPort dumpPort,
+            BackupStoragePort storage,
+            @Value("${backup.retention:10}") int retention,
+            Clock reloj) {
+        this.reloj = reloj;
         this.dumpPort = dumpPort;
         this.storage = storage;
         this.retention = retention;
@@ -97,7 +103,7 @@ public class BackupService
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private Backup doCreate(BackupType type) {
-        String name = Backup.generateName(type, LocalDateTime.now());
+        String name = Backup.generateName(type, LocalDateTime.now(reloj));
 
         if (storage.findByName(name).isPresent()) {
             throw new BusinessException(

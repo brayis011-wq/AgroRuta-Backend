@@ -30,7 +30,7 @@ class RentabilidadLoteTest {
     }
 
     private static CostosTemporada costos(double costo, double ingresos, Double ganancia) {
-        return new CostosTemporada(
+        return costosTemporada(
                 costo, 10, 0, 0, costo, ingresos, 100, ganancia != null ? 100 : 0, ganancia, costo / 100);
     }
 
@@ -47,13 +47,13 @@ class RentabilidadLoteTest {
 
         assertThat(lotes).hasSize(1);
         RentabilidadLote l = lotes.get(0);
-        assertThat(l.ganancia()).isEqualTo(1_300_000.0);
-        assertThat(l.gananciaPorHa()).isEqualTo(650_000.0);
+        assertThat(l.ganancia()).isEqualByComparingTo(java.math.BigDecimal.valueOf(1_300_000));
+        assertThat(l.gananciaPorHa()).isEqualByComparingTo(java.math.BigDecimal.valueOf(650_000));
         assertThat(l.margen()).isCloseTo(1_300_000.0 / 3_500_000 * 100, within(0.001));
         assertThat(l.temporadas())
                 .extracting(RentabilidadLote.Temporada::siembraId)
                 .containsExactly(2L, 1L);
-        assertThat(l.temporadas().get(0).cambio()).isEqualTo(300_000.0);
+        assertThat(l.temporadas().get(0).cambio()).isEqualByComparingTo(java.math.BigDecimal.valueOf(300_000));
         assertThat(l.temporadas().get(0).enCurso()).isTrue();
         assertThat(l.temporadas().get(1).cambio()).isNull();
         assertThat(l.temporadas().get(1).retorno()).isEqualTo(50.0);
@@ -92,6 +92,31 @@ class RentabilidadLoteTest {
                         costos(100, 50, -50.0))));
 
         assertThat(lotes).hasSize(1);
-        assertThat(lotes.get(0).temporadas().get(0).cambio()).isEqualTo(-150.0);
+        assertThat(lotes.get(0).temporadas().get(0).cambio()).isEqualByComparingTo(java.math.BigDecimal.valueOf(-150));
+    }
+
+    /** CostosTemporada con los montos en pesos como números (las pruebas son más fáciles de leer) */
+    private static com.agroruta.report.domain.CostosTemporada costosTemporada(
+            double manoObra,
+            int jornales,
+            double insumos,
+            double otros,
+            double costoTotal,
+            double ingresos,
+            double kgTotal,
+            double kgConPrecio,
+            Double ganancia,
+            Double costoPorKg) {
+        return new com.agroruta.report.domain.CostosTemporada(
+                java.math.BigDecimal.valueOf(manoObra),
+                jornales,
+                java.math.BigDecimal.valueOf(insumos),
+                java.math.BigDecimal.valueOf(otros),
+                java.math.BigDecimal.valueOf(costoTotal),
+                java.math.BigDecimal.valueOf(ingresos),
+                kgTotal,
+                kgConPrecio,
+                ganancia == null ? null : java.math.BigDecimal.valueOf(ganancia),
+                costoPorKg == null ? null : java.math.BigDecimal.valueOf(costoPorKg));
     }
 }

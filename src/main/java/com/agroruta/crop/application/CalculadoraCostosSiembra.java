@@ -112,7 +112,7 @@ public final class CalculadoraCostosSiembra {
         valorPorTrabajador.forEach((clave, valor) -> trabajadores.add(new CostosSiembra.CostoTrabajador(
                 idTrabajador.get(clave), nombres.get(clave), jornalesPorTrabajador.get(clave), pesos(valor))));
         trabajadores.sort(
-                Comparator.comparingDouble(CostosSiembra.CostoTrabajador::valor).reversed());
+                Comparator.comparing(CostosSiembra.CostoTrabajador::valor).reversed());
 
         List<CostosSiembra.CostoMes> lista = new ArrayList<>();
         meses.forEach((m, v) -> lista.add(new CostosSiembra.CostoMes(
@@ -155,7 +155,7 @@ public final class CalculadoraCostosSiembra {
     }
 
     /** A pesos enteros, que es como se muestran */
-    private static double pesos(BigDecimal v) {
-        return v.setScale(0, RoundingMode.HALF_UP).doubleValue();
+    private static BigDecimal pesos(BigDecimal v) {
+        return v.setScale(0, RoundingMode.HALF_UP);
     }
 }

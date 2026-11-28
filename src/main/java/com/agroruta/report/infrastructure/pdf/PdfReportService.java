@@ -22,6 +22,7 @@ import java.awt.Color;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,6 +38,12 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class PdfReportService {
+
+    private final Clock reloj;
+
+    public PdfReportService(Clock reloj) {
+        this.reloj = reloj;
+    }
 
     /** Trabajadores que se muestran en la gráfica (la tabla los muestra todos) */
     private static final int MAX_BARRAS = 10;
@@ -277,13 +284,17 @@ public class PdfReportService {
     private void costos(PdfLienzo pdf, ReporteFinanciero r) throws IOException {
         List<TemporadaFinanzas> con =
                 r.temporadas().stream().filter(t -> t.costos() != null).toList();
-        double costo = con.stream().mapToDouble(t -> t.costos().costoTotal()).sum();
-        double ingresos = con.stream().mapToDouble(t -> t.costos().ingresos()).sum();
+        double costo =
+                con.stream().mapToDouble(t -> valor(t.costos().costoTotal())).sum();
+        double ingresos =
+                con.stream().mapToDouble(t -> valor(t.costos().ingresos())).sum();
         double kg = con.stream().mapToDouble(t -> t.costos().kgTotal()).sum();
         boolean conPrecio = con.stream().anyMatch(t -> t.costos().kgConPrecio() > 0);
-        double manoObra = con.stream().mapToDouble(t -> t.costos().manoObra()).sum();
-        double insumos = con.stream().mapToDouble(t -> t.costos().insumos()).sum();
-        double otros = con.stream().mapToDouble(t -> t.costos().otros()).sum();
+        double manoObra =
+                con.stream().mapToDouble(t -> valor(t.costos().manoObra())).sum();
+        double insumos =
+                con.stream().mapToDouble(t -> valor(t.costos().insumos())).sum();
+        double otros = con.stream().mapToDouble(t -> valor(t.costos().otros())).sum();
         int jornales = con.stream().mapToInt(t -> t.costos().jornales()).sum();
         int n = r.temporadas().size();
 
@@ -323,9 +334,9 @@ public class PdfReportService {
 
             pdf.seccion("Costo por temporada");
             List<TemporadaFinanzas> porCosto = con.stream()
-                    .filter(t -> t.costos().costoTotal() > 0)
+                    .filter(t -> t.costos().costoTotal().signum() > 0)
                     .sorted(Comparator.comparingDouble(
-                                    (TemporadaFinanzas t) -> t.costos().costoTotal())
+                                    (TemporadaFinanzas t) -> valor(t.costos().costoTotal()))
                             .reversed())
                     .toList();
             pdf.barrasHorizontales(porCosto.stream()
@@ -336,9 +347,9 @@ public class PdfReportService {
                                     ? t.siembra().variedad() + " · "
                                             + t.siembra().loteNombre()
                                     : t.siembra().variedad(),
-                            t.costos().costoTotal(),
+                            valor(t.costos().costoTotal()),
                             pesosDe(t.costos().costoTotal()),
-                            porcentajeDe(t.costos().costoTotal(), costo)))
+                            porcentajeDe(valor(t.costos().costoTotal()), costo)))
                     .toList());
             if (porCosto.size() > MAX_BARRAS)
                 pdf.nota("Y " + (porCosto.size() - MAX_BARRAS) + " temporadas más en la tabla.");
@@ -408,10 +419,10 @@ public class PdfReportService {
         List<RentabilidadLote> lotes = RentabilidadLote.porLote(r.temporadas());
         List<RentabilidadLote> con =
                 lotes.stream().filter(l -> l.ganancia() != null).toList();
-        double ingresos = con.stream().mapToDouble(RentabilidadLote::ingresos).sum();
-        Double ganancia = con.isEmpty()
+        double ingresos = con.stream().mapToDouble(l -> valor(l.ingresos())).sum();
+        BigDecimal ganancia = con.isEmpty()
                 ? null
-                : con.stream().mapToDouble(RentabilidadLote::ganancia).sum();
+                : con.stream().map(RentabilidadLote::ganancia).reduce(BigDecimal.ZERO, BigDecimal::add);
         RentabilidadLote mejor = con.isEmpty() ? null : con.get(0);
 
         pdf.tarjetas(List.of(
@@ -421,10 +432,10 @@ public class PdfReportService {
                         "Ganancia total",
                         ganancia != null ? pesosConSigno(ganancia) : "Sin ventas",
                         "de todos los lotes",
-                        ganancia != null && ganancia < 0 ? ROJO : VERDE_OSCURO),
+                        ganancia != null && ganancia.signum() < 0 ? ROJO : VERDE_OSCURO),
                 new Tarjeta(
                         "Margen",
-                        ganancia != null && ingresos > 0 ? porcentaje(ganancia / ingresos * 100) : "—",
+                        ganancia != null && ingresos > 0 ? porcentaje(valor(ganancia) / ingresos * 100) : "—",
                         "de cada peso vendido",
                         VERDE),
                 new Tarjeta(
@@ -445,10 +456,10 @@ public class PdfReportService {
                     .limit(MAX_BARRAS)
                     .map(l -> new Barra(
                             nombreLote(l),
-                            Math.abs(l.ganancia()),
+                            Math.abs(valor(l.ganancia())),
                             pesosConSigno(l.ganancia()),
                             l.margen() != null ? porcentaje(l.margen()) : null,
-                            l.ganancia() < 0 ? ROJO : null))
+                            l.ganancia().signum() < 0 ? ROJO : null))
                     .toList());
             if (con.size() > MAX_BARRAS) pdf.nota("Y " + (con.size() - MAX_BARRAS) + " lotes más en la tabla.");
         }
@@ -467,7 +478,10 @@ public class PdfReportService {
                         t.cambio() == null
                                 ? Celda.de("—")
                                 : new Celda(
-                                        pesosConSigno(t.cambio()), null, t.cambio() < 0 ? ROJO : VERDE_OSCURO, false)));
+                                        pesosConSigno(t.cambio()),
+                                        null,
+                                        t.cambio().signum() < 0 ? ROJO : VERDE_OSCURO,
+                                        false)));
                 primera = false;
             }
         }
@@ -485,18 +499,18 @@ public class PdfReportService {
     }
 
     /** Gastos de las fincas que no son de una siembra: se restan para ver la ganancia real */
-    private void gastosGenerales(PdfLienzo pdf, com.agroruta.report.domain.GastosGenerales g, Double ganancia)
+    private void gastosGenerales(PdfLienzo pdf, com.agroruta.report.domain.GastosGenerales g, BigDecimal ganancia)
             throws IOException {
-        if (g == null || g.total() <= 0) return;
+        if (g == null || g.total().signum() <= 0) return;
         pdf.seccion("Gastos generales de las fincas");
-        double real = (ganancia == null ? 0 : ganancia) - g.total();
+        BigDecimal real = (ganancia == null ? BigDecimal.ZERO : ganancia).subtract(g.total());
         pdf.tarjetas(List.of(
                 new Tarjeta("Gastos generales", pesosDe(g.total()), "transporte, herramientas, servicios…", AMBAR),
                 new Tarjeta(
                         "Ganancia real",
                         pesosConSigno(real),
                         "lotes menos gastos generales",
-                        real < 0 ? ROJO : VERDE_OSCURO)));
+                        real.signum() < 0 ? ROJO : VERDE_OSCURO)));
         List<List<Celda>> filas = new ArrayList<>();
         for (var p : g.porCategoria()) {
             filas.add(List.of(
@@ -537,7 +551,7 @@ public class PdfReportService {
                 + textoPeriodo(periodo);
         try (PdfLienzo pdf = new PdfLienzo("Cuaderno de campo", sub)) {
             pdf.encabezadoDerecha(
-                    "Generado el " + fechaHora(LocalDateTime.now()),
+                    "Generado el " + fechaHora(LocalDateTime.now(reloj)),
                     preparadoPara != null ? "Productor: " + preparadoPara : null);
             long productos = aplicaciones.stream()
                     .map(a -> a.producto() == null ? "" : a.producto().toLowerCase())
@@ -632,7 +646,7 @@ public class PdfReportService {
 
         try (PdfLienzo pdf = new PdfLienzo("Reporte de la finca", capitalizar(enumerar(nombres)))) {
             pdf.encabezadoDerecha(
-                    "Generado el " + fechaHora(LocalDateTime.now()),
+                    "Generado el " + fechaHora(LocalDateTime.now(reloj)),
                     preparadoPara != null ? "Para " + preparadoPara : null);
             boolean primera = true;
             if (nomina != null) {
@@ -663,9 +677,9 @@ public class PdfReportService {
     // ── Apoyo ──────────────────────────────────────────────────────────────
 
     /** Ganancia en verde, pérdida en rojo, y "Sin precio" cuando no hay ventas con precio */
-    private static Celda celdaGanancia(Double g) {
+    private static Celda celdaGanancia(BigDecimal g) {
         if (g == null) return new Celda("Sin precio", null, TINTA_3, false);
-        return new Celda(pesosConSigno(g), null, g < 0 ? ROJO : VERDE_OSCURO, true);
+        return new Celda(pesosConSigno(g), null, g.signum() < 0 ? ROJO : VERDE_OSCURO, true);
     }
 
     /** Versión clara del color de una etapa, para el fondo de la píldora */

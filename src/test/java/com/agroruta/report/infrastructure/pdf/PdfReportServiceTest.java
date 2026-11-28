@@ -29,7 +29,7 @@ class PdfReportServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PdfReportService();
+        service = new PdfReportService(com.agroruta.shared.prueba.RelojDePrueba.colombia());
     }
 
     // =========================================================================

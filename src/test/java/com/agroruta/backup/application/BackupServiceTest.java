@@ -32,7 +32,8 @@ class BackupServiceTest {
     void setUp() {
         storage = new InMemoryStorage();
         dump = new RecordingDump(storage);
-        service = new BackupService(dump, storage, 2); // retención = 2
+        service = new BackupService(
+                dump, storage, 2, com.agroruta.shared.prueba.RelojDePrueba.colombia()); // retención = 2
     }
 
     @Test

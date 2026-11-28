@@ -4,6 +4,7 @@ import com.agroruta.agriculturalinput.application.AgriculturalInputService;
 import com.agroruta.agriculturalinput.application.ports.out.AgriculturalInputRepositoryPort;
 import com.agroruta.agriculturalinput.infrastructure.persistence.AgriculturalInputJpaRepository;
 import com.agroruta.agriculturalinput.infrastructure.persistence.AgriculturalInputRepositoryAdapter;
+import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,7 +34,8 @@ public class AgriculturalInputConfig {
      * Spring lo inyecta por la interfaz que pide cada constructor.
      */
     @Bean
-    public AgriculturalInputService agriculturalInputService(AgriculturalInputRepositoryPort repositoryPort) {
-        return new AgriculturalInputService(repositoryPort);
+    public AgriculturalInputService agriculturalInputService(
+            AgriculturalInputRepositoryPort repositoryPort, Clock reloj) {
+        return new AgriculturalInputService(repositoryPort, reloj);
     }
 }

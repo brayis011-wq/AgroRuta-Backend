@@ -1,5 +1,7 @@
 package com.agroruta.report.domain;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,13 +21,13 @@ public record RentabilidadLote(
         Double areaHa,
         /** De la más reciente a la más antigua */
         List<Temporada> temporadas,
-        double costo,
-        double ingresos,
+        BigDecimal costo,
+        BigDecimal ingresos,
         /** null si ninguna temporada tiene ventas con precio */
-        Double ganancia,
+        BigDecimal ganancia,
         /** Ganancia ÷ ingresos × 100; null sin ventas */
         Double margen,
-        Double gananciaPorHa) {
+        BigDecimal gananciaPorHa) {
 
     public record Temporada(
             Long siembraId,
@@ -33,17 +35,17 @@ public record RentabilidadLote(
             LocalDate fechaSiembra,
             LocalDate fechaFin,
             boolean enCurso,
-            double costo,
-            double ingresos,
+            BigDecimal costo,
+            BigDecimal ingresos,
             double kg,
             /** null si ninguna cosecha tiene precio de venta */
-            Double ganancia,
+            BigDecimal ganancia,
             Double margen,
             /** Ganancia ÷ costo × 100: cuánto dejó cada peso invertido */
             Double retorno,
-            Double gananciaPorHa,
+            BigDecimal gananciaPorHa,
             /** Cambio de la ganancia frente a la temporada anterior del mismo lote; null si no se puede comparar */
-            Double cambio) {}
+            BigDecimal cambio) {}
 
     /** Agrupa las temporadas por lote; primero los lotes que más dejaron y al final los que no tienen ventas. */
     public static List<RentabilidadLote> porLote(List<TemporadaFinanzas> filas) {
@@ -61,9 +63,8 @@ public record RentabilidadLote(
         for (List<TemporadaFinanzas> grupo : grupos.values()) {
             lotes.add(lote(grupo));
         }
-        lotes.sort(Comparator.comparingDouble(
-                        (RentabilidadLote l) -> l.ganancia() != null ? l.ganancia() : Double.NEGATIVE_INFINITY)
-                .reversed());
+        lotes.sort(Comparator.comparing(
+                RentabilidadLote::ganancia, Comparator.nullsLast(Comparator.<BigDecimal>reverseOrder())));
         return lotes;
     }
 
@@ -78,12 +79,12 @@ public record RentabilidadLote(
                 (TemporadaFinanzas f) -> f.siembra().fechaSiembra(), Comparator.nullsFirst(Comparator.naturalOrder())));
 
         List<Temporada> temporadas = new ArrayList<>();
-        Double previa = null;
+        BigDecimal previa = null;
         boolean hayPrevia = false;
         for (TemporadaFinanzas f : antiguaPrimero) {
             CostosTemporada c = f.costos();
-            Double ganancia = c.ganancia();
-            Double cambio = hayPrevia && ganancia != null && previa != null ? ganancia - previa : null;
+            BigDecimal ganancia = c.ganancia();
+            BigDecimal cambio = hayPrevia && ganancia != null && previa != null ? ganancia.subtract(previa) : null;
             temporadas.add(new Temporada(
                     f.siembra().siembraId(),
                     f.siembra().variedad(),
@@ -96,16 +97,16 @@ public record RentabilidadLote(
                     ganancia,
                     ganancia != null ? porcentaje(ganancia, c.ingresos()) : null,
                     ganancia != null ? porcentaje(ganancia, c.costoTotal()) : null,
-                    ganancia != null && area != null ? ganancia / area : null,
+                    porHectarea(ganancia, area),
                     cambio));
             previa = ganancia;
             hayPrevia = true;
         }
 
-        double costo = temporadas.stream().mapToDouble(Temporada::costo).sum();
-        double ingresos = temporadas.stream().mapToDouble(Temporada::ingresos).sum();
+        BigDecimal costo = temporadas.stream().map(Temporada::costo).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal ingresos = temporadas.stream().map(Temporada::ingresos).reduce(BigDecimal.ZERO, BigDecimal::add);
         boolean conGanancia = temporadas.stream().anyMatch(t -> t.ganancia() != null);
-        Double ganancia = conGanancia ? ingresos - costo : null;
+        BigDecimal ganancia = conGanancia ? ingresos.subtract(costo) : null;
         Collections.reverse(temporadas);
         CropDetail primera = grupo.get(0).siembra();
         return new RentabilidadLote(
@@ -117,11 +118,17 @@ public record RentabilidadLote(
                 ingresos,
                 ganancia,
                 ganancia != null ? porcentaje(ganancia, ingresos) : null,
-                ganancia != null && area != null ? ganancia / area : null);
+                porHectarea(ganancia, area));
     }
 
-    private static Double porcentaje(double parte, double total) {
-        return total > 0 ? parte / total * 100 : null;
+    private static Double porcentaje(BigDecimal parte, BigDecimal total) {
+        return total.signum() > 0 ? parte.doubleValue() / total.doubleValue() * 100 : null;
+    }
+
+    /** Pesos por hectárea, redondeados a pesos enteros; null sin ganancia o sin área */
+    private static BigDecimal porHectarea(BigDecimal ganancia, Double area) {
+        if (ganancia == null || area == null) return null;
+        return ganancia.divide(BigDecimal.valueOf(area), 0, RoundingMode.HALF_UP);
     }
 
     private static String texto(String t) {

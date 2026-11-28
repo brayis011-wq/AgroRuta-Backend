@@ -170,6 +170,13 @@
 			<artifactId>spring-security-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Reglas de arquitectura (capas hexagonales y límites entre módulos) que se comprueban en cada build -->
+		<dependency>
+			<groupId>com.tngtech.archunit</groupId>
+			<artifactId>archunit-junit5</artifactId>
+			<version>1.5.1</version>
+			<scope>test</scope>
+		</dependency>
 		<!-- Pruebas contra un MySQL real en Docker: corren las migraciones Flyway y las consultas escritas a mano.
 		     Sin Docker se saltan (en GitHub Actions siempre hay). -->
 		<dependency>

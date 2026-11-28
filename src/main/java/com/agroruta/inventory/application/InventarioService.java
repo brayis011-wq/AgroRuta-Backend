@@ -13,6 +13,7 @@ import com.agroruta.shared.util.EnumParser;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -105,8 +106,8 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, I
         LocalDate dia = fecha != null ? fecha : hoy();
         if (dia.isAfter(hoy())) throw new BusinessException("La fecha de compra no puede ser futura.");
         double base = UnidadBase.aBaseDe(cantidad, unidad(unidad), insumo.unidadBase(), insumo.nombre());
-        return repositorio.guardar(
-                MovimientoInventario.compra(agricultorId, insumoId, base, costoTotal, dia, proveedor, observaciones));
+        return repositorio.guardar(MovimientoInventario.compra(
+                agricultorId, insumoId, base, costoTotal, dia, proveedor, observaciones, ahora()));
     }
 
     @Override
@@ -121,7 +122,7 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, I
             throw new BusinessException("El stock ya es " + cantidadReal + ": no hay nada que ajustar.");
         }
         return repositorio.guardar(
-                MovimientoInventario.ajuste(agricultorId, insumoId, diferencia, hoy(), observaciones));
+                MovimientoInventario.ajuste(agricultorId, insumoId, diferencia, hoy(), observaciones, ahora()));
     }
 
     @Override
@@ -164,7 +165,7 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, I
         double base = UnidadBase.aBaseDe(cantidad, unidad(unidad), insumo.unidadBase(), insumo.nombre());
         MovimientoInventario uso = repositorio
                 .usoDeFumigacion(fumigacionId)
-                .orElseGet(() -> MovimientoInventario.uso(agricultorId, insumoId, base, fecha, fumigacionId));
+                .orElseGet(() -> MovimientoInventario.uso(agricultorId, insumoId, base, fecha, fumigacionId, ahora()));
         uso.setAgricultorId(agricultorId);
         uso.setInsumoId(insumoId);
         uso.setCantidad(base);
@@ -191,7 +192,8 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, I
         double base = UnidadBase.aBaseDe(cantidad, unidad(unidad), insumo.unidadBase(), insumo.nombre());
         MovimientoInventario uso = repositorio
                 .usoDeActividad(actividadId)
-                .orElseGet(() -> MovimientoInventario.usoDeActividad(agricultorId, insumoId, base, fecha, actividadId));
+                .orElseGet(() ->
+                        MovimientoInventario.usoDeActividad(agricultorId, insumoId, base, fecha, actividadId, ahora()));
         uso.setAgricultorId(agricultorId);
         uso.setInsumoId(insumoId);
         uso.setCantidad(base);
@@ -217,6 +219,10 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, I
 
     private static MeasurementUnit unidad(String unidad) {
         return EnumParser.parse(MeasurementUnit.class, unidad, "unidad de medida");
+    }
+
+    private LocalDateTime ahora() {
+        return LocalDateTime.now(reloj);
     }
 
     private LocalDate hoy() {

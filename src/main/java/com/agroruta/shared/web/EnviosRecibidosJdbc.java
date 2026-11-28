@@ -1,6 +1,7 @@
 package com.agroruta.shared.web;
 
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,8 +16,10 @@ public class EnviosRecibidosJdbc implements EnviosRecibidos {
     private static final Duration VIGENCIA = Duration.ofDays(30);
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public EnviosRecibidosJdbc(JdbcTemplate jdbc) {
+    public EnviosRecibidosJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -27,7 +30,7 @@ public class EnviosRecibidosJdbc implements EnviosRecibidos {
                     "INSERT INTO envios_recibidos (usuario_id, clave, recibido_en) VALUES (?, ?, ?)",
                     usuarioId,
                     clave,
-                    Timestamp.from(Instant.now()));
+                    Timestamp.from(Instant.now(reloj)));
         } catch (DuplicateKeyException repetida) {
             return false;
         }
@@ -46,7 +49,7 @@ public class EnviosRecibidosJdbc implements EnviosRecibidos {
         try {
             jdbc.update(
                     "DELETE FROM envios_recibidos WHERE recibido_en < ?",
-                    Timestamp.from(Instant.now().minus(VIGENCIA)));
+                    Timestamp.from(Instant.now(reloj).minus(VIGENCIA)));
         } catch (RuntimeException e) {
             // La limpieza es de mantenimiento: si falla no debe tumbar el registro que sí se guardó
         }

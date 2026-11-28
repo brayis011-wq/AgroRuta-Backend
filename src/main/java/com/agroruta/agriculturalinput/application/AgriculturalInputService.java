@@ -9,6 +9,8 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +34,10 @@ public class AgriculturalInputService
                 ManageAgriculturalInputStatusUseCase {
 
     private final AgriculturalInputRepositoryPort repository;
+    private final Clock reloj;
 
-    public AgriculturalInputService(AgriculturalInputRepositoryPort repository) {
+    public AgriculturalInputService(AgriculturalInputRepositoryPort repository, Clock reloj) {
+        this.reloj = reloj;
         this.repository = repository;
     }
 
@@ -74,7 +78,8 @@ public class AgriculturalInputService
                 MeasurementUnit.valueOf(command.unidadSugerida()),
                 command.dosisSugerida(),
                 command.reentradaHoras(),
-                command.diasCarencia());
+                command.diasCarencia(),
+                LocalDateTime.now(reloj));
         return repository.save(input);
     }
 

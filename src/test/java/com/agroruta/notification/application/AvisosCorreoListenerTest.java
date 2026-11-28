@@ -54,7 +54,13 @@ class AvisosCorreoListenerTest {
     @BeforeEach
     void setUp() {
         listener = new AvisosCorreoListener(
-                usuarios, trabajadores, pagos, preferencias, new MensajesCorreo("https://agroruta.app"), correo);
+                usuarios,
+                trabajadores,
+                pagos,
+                preferencias,
+                new MensajesCorreo("https://agroruta.app"),
+                correo,
+                com.agroruta.shared.prueba.RelojDePrueba.colombia());
         pedro = new Trabajador(
                 20L, "Pedro", "Gómez", "1052", null, null, LocalDate.of(2026, 1, 1), TipoContrato.JORNAL, null);
         pedro.setAgricultorId(1L);

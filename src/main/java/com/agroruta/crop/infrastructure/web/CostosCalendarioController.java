@@ -1,6 +1,6 @@
 package com.agroruta.crop.infrastructure.web;
 
-import com.agroruta.crop.application.CostosCalendarioService;
+import com.agroruta.crop.application.ports.in.CostosCalendarioUseCase;
 import com.agroruta.crop.domain.CostosSiembra;
 import com.agroruta.crop.domain.EventoCalendario;
 import java.time.LocalDate;
@@ -14,9 +14,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class CostosCalendarioController {
 
-    private final CostosCalendarioService service;
+    private final CostosCalendarioUseCase service;
 
-    public CostosCalendarioController(CostosCalendarioService service) {
+    public CostosCalendarioController(CostosCalendarioUseCase service) {
         this.service = service;
     }
 

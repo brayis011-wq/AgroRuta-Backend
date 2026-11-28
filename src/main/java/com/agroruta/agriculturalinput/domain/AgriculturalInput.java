@@ -43,6 +43,17 @@ public class AgriculturalInput {
             Double dosisSugerida,
             Integer reentradaHoras,
             Integer diasCarencia) {
+        return create(nombre, tipo, unidadSugerida, dosisSugerida, reentradaHoras, diasCarencia, null);
+    }
+
+    public static AgriculturalInput create(
+            String nombre,
+            AgriculturalInputType tipo,
+            MeasurementUnit unidadSugerida,
+            Double dosisSugerida,
+            Integer reentradaHoras,
+            Integer diasCarencia,
+            LocalDateTime creadoEn) {
 
         AgriculturalInput input = new AgriculturalInput();
         input.diasCarencia = diasCarencia;
@@ -52,7 +63,7 @@ public class AgriculturalInput {
         input.dosisSugerida = dosisSugerida;
         input.reentradaHoras = reentradaHoras;
         input.activo = true;
-        input.creadoEn = LocalDateTime.now();
+        input.creadoEn = creadoEn;
         return input;
     }
 

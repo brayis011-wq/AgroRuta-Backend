@@ -95,10 +95,10 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     }
 
     /** Avisos de presupuesto por temporada (null en pruebas antiguas) */
-    private com.agroruta.crop.application.PresupuestoService presupuestos;
+    private com.agroruta.crop.application.ports.in.PresupuestoUseCase presupuestos;
 
     @Autowired(required = false)
-    void setPresupuestos(com.agroruta.crop.application.PresupuestoService presupuestos) {
+    void setPresupuestos(com.agroruta.crop.application.ports.in.PresupuestoUseCase presupuestos) {
         this.presupuestos = presupuestos;
     }
 
