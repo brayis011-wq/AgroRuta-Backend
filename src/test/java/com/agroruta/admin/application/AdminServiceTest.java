@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.agroruta.admin.application.ports.out.AdminEstadisticasPort;
+import com.agroruta.admin.application.ports.out.CuentasAdminPort;
 import com.agroruta.admin.domain.AgricultorDetalle;
 import com.agroruta.admin.domain.AgricultorResumen;
 import com.agroruta.admin.domain.ConteoAgricultor;
@@ -16,12 +17,10 @@ import com.agroruta.crop.domain.Finca;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.TrabajadorUseCase;
-import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +39,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AdminServiceTest {
 
     @Mock
-    private UsuarioRepository usuarioRepository;
+    private CuentasAdminPort cuentas;
 
     @Mock
     private AdminEstadisticasPort estadisticasPort;
@@ -53,9 +52,6 @@ class AdminServiceTest {
 
     @Mock
     private NominaUseCase nominaUseCase;
-
-    @Mock
-    private TrabajadorRepository trabajadorRepository;
 
     @InjectMocks
     private AdminService service;
@@ -82,7 +78,7 @@ class AdminServiceTest {
     @DisplayName("resumen cuenta usuarios activos por rol y separa los inactivos")
     void resumenCuentaUsuarios() {
         trabajador.desactivar();
-        when(usuarioRepository.findAll()).thenReturn(List.of(admin, agricultor, trabajador));
+        when(cuentas.todas()).thenReturn(List.of(admin, agricultor, trabajador));
         EstadisticasSistema stats = new EstadisticasSistema(2, 15.5, 4, 3, 120.0, 6, 1, new BigDecimal("500000"));
         when(estadisticasPort.estadisticasSistema()).thenReturn(stats);
 
@@ -104,21 +100,21 @@ class AdminServiceTest {
         @Test
         @DisplayName("desactiva a un agricultor")
         void desactivaAgricultor() {
-            when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
-            when(usuarioRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
+            when(cuentas.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
             Usuario r = service.cambiarEstado(1L, 3L, false);
 
             assertThat(r.isActivo()).isFalse();
-            verify(usuarioRepository).save(agricultor);
+            verify(cuentas).guardar(agricultor);
         }
 
         @Test
         @DisplayName("reactiva una cuenta desactivada")
         void reactiva() {
             agricultor.desactivar();
-            when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
-            when(usuarioRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
+            when(cuentas.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
             assertThat(service.cambiarEstado(1L, 3L, true).isActivo()).isTrue();
         }
@@ -126,19 +122,19 @@ class AdminServiceTest {
         @Test
         @DisplayName("no permite que el administrador se desactive a sí mismo")
         void noSeDesactivaASiMismo() {
-            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(admin));
+            when(cuentas.porId(1L)).thenReturn(Optional.of(admin));
 
             assertThatThrownBy(() -> service.cambiarEstado(1L, 1L, false))
                     .isInstanceOf(BusinessException.class)
                     .hasMessageContaining("propia cuenta");
-            verify(usuarioRepository, never()).save(any());
+            verify(cuentas, never()).guardar(any());
         }
 
         @Test
         @DisplayName("no permite desactivar al último administrador activo")
         void noDesactivaUltimoAdmin() {
-            when(usuarioRepository.findById(2L)).thenReturn(Optional.of(otroAdmin));
-            when(usuarioRepository.countActivosPorRol(Rol.Administrador)).thenReturn(1L);
+            when(cuentas.porId(2L)).thenReturn(Optional.of(otroAdmin));
+            when(cuentas.activasConRol(Rol.Administrador)).thenReturn(1L);
 
             assertThatThrownBy(() -> service.cambiarEstado(1L, 2L, false))
                     .isInstanceOf(BusinessException.class)
@@ -148,9 +144,9 @@ class AdminServiceTest {
         @Test
         @DisplayName("permite desactivar a otro administrador si queda más de uno")
         void desactivaOtroAdmin() {
-            when(usuarioRepository.findById(2L)).thenReturn(Optional.of(otroAdmin));
-            when(usuarioRepository.countActivosPorRol(Rol.Administrador)).thenReturn(2L);
-            when(usuarioRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(cuentas.porId(2L)).thenReturn(Optional.of(otroAdmin));
+            when(cuentas.activasConRol(Rol.Administrador)).thenReturn(2L);
+            when(cuentas.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
             assertThat(service.cambiarEstado(1L, 2L, false).isActivo()).isFalse();
         }
@@ -158,7 +154,7 @@ class AdminServiceTest {
         @Test
         @DisplayName("lanza ResourceNotFoundException si el usuario no existe")
         void usuarioInexistente() {
-            when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+            when(cuentas.porId(99L)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.cambiarEstado(1L, 99L, false))
                     .isInstanceOf(ResourceNotFoundException.class);
@@ -173,8 +169,8 @@ class AdminServiceTest {
         @Test
         @DisplayName("cambia el rol sin importar mayúsculas")
         void cambiaRol() {
-            when(usuarioRepository.findById(4L)).thenReturn(Optional.of(trabajador));
-            when(usuarioRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(cuentas.porId(4L)).thenReturn(Optional.of(trabajador));
+            when(cuentas.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
             assertThat(service.cambiarRol(1L, 4L, "agricultor").getRol()).isEqualTo(Rol.Agricultor);
         }
@@ -182,7 +178,7 @@ class AdminServiceTest {
         @Test
         @DisplayName("no permite cambiar el propio rol")
         void noCambiaPropioRol() {
-            when(usuarioRepository.findById(1L)).thenReturn(Optional.of(admin));
+            when(cuentas.porId(1L)).thenReturn(Optional.of(admin));
 
             assertThatThrownBy(() -> service.cambiarRol(1L, 1L, "Agricultor"))
                     .isInstanceOf(BusinessException.class)
@@ -192,21 +188,21 @@ class AdminServiceTest {
         @Test
         @DisplayName("no permite quitar el rol al último administrador")
         void noQuitaUltimoAdmin() {
-            when(usuarioRepository.findById(2L)).thenReturn(Optional.of(otroAdmin));
-            when(usuarioRepository.countActivosPorRol(Rol.Administrador)).thenReturn(1L);
+            when(cuentas.porId(2L)).thenReturn(Optional.of(otroAdmin));
+            when(cuentas.activasConRol(Rol.Administrador)).thenReturn(1L);
 
             assertThatThrownBy(() -> service.cambiarRol(1L, 2L, "Agricultor")).isInstanceOf(BusinessException.class);
-            verify(usuarioRepository, never()).save(any());
+            verify(cuentas, never()).guardar(any());
         }
 
         @Test
         @DisplayName("no guarda nada si el rol es el mismo")
         void mismoRol() {
-            when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
+            when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
 
             service.cambiarRol(1L, 3L, "Agricultor");
 
-            verify(usuarioRepository, never()).save(any());
+            verify(cuentas, never()).guardar(any());
         }
 
         @Test
@@ -215,7 +211,7 @@ class AdminServiceTest {
             assertThatThrownBy(() -> service.cambiarRol(1L, 3L, "Jefe"))
                     .isInstanceOf(DatoInvalidoException.class)
                     .hasMessageContaining("Rol no válido");
-            verifyNoInteractions(usuarioRepository);
+            verifyNoInteractions(cuentas);
         }
     }
 
@@ -224,7 +220,7 @@ class AdminServiceTest {
     @DisplayName("listarAgricultores solo incluye agricultores y les asigna sus totales")
     void listarAgricultores() {
         Usuario sinDatos = usuario(5L, "Pedro", Rol.Agricultor);
-        when(usuarioRepository.findAll()).thenReturn(List.of(admin, agricultor, trabajador, sinDatos));
+        when(cuentas.todas()).thenReturn(List.of(admin, agricultor, trabajador, sinDatos));
         ConteoAgricultor conteo = new ConteoAgricultor(2, 10.0, 3, 4, new BigDecimal("900000"));
         when(estadisticasPort.conteosPorAgricultor()).thenReturn(Map.of(3L, conteo));
 
@@ -238,7 +234,7 @@ class AdminServiceTest {
     @Test
     @DisplayName("detalleAgricultor junta fincas, trabajadores y nóminas del agricultor")
     void detalleAgricultor() {
-        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
+        when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
         when(estadisticasPort.conteosPorAgricultor()).thenReturn(Map.of());
         Finca finca = new Finca(7L, "La Esperanza", "Vereda El Monte", 12.5, 3L);
         when(fincaUseCase.listarFincasPorAgricultor(3L)).thenReturn(List.of(finca));
@@ -254,7 +250,7 @@ class AdminServiceTest {
     @Test
     @DisplayName("detalleAgricultor da 404 si el usuario no es agricultor")
     void detalleNoAgricultor() {
-        when(usuarioRepository.findById(4L)).thenReturn(Optional.of(trabajador));
+        when(cuentas.porId(4L)).thenReturn(Optional.of(trabajador));
 
         assertThatThrownBy(() -> service.detalleAgricultor(4L)).isInstanceOf(ResourceNotFoundException.class);
     }
@@ -263,34 +259,33 @@ class AdminServiceTest {
     @Test
     @DisplayName("cambiarRol no cambia a un agricultor que ya tiene fincas")
     void noCambiaAgricultorConFincas() {
-        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
+        when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
         when(fincaUseCase.listarFincasPorAgricultor(3L))
                 .thenReturn(List.of(mock(com.agroruta.crop.domain.Finca.class)));
 
         assertThatThrownBy(() -> service.cambiarRol(1L, 3L, "Trabajador"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("agricultor ya tiene fincas");
-        verify(usuarioRepository, never()).save(any());
+        verify(cuentas, never()).guardar(any());
     }
 
     @Test
     @DisplayName("cambiarRol no cambia a un trabajador vinculado a una finca")
     void noCambiaTrabajadorVinculado() {
-        when(usuarioRepository.findById(4L)).thenReturn(Optional.of(trabajador));
-        when(trabajadorRepository.buscarPorUsuarioId(4L))
-                .thenReturn(Optional.of(mock(com.agroruta.worker.domain.Trabajador.class)));
+        when(cuentas.porId(4L)).thenReturn(Optional.of(trabajador));
+        when(cuentas.tieneFichaDeTrabajador(4L)).thenReturn(true);
 
         assertThatThrownBy(() -> service.cambiarRol(1L, 4L, "Agricultor"))
                 .isInstanceOf(BusinessException.class)
                 .hasMessageContaining("vinculada a un trabajador");
-        verify(usuarioRepository, never()).save(any());
+        verify(cuentas, never()).guardar(any());
     }
 
     @Test
     @DisplayName("cambiarRol sí cambia a un agricultor sin datos")
     void cambiaAgricultorSinDatos() {
-        when(usuarioRepository.findById(3L)).thenReturn(Optional.of(agricultor));
-        when(usuarioRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(cuentas.porId(3L)).thenReturn(Optional.of(agricultor));
+        when(cuentas.guardar(any())).thenAnswer(inv -> inv.getArgument(0));
 
         assertThat(service.cambiarRol(1L, 3L, "Trabajador").getRol()).isEqualTo(Rol.Trabajador);
     }
@@ -298,7 +293,7 @@ class AdminServiceTest {
     @Test
     @DisplayName("listarUsuarios los devuelve ordenados por nombre")
     void listarUsuariosOrdenados() {
-        when(usuarioRepository.findAll()).thenReturn(List.of(trabajador, admin, agricultor));
+        when(cuentas.todas()).thenReturn(List.of(trabajador, admin, agricultor));
 
         assertThat(service.listarUsuarios()).extracting(Usuario::getNombre).containsExactly("Admin", "Ana", "Luis");
     }

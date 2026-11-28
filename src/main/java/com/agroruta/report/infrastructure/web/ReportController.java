@@ -9,6 +9,8 @@ import com.agroruta.report.domain.PayrollReport;
 import com.agroruta.report.domain.Periodo;
 import com.agroruta.report.domain.ReporteFinanciero;
 import com.agroruta.report.infrastructure.pdf.PdfReportService;
+import com.agroruta.report.infrastructure.web.dto.CropReportResponse;
+import com.agroruta.report.infrastructure.web.dto.PayrollReportResponse;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.security.CurrentUser;
 import java.time.LocalDate;
@@ -149,19 +151,19 @@ public class ReportController {
     }
 
     @GetMapping(value = "/payroll/preview", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PayrollReport> payrollPreview(
+    public ResponseEntity<PayrollReportResponse> payrollPreview(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(payroll(authentication, Periodo.de(desde, hasta)));
+        return ResponseEntity.ok(PayrollReportResponse.de(payroll(authentication, Periodo.de(desde, hasta))));
     }
 
     @GetMapping(value = "/crops/preview", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CropReport> cropPreview(
+    public ResponseEntity<CropReportResponse> cropPreview(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(crops(authentication, Periodo.de(desde, hasta)));
+        return ResponseEntity.ok(CropReportResponse.de(crops(authentication, Periodo.de(desde, hasta))));
     }
 
     /** Administrador: todo. Resto: solo lo de su propio usuario. */

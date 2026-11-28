@@ -1,8 +1,8 @@
 package com.agroruta.notification.infrastructure.web;
 
 import com.agroruta.notification.application.ports.in.ConsejosClimaUseCase;
+import com.agroruta.notification.infrastructure.web.dto.ConsejoClimaResponse;
 import com.agroruta.shared.security.CurrentUser;
-import com.agroruta.weather.domain.ConsejoClima;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -20,7 +20,9 @@ public class ConsejosClimaController {
     }
 
     @GetMapping("/api/weather/advice")
-    public ResponseEntity<List<ConsejoClima>> consejos(Authentication auth) {
-        return ResponseEntity.ok(consejos.consejos(CurrentUser.id(auth)));
+    public ResponseEntity<List<ConsejoClimaResponse>> consejos(Authentication auth) {
+        return ResponseEntity.ok(consejos.consejos(CurrentUser.id(auth)).stream()
+                .map(ConsejoClimaResponse::de)
+                .toList());
     }
 }

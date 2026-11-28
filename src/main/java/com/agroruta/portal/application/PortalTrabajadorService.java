@@ -1,19 +1,18 @@
 package com.agroruta.portal.application;
 
 import com.agroruta.portal.application.ports.in.PortalTrabajadorUseCase;
+import com.agroruta.portal.application.ports.in.VinculoTrabajadorUseCase;
+import com.agroruta.portal.application.ports.out.FichasPortalPort;
 import com.agroruta.portal.domain.EstadoPortal;
 import com.agroruta.shared.evento.AccesoPortalSolicitado;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
-import com.agroruta.user.application.ports.out.VinculoTrabajadorPort;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
-import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.EstadoAccesoPortal;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.EstadoTrabajador;
@@ -30,24 +29,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
-public class PortalTrabajadorService implements PortalTrabajadorUseCase, VinculoTrabajadorPort {
+public class PortalTrabajadorService implements PortalTrabajadorUseCase, VinculoTrabajadorUseCase {
 
-    private final TrabajadorRepository trabajadorRepository;
-    private final UsuarioRepository usuarioRepository;
+    private final FichasPortalPort fichas;
     private final ConsultarJornalesUseCase consultaJornales;
     private final NominaUseCase nominaUseCase;
     private final PagoUseCase pagoUseCase;
     private final ApplicationEventPublisher eventos;
 
     public PortalTrabajadorService(
-            TrabajadorRepository trabajadorRepository,
-            UsuarioRepository usuarioRepository,
+            FichasPortalPort fichas,
             ConsultarJornalesUseCase consultaJornales,
             NominaUseCase nominaUseCase,
             PagoUseCase pagoUseCase,
             ApplicationEventPublisher eventos) {
-        this.trabajadorRepository = trabajadorRepository;
-        this.usuarioRepository = usuarioRepository;
+        this.fichas = fichas;
         this.consultaJornales = consultaJornales;
         this.nominaUseCase = nominaUseCase;
         this.pagoUseCase = pagoUseCase;
@@ -77,8 +73,7 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
         Trabajador destino = elegir(conEsaCedula, usuarioId);
 
         // Si esta cuenta tenía otra solicitud (rechazada o pendiente), se libera
-        trabajadorRepository
-                .buscarPorUsuarioId(usuarioId)
+        fichas.fichaDeCuenta(usuarioId)
                 .filter(anterior -> !anterior.getId().equals(destino.getId()))
                 .ifPresent(anterior -> {
                     if (anterior.tieneAccesoAprobado()) {
@@ -86,13 +81,13 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
                                 ErrorCode.INVALID_OPERATION, "Tu cuenta ya está vinculada a un trabajador.");
                     }
                     anterior.liberarAcceso();
-                    trabajadorRepository.guardar(anterior);
+                    fichas.guardarFicha(anterior);
                 });
 
         boolean yaPendiente =
                 usuarioId.equals(destino.getUsuarioId()) && destino.getAccesoEstado() == EstadoAccesoPortal.PENDIENTE;
         destino.solicitarAcceso(usuarioId, nombre, email);
-        trabajadorRepository.guardar(destino);
+        fichas.guardarFicha(destino);
         if (!yaPendiente && destino.getAccesoEstado() == EstadoAccesoPortal.PENDIENTE) {
             eventos.publishEvent(new AccesoPortalSolicitado(destino.getId()));
         }
@@ -103,7 +98,7 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
     @Override
     @Transactional(readOnly = true)
     public EstadoPortal estado(Long usuarioId) {
-        Optional<Trabajador> vinculado = trabajadorRepository.buscarPorUsuarioId(usuarioId);
+        Optional<Trabajador> vinculado = fichas.fichaDeCuenta(usuarioId);
         if (vinculado.isEmpty() || vinculado.get().getAccesoEstado() == null) {
             return new EstadoPortal(EstadoPortal.SIN_SOLICITUD, null, null);
         }
@@ -113,17 +108,13 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
         }
         String empleador = t.getAgricultorId() == null
                 ? null
-                : usuarioRepository
-                        .findById(t.getAgricultorId())
-                        .map(Usuario::getNombre)
-                        .orElse(null);
+                : fichas.cuenta(t.getAgricultorId()).map(Usuario::getNombre).orElse(null);
         return new EstadoPortal(EstadoAccesoPortal.APROBADO.name(), t, empleador);
     }
 
     @Override
     public EstadoPortal solicitar(Long usuarioId, String cedula) {
-        Usuario usuario = usuarioRepository
-                .findById(usuarioId)
+        Usuario usuario = fichas.cuenta(usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + usuarioId));
         solicitarAcceso(usuarioId, usuario.getNombre(), usuario.getEmail(), cedula);
         return estado(usuarioId);
@@ -169,7 +160,7 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
         if (normalizada.isEmpty()) {
             throw new DatoInvalidoException("La cédula es obligatoria.");
         }
-        List<Trabajador> encontrados = trabajadorRepository.buscarPorCedulaNormalizada(normalizada);
+        List<Trabajador> encontrados = fichas.fichasConCedula(normalizada);
         if (encontrados.isEmpty()) {
             throw new BusinessException(
                     ErrorCode.INVALID_OPERATION,
@@ -200,8 +191,7 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
     }
 
     private Trabajador trabajadorAprobado(Long usuarioId) {
-        return trabajadorRepository
-                .buscarPorUsuarioId(usuarioId)
+        return fichas.fichaDeCuenta(usuarioId)
                 .filter(Trabajador::tieneAccesoAprobado)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.ACCESS_DENIED, "Tu acceso todavía no ha sido aprobado por tu empleador."));

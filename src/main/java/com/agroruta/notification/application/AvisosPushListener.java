@@ -2,13 +2,11 @@ package com.agroruta.notification.application;
 
 import com.agroruta.notification.application.ports.in.AvisosPushUseCase;
 import com.agroruta.notification.application.ports.in.PreferenciasCorreoUseCase;
+import com.agroruta.notification.application.ports.out.DestinatariosPort;
 import com.agroruta.notification.domain.AvisoPush;
 import com.agroruta.shared.evento.AccesoPortalSolicitado;
 import com.agroruta.shared.evento.PagoRegistrado;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Usuario;
-import com.agroruta.worker.application.ports.out.PagoRepository;
-import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.Nomina;
 import com.agroruta.worker.domain.Trabajador;
 import org.slf4j.Logger;
@@ -26,21 +24,13 @@ public class AvisosPushListener {
 
     private static final Logger log = LoggerFactory.getLogger(AvisosPushListener.class);
 
-    private final UsuarioRepository usuarios;
-    private final TrabajadorRepository trabajadores;
-    private final PagoRepository pagos;
+    private final DestinatariosPort destinatarios;
     private final PreferenciasCorreoUseCase preferencias;
     private final AvisosPushUseCase push;
 
     public AvisosPushListener(
-            UsuarioRepository usuarios,
-            TrabajadorRepository trabajadores,
-            PagoRepository pagos,
-            PreferenciasCorreoUseCase preferencias,
-            AvisosPushUseCase push) {
-        this.usuarios = usuarios;
-        this.trabajadores = trabajadores;
-        this.pagos = pagos;
+            DestinatariosPort destinatarios, PreferenciasCorreoUseCase preferencias, AvisosPushUseCase push) {
+        this.destinatarios = destinatarios;
         this.preferencias = preferencias;
         this.push = push;
     }
@@ -49,13 +39,14 @@ public class AvisosPushListener {
     @Async("correos")
     @TransactionalEventListener(fallbackExecution = true)
     public void pagoRegistrado(PagoRegistrado e) {
-        seguro(() -> pagos.buscarPorId(e.pagoId()).ifPresent(p -> {
+        seguro(() -> destinatarios.pago(e.pagoId()).ifPresent(p -> {
             Nomina n = p.getNomina();
             Trabajador t = n == null || n.getTrabajador() == null
                     ? null
-                    : trabajadores.buscarPorId(n.getTrabajador().getId()).orElse(n.getTrabajador());
+                    : destinatarios.trabajador(n.getTrabajador().getId()).orElse(n.getTrabajador());
             if (t == null || !t.tieneAccesoAprobado() || t.getUsuarioId() == null) return;
-            usuarios.findById(t.getUsuarioId())
+            destinatarios
+                    .usuario(t.getUsuarioId())
                     .filter(Usuario::isActivo)
                     .ifPresent(u -> push.enviar(
                             u.getId(),
@@ -72,9 +63,10 @@ public class AvisosPushListener {
     @Async("correos")
     @TransactionalEventListener(fallbackExecution = true)
     public void accesoSolicitado(AccesoPortalSolicitado e) {
-        seguro(() -> trabajadores.buscarPorId(e.trabajadorId()).ifPresent(t -> {
+        seguro(() -> destinatarios.trabajador(e.trabajadorId()).ifPresent(t -> {
             if (t.getAgricultorId() == null) return;
-            usuarios.findById(t.getAgricultorId())
+            destinatarios
+                    .usuario(t.getAgricultorId())
                     .filter(Usuario::isActivo)
                     .filter(a -> preferencias.obtener(a.getId()).avisosTrabajadores())
                     .ifPresent(a -> push.enviar(

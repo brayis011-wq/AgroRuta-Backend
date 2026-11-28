@@ -2,6 +2,7 @@ package com.agroruta.user.application;
 
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
+import com.agroruta.user.application.ports.in.IntentosLoginUseCase;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
  * servidor se reinicia, los contadores vuelven a cero), suficiente para una sola instancia.
  */
 @Component
-public class IntentosLogin {
+public class IntentosLogin implements IntentosLoginUseCase {
 
     static final int MAX_FALLOS = 10;
     static final Duration BLOQUEO = Duration.ofMinutes(15);

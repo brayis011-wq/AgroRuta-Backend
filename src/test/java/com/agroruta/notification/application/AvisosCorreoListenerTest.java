@@ -54,9 +54,8 @@ class AvisosCorreoListenerTest {
     @BeforeEach
     void setUp() {
         listener = new AvisosCorreoListener(
-                usuarios,
-                trabajadores,
-                pagos,
+                new com.agroruta.notification.infrastructure.adapter.DestinatariosAdapter(
+                        usuarios, trabajadores, pagos, null),
                 preferencias,
                 new MensajesCorreo("https://agroruta.app"),
                 correo,

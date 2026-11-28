@@ -3,63 +3,59 @@ package com.agroruta.configuration.infrastructure.persistence;
 import com.agroruta.configuration.application.ports.out.ProfileRepository;
 import com.agroruta.configuration.domain.Perfil;
 import com.agroruta.shared.exception.ResourceNotFoundException;
-import com.agroruta.user.infrastructure.persistence.JpaUsuarioRepository;
-import com.agroruta.user.infrastructure.persistence.UsuarioEntity;
+import com.agroruta.user.application.ports.out.UsuarioRepository;
+import com.agroruta.user.domain.Usuario;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
+/**
+ * El perfil es la cuenta vista desde Configuración. Los datos de la cuenta se leen y guardan por el
+ * puerto del módulo de usuarios; la foto vive en su propia tabla, que es de este módulo.
+ */
 @Repository
 public class ProfileRepositoryAdapter implements ProfileRepository {
 
-    private final JpaUsuarioRepository jpaUsuarioRepository;
+    private final UsuarioRepository usuarios;
     private final JpaFotoPerfilRepository jpaFotoPerfilRepository;
 
-    public ProfileRepositoryAdapter(
-            JpaUsuarioRepository jpaUsuarioRepository, JpaFotoPerfilRepository jpaFotoPerfilRepository) {
-        this.jpaUsuarioRepository = jpaUsuarioRepository;
+    public ProfileRepositoryAdapter(UsuarioRepository usuarios, JpaFotoPerfilRepository jpaFotoPerfilRepository) {
+        this.usuarios = usuarios;
         this.jpaFotoPerfilRepository = jpaFotoPerfilRepository;
     }
 
     @Override
     public Optional<Perfil> buscarPorEmail(String email) {
-        return jpaUsuarioRepository.findByEmail(email).map(this::toDomain);
+        return usuarios.findByEmail(email).map(this::toDomain);
     }
 
     @Override
     public Optional<Perfil> buscarPorId(Long id) {
-        return jpaUsuarioRepository.findById(id).map(this::toDomain);
+        return usuarios.findById(id).map(this::toDomain);
     }
 
     @Override
     public Perfil guardar(Perfil perfil) {
-        UsuarioEntity entity = jpaUsuarioRepository
-                .findById(perfil.getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
-
-        entity.setNombre(perfil.getNombre());
-        entity.setTelefono(perfil.getTelefono());
-        UsuarioEntity guardado = jpaUsuarioRepository.save(entity);
+        Usuario usuario = cuenta(perfil.getId());
+        usuario.actualizarPerfil(perfil.getNombre(), perfil.getTelefono());
+        Usuario guardado = usuarios.save(usuario);
         guardarFoto(guardado.getId(), perfil.getFotoPerfil());
-
         return toDomain(guardado, perfil.getFotoPerfil());
     }
 
     @Override
     public void cambiarPassword(Long id, String nuevaPasswordEncriptada) {
-        UsuarioEntity entity = jpaUsuarioRepository
-                .findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
-
-        entity.setPassword(nuevaPasswordEncriptada);
-        jpaUsuarioRepository.save(entity);
+        Usuario usuario = cuenta(id);
+        usuario.cambiarContrasena(nuevaPasswordEncriptada);
+        usuarios.save(usuario);
     }
 
     @Override
     public String obtenerPasswordHash(Long id) {
-        return jpaUsuarioRepository
-                .findById(id)
-                .map(UsuarioEntity::getPassword)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        return cuenta(id).getPassword();
+    }
+
+    private Usuario cuenta(Long id) {
+        return usuarios.findById(id).orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
     }
 
     /** La foto vive en su propia tabla: sin foto (null o vacía) no queda fila */
@@ -71,16 +67,21 @@ public class ProfileRepositoryAdapter implements ProfileRepository {
         jpaFotoPerfilRepository.save(new FotoPerfilEntity(usuarioId, foto));
     }
 
-    private Perfil toDomain(UsuarioEntity entity) {
+    private Perfil toDomain(Usuario usuario) {
         String foto = jpaFotoPerfilRepository
-                .findById(entity.getId())
+                .findById(usuario.getId())
                 .map(FotoPerfilEntity::getFoto)
                 .orElse(null);
-        return toDomain(entity, foto);
+        return toDomain(usuario, foto);
     }
 
-    private Perfil toDomain(UsuarioEntity entity, String foto) {
+    private Perfil toDomain(Usuario usuario, String foto) {
         return new Perfil(
-                entity.getId(), entity.getNombre(), entity.getEmail(), entity.getTelefono(), foto, entity.getRol());
+                usuario.getId(),
+                usuario.getNombre(),
+                usuario.getEmail(),
+                usuario.getTelefono(),
+                foto,
+                usuario.getRol());
     }
 }

@@ -1,8 +1,9 @@
 package com.agroruta.finance.infrastructure.web;
 
 import com.agroruta.finance.application.ports.in.VentasUseCase;
-import com.agroruta.finance.domain.ResumenVentas;
 import com.agroruta.finance.domain.Venta;
+import com.agroruta.finance.infrastructure.web.dto.KilosEnBodegaResponse;
+import com.agroruta.finance.infrastructure.web.dto.ResumenVentasResponse;
 import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.ZonaHoraria;
 import jakarta.validation.Valid;
@@ -150,15 +151,16 @@ public class VentaController {
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<ResumenVentas> resumen(Authentication authentication) {
-        return ResponseEntity.ok(ventas.resumen(dueno(authentication)));
+    public ResponseEntity<ResumenVentasResponse> resumen(Authentication authentication) {
+        return ResponseEntity.ok(ResumenVentasResponse.de(ventas.resumen(dueno(authentication))));
     }
 
     /** Lo cosechado menos lo vendido, por siembra: de aquí se escoge qué vender */
     @GetMapping("/harvest-stock")
-    public ResponseEntity<List<com.agroruta.finance.domain.KilosEnBodega>> kilosEnBodega(
-            Authentication authentication) {
-        return ResponseEntity.ok(ventas.kilosEnBodega(dueno(authentication)));
+    public ResponseEntity<List<KilosEnBodegaResponse>> kilosEnBodega(Authentication authentication) {
+        return ResponseEntity.ok(ventas.kilosEnBodega(dueno(authentication)).stream()
+                .map(KilosEnBodegaResponse::de)
+                .toList());
     }
 
     @GetMapping("/buyers")

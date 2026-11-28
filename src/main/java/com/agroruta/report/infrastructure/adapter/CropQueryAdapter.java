@@ -1,106 +1,82 @@
 package com.agroruta.report.infrastructure.adapter;
 
-import com.agroruta.crop.infrastructure.persistence.FincaEntity;
-import com.agroruta.crop.infrastructure.persistence.JpaCosechaRepository;
-import com.agroruta.crop.infrastructure.persistence.JpaFincaRepository;
-import com.agroruta.crop.infrastructure.persistence.JpaLoteRepository;
-import com.agroruta.crop.infrastructure.persistence.JpaSiembraRepository;
-import com.agroruta.crop.infrastructure.persistence.LoteEntity;
-import com.agroruta.crop.infrastructure.persistence.SiembraEntity;
 import com.agroruta.report.application.ports.out.CropQueryPort;
 import com.agroruta.report.domain.CropDetail;
+import java.sql.Date;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+/**
+ * Las siembras para el reporte de cultivos, en una sola consulta: la siembra, su lote, su finca y los kilos
+ * cosechados. Va en SQL sobre las tablas, como los demás reportes: así no depende de las entidades JPA
+ * del módulo de cultivos. Las eliminadas también salen (borrado lógico): el historial se conserva.
+ */
 @Component
-@RequiredArgsConstructor
 public class CropQueryAdapter implements CropQueryPort {
 
-    private final JpaSiembraRepository jpaSiembraRepository;
-    private final JpaCosechaRepository jpaCosechaRepository;
-    private final JpaLoteRepository jpaLoteRepository;
-    private final JpaFincaRepository jpaFincaRepository;
+    private static final String SQL = """
+            SELECT s.id, s.tipo_cultivo, s.variedad, s.estado_cultivo, s.fecha_siembra, s.fecha_fin, s.eliminado_en,
+                   s.lote_id, l.nombre, l.area, l.eliminado_en, f.nombre, f.eliminado_en, c.kg, c.cosechas
+            FROM siembras s
+            LEFT JOIN lotes l ON l.id = s.lote_id
+            LEFT JOIN fincas f ON f.id = l.finca_id
+            LEFT JOIN (SELECT siembra_id, SUM(cantidad_kg) AS kg, COUNT(*) AS cosechas
+                       FROM cosechas GROUP BY siembra_id) c ON c.siembra_id = s.id
+            """;
+
+    private final JdbcTemplate jdbc;
     private final Clock reloj;
+
+    public CropQueryAdapter(JdbcTemplate jdbc, Clock reloj) {
+        this.jdbc = jdbc;
+        this.reloj = reloj;
+    }
 
     @Override
     public List<CropDetail> getAllCropDetails() {
-        return toDetails(jpaSiembraRepository.findAll(), null);
+        return jdbc.query(SQL + " ORDER BY s.id", this::detalle);
     }
 
     @Override
     public List<CropDetail> getCropDetailsByAgricultor(Long agricultorId) {
-        return toDetails(jpaSiembraRepository.findByAgricultorId(agricultorId), agricultorId);
+        return jdbc.query(SQL + " WHERE f.agricultor_id = ? ORDER BY s.id", this::detalle, agricultorId);
     }
 
-    /**
-     * Cuatro consultas en total, sin importar cuántas siembras haya: siembras, sus lotes, sus fincas
-     * y los kilos cosechados agrupados por siembra. Antes eran dos consultas más por cada siembra.
-     */
-    private List<CropDetail> toDetails(List<SiembraEntity> siembras, Long agricultorId) {
-        if (siembras.isEmpty()) return List.of();
-
-        Set<Long> loteIds = siembras.stream()
-                .map(SiembraEntity::getLoteId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        Map<Long, LoteEntity> lotes =
-                jpaLoteRepository.findAllById(loteIds).stream().collect(Collectors.toMap(LoteEntity::getId, l -> l));
-
-        Set<Long> fincaIds = lotes.values().stream()
-                .map(LoteEntity::getFincaId)
-                .filter(Objects::nonNull)
-                .collect(Collectors.toSet());
-        Map<Long, FincaEntity> fincas =
-                jpaFincaRepository.findAllById(fincaIds).stream().collect(Collectors.toMap(FincaEntity::getId, f -> f));
-
-        // [siembraId, kg, cosechas]; la siembra sin cosechas no aparece
-        Map<Long, Object[]> cosechas = new HashMap<>();
-        for (Object[] fila : jpaCosechaRepository.totalesPorSiembra(agricultorId)) {
-            cosechas.put(((Number) fila[0]).longValue(), fila);
-        }
-
-        return siembras.stream()
-                .map(siembra -> {
-                    Optional<LoteEntity> lote = Optional.ofNullable(lotes.get(siembra.getLoteId()));
-                    Optional<FincaEntity> finca =
-                            lote.map(LoteEntity::getFincaId).map(fincas::get);
-                    // Las eliminadas siguen aquí (borrado lógico): el historial de gastos e ingresos se conserva
-                    boolean eliminada = siembra.getEliminadoEn() != null
-                            || lote.map(LoteEntity::getEliminadoEn).isPresent()
-                            || finca.map(FincaEntity::getEliminadoEn).isPresent();
-                    Object[] cosecha = cosechas.get(siembra.getId());
-                    return new CropDetail(
-                            siembra.getId(),
-                            nombreCultivo(siembra),
-                            siembra.getEstadoCultivo().name(),
-                            siembra.getFechaSiembra(),
-                            ChronoUnit.DAYS.between(siembra.getFechaSiembra(), LocalDate.now(reloj)),
-                            cosecha == null || cosecha[1] == null ? null : ((Number) cosecha[1]).doubleValue(),
-                            cosecha == null ? 0 : ((Number) cosecha[2]).intValue(),
-                            siembra.getTipoCultivo(),
-                            lote.map(LoteEntity::getNombre).orElse(null),
-                            finca.map(FincaEntity::getNombre).orElse(null),
-                            eliminada,
-                            siembra.getLoteId(),
-                            lote.map(LoteEntity::getArea).orElse(null),
-                            siembra.getFechaFin());
-                })
-                .toList();
+    private CropDetail detalle(ResultSet rs, int fila) throws SQLException {
+        String tipo = rs.getString(2);
+        String variedad = rs.getString(3);
+        LocalDate siembra = fecha(rs.getDate(5));
+        boolean eliminada = rs.getTimestamp(7) != null || rs.getTimestamp(11) != null || rs.getTimestamp(13) != null;
+        long loteId = rs.getLong(8);
+        double area = rs.getDouble(10);
+        boolean sinArea = rs.wasNull();
+        double kg = rs.getDouble(14);
+        boolean sinCosechas = rs.wasNull();
+        return new CropDetail(
+                rs.getLong(1),
+                // "Café · Castillo"; las siembras antiguas solo tienen la variedad
+                (tipo == null || tipo.isBlank()) ? variedad : tipo + " · " + variedad,
+                rs.getString(4),
+                siembra,
+                siembra == null ? 0 : ChronoUnit.DAYS.between(siembra, LocalDate.now(reloj)),
+                sinCosechas ? null : kg,
+                rs.getInt(15),
+                tipo,
+                rs.getString(9),
+                rs.getString(12),
+                eliminada,
+                loteId == 0 ? null : loteId,
+                sinArea ? null : area,
+                fecha(rs.getDate(6)));
     }
 
-    /** "Café · Castillo"; las siembras antiguas solo tienen la variedad */
-    private static String nombreCultivo(SiembraEntity s) {
-        String tipo = s.getTipoCultivo();
-        return (tipo == null || tipo.isBlank()) ? s.getVariedad() : tipo + " · " + s.getVariedad();
+    private static LocalDate fecha(Date d) {
+        return d == null ? null : d.toLocalDate();
     }
 }

@@ -4,11 +4,11 @@ import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.Pagina;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
 import com.agroruta.worker.domain.Pago;
-import com.agroruta.worker.domain.PagosDelMes;
-import com.agroruta.worker.domain.ResumenPagos;
 import com.agroruta.worker.infrastructure.web.dto.PagoRequest;
 import com.agroruta.worker.infrastructure.web.dto.PagoResponse;
+import com.agroruta.worker.infrastructure.web.dto.PagosDelMesResponse;
 import com.agroruta.worker.infrastructure.web.dto.PagosLoteRequest;
+import com.agroruta.worker.infrastructure.web.dto.ResumenPagosResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -91,12 +91,12 @@ public class PagoController {
 
     /** Totales de los pagos para las tarjetas de la lista, con el mismo filtro de nómina. */
     @GetMapping("/summary")
-    public ResponseEntity<ResumenPagos> resumen(
+    public ResponseEntity<ResumenPagosResponse> resumen(
             @RequestParam(required = false) Long nominaId,
             @RequestParam(required = false) Long trabajadorId,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(pagoUseCase.resumen(dueno, nominaId, trabajadorId));
+        return ResponseEntity.ok(ResumenPagosResponse.de(pagoUseCase.resumen(dueno, nominaId, trabajadorId)));
     }
 
     /**
@@ -104,10 +104,12 @@ public class PagoController {
      * sin traer todos los pagos. Los meses sin pagos no salen.
      */
     @GetMapping("/monthly")
-    public ResponseEntity<List<PagosDelMes>> porMes(
+    public ResponseEntity<List<PagosDelMesResponse>> porMes(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate since,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(pagoUseCase.totalesPorMes(dueno, since));
+        return ResponseEntity.ok(pagoUseCase.totalesPorMes(dueno, since).stream()
+                .map(PagosDelMesResponse::de)
+                .toList());
     }
 }

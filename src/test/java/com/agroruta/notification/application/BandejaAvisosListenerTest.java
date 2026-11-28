@@ -47,7 +47,10 @@ class BandejaAvisosListenerTest {
 
     @BeforeEach
     void setUp() {
-        listener = new BandejaAvisosListener(usuarios, trabajadores, pagos, bandeja);
+        listener = new BandejaAvisosListener(
+                new com.agroruta.notification.infrastructure.adapter.DestinatariosAdapter(
+                        usuarios, trabajadores, pagos, null),
+                bandeja);
         pedro = new Trabajador(
                 20L, "Pedro", "Gómez", "1052", null, null, LocalDate.of(2026, 1, 1), TipoContrato.JORNAL, null);
         pedro.setAgricultorId(1L);

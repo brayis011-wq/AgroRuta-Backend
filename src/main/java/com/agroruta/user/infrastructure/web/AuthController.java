@@ -8,9 +8,11 @@ import com.agroruta.user.infrastructure.web.dto.AuthResponse;
 import com.agroruta.user.infrastructure.web.dto.LoginRequest;
 import com.agroruta.user.infrastructure.web.dto.ReenviarVerificacionRequest;
 import com.agroruta.user.infrastructure.web.dto.RegisterRequest;
+import com.agroruta.user.infrastructure.web.dto.SesionAbiertaResponse;
 import com.agroruta.user.infrastructure.web.dto.VerificarRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -54,9 +56,10 @@ public class AuthController {
     // dice quién pregunta y cuál es "esta" sesión.
 
     @GetMapping("/sessions")
-    public ResponseEntity<java.util.List<com.agroruta.user.domain.SesionAbierta>> sesionesAbiertas(
+    public ResponseEntity<List<SesionAbiertaResponse>> sesionesAbiertas(
             @CookieValue(name = CookieSesion.NOMBRE, required = false) String token) {
-        return ResponseEntity.ok(abiertas.listar(token));
+        return ResponseEntity.ok(
+                abiertas.listar(token).stream().map(SesionAbiertaResponse::de).toList());
     }
 
     /** Cierra una sesión. Si es la de este dispositivo, también borra la cookie. */

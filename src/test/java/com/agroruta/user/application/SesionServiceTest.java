@@ -189,7 +189,7 @@ class SesionServiceTest {
     @Test
     void usuarioDesactivadoNoRenueva() {
         String token = service.abrir(7L);
-        ana.setActivo(false);
+        ana.desactivar();
 
         assertThatThrownBy(() -> service.renovar(token)).isInstanceOf(SesionInvalidaException.class);
     }

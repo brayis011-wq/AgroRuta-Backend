@@ -23,7 +23,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -49,13 +48,19 @@ class PortalTrabajadorServiceTest {
     @Mock
     private org.springframework.context.ApplicationEventPublisher eventos;
 
-    @InjectMocks
     private PortalTrabajadorService service;
 
     private Trabajador luis;
 
     @BeforeEach
     void setUp() {
+        service = new PortalTrabajadorService(
+                new com.agroruta.portal.infrastructure.adapter.FichasPortalAdapter(
+                        trabajadorRepository, usuarioRepository),
+                jornalUseCase,
+                nominaUseCase,
+                pagoUseCase,
+                eventos);
         Cargo cargo = new Cargo(1L, "Recolector", "", new BigDecimal("60000"), true);
         luis = new Trabajador(
                 5L,

@@ -2,7 +2,8 @@ package com.agroruta.finance.infrastructure.web;
 
 import com.agroruta.finance.application.ports.in.GastosFincaUseCase;
 import com.agroruta.finance.domain.GastoFinca;
-import com.agroruta.finance.domain.ResumenGastos;
+import com.agroruta.finance.infrastructure.web.dto.GastoFincaResponse;
+import com.agroruta.finance.infrastructure.web.dto.ResumenGastosResponse;
 import com.agroruta.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -53,36 +54,39 @@ public class GastoFincaController {
     /** ?farmId=3&desde=2026-01-01&hasta=2026-12-31 (todo opcional) */
     @GetMapping
     @PreAuthorize("#fincaId == null or @ownership.fincaPropia(#fincaId, authentication)")
-    public ResponseEntity<List<GastoFinca>> listar(
+    public ResponseEntity<List<GastoFincaResponse>> listar(
             @RequestParam(value = "farmId", required = false) Long fincaId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(gastos.listar(dueno(authentication), fincaId, desde, hasta));
+        return ResponseEntity.ok(gastos.listar(dueno(authentication), fincaId, desde, hasta).stream()
+                .map(GastoFincaResponse::de)
+                .toList());
     }
 
     /** Total por categoría y por finca en el periodo (para la rentabilidad) */
     @GetMapping("/summary")
-    public ResponseEntity<ResumenGastos> resumen(
+    public ResponseEntity<ResumenGastosResponse> resumen(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(gastos.resumen(dueno(authentication), desde, hasta));
+        return ResponseEntity.ok(ResumenGastosResponse.de(gastos.resumen(dueno(authentication), desde, hasta)));
     }
 
     @PostMapping
     @PreAuthorize("@ownership.fincaPropia(#req.fincaId, authentication)")
-    public ResponseEntity<GastoFinca> registrar(@Valid @RequestBody GastoRequest req) {
+    public ResponseEntity<GastoFincaResponse> registrar(@Valid @RequestBody GastoRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(gastos.registrar(req.fincaId(), req.fecha(), req.categoria(), req.descripcion(), req.monto()));
+                .body(GastoFincaResponse.de(
+                        gastos.registrar(req.fincaId(), req.fecha(), req.categoria(), req.descripcion(), req.monto())));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize(
             "@ownership.gastoPropio(#id, authentication) and @ownership.fincaPropia(#req.fincaId, authentication)")
-    public ResponseEntity<GastoFinca> actualizar(@PathVariable Long id, @Valid @RequestBody GastoRequest req) {
-        return ResponseEntity.ok(
-                gastos.actualizar(id, req.fincaId(), req.fecha(), req.categoria(), req.descripcion(), req.monto()));
+    public ResponseEntity<GastoFincaResponse> actualizar(@PathVariable Long id, @Valid @RequestBody GastoRequest req) {
+        return ResponseEntity.ok(GastoFincaResponse.de(
+                gastos.actualizar(id, req.fincaId(), req.fecha(), req.categoria(), req.descripcion(), req.monto())));
     }
 
     @DeleteMapping("/{id}")

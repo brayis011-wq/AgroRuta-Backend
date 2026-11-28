@@ -1,9 +1,9 @@
 package com.agroruta.inventory.application;
 
 import com.agroruta.agriculturalinput.domain.MeasurementUnit;
-import com.agroruta.crop.application.ports.out.InventarioPort;
 import com.agroruta.inventory.application.ports.in.InventarioUseCase;
 import com.agroruta.inventory.application.ports.in.StockBajoUseCase;
+import com.agroruta.inventory.application.ports.in.UsoInsumosUseCase;
 import com.agroruta.inventory.application.ports.out.CatalogoInsumosPort;
 import com.agroruta.inventory.application.ports.out.InventarioRepository;
 import com.agroruta.inventory.domain.*;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  * (compras, gastos en fumigaciones y ajustes), así nunca queda desfasado de su historial.
  */
 @Service
-public class InventarioService implements InventarioUseCase, StockBajoUseCase, InventarioPort {
+public class InventarioService implements InventarioUseCase, StockBajoUseCase, UsoInsumosUseCase {
 
     private final InventarioRepository repositorio;
     private final CatalogoInsumosPort catalogo;

@@ -56,7 +56,7 @@ class UsuarioTest {
     void deberiaPermitirCambiarNombre() {
         Usuario usuario = new Usuario(1L, "Juan", "juan@mail.com", "pass123", Rol.Agricultor);
 
-        usuario.setNombre("Pedro");
+        usuario.actualizarPerfil("Pedro", null);
 
         assertEquals("Pedro", usuario.getNombre());
     }

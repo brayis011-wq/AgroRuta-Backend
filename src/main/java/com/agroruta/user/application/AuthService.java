@@ -92,7 +92,7 @@ public class AuthService implements AuthUseCase {
                 rol,
                 LocalDateTime.now(reloj));
         boolean verificar = verificacion.activa();
-        usuario.setEmailVerificado(!verificar);
+        if (verificar) usuario.pedirConfirmacionDeCorreo();
 
         Usuario guardado = registrarUsuarioUseCase.registrar(usuario);
 

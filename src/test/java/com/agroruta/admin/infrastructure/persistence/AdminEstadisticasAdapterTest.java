@@ -24,7 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AdminEstadisticasAdapterTest {
 
     @Mock
-    private AdminEstadisticasJpaRepository repository;
+    private AdminEstadisticasConsultas repository;
 
     @InjectMocks
     private AdminEstadisticasAdapter adapter;

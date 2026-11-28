@@ -400,7 +400,7 @@ class AuthServiceTest {
     @Test
     void loginConCorreoSinConfirmarDeberiaRechazarseDespuesDeLaContrasena() {
         DatosLogin request = new DatosLogin(EMAIL, PASSWORD, null, null);
-        usuarioGuardado.setEmailVerificado(false);
+        usuarioGuardado.pedirConfirmacionDeCorreo();
         when(buscarUsuarioUseCase.buscarPorEmail(EMAIL)).thenReturn(usuarioGuardado);
         when(verificacion.activa()).thenReturn(true);
 

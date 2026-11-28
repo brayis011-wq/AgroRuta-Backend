@@ -38,9 +38,14 @@ class VerificacionCorreoServiceTest {
     @BeforeEach
     void setUp() {
         service = new VerificacionCorreoService(
-                true, usuarios, verificaciones, new MensajesCorreo("https://agroruta.app"), envio, reloj);
+                true,
+                new com.agroruta.notification.infrastructure.adapter.CuentasAdapter(usuarios, null),
+                verificaciones,
+                new MensajesCorreo("https://agroruta.app"),
+                envio,
+                reloj);
         ana = new Usuario(7L, "Ana Pérez", "ana@x.com", "h", Rol.Agricultor);
-        ana.setEmailVerificado(false);
+        ana.pedirConfirmacionDeCorreo();
         when(verificaciones.guardar(any())).thenAnswer(i -> i.getArgument(0));
         when(usuarios.save(any())).thenAnswer(i -> i.getArgument(0));
     }
@@ -103,7 +108,7 @@ class VerificacionCorreoServiceTest {
         service.reenviar("ana@x.com");
         verify(envio, never()).enSegundoPlano(any());
 
-        ana.setEmailVerificado(true);
+        ana.confirmarCorreo();
         when(verificaciones.contarDesde(7L, ahora.minusHours(1))).thenReturn(0L);
         service.reenviar("ana@x.com");
         when(usuarios.findByEmail("nadie@x.com")).thenReturn(Optional.empty());
@@ -114,7 +119,13 @@ class VerificacionCorreoServiceTest {
     @Test
     @DisplayName("se puede apagar con VERIFICAR_CORREO=false")
     void apagada() {
-        assertThat(new VerificacionCorreoService(false, usuarios, verificaciones, new MensajesCorreo("u"), envio, reloj)
+        assertThat(new VerificacionCorreoService(
+                                false,
+                                new com.agroruta.notification.infrastructure.adapter.CuentasAdapter(usuarios, null),
+                                verificaciones,
+                                new MensajesCorreo("u"),
+                                envio,
+                                reloj)
                         .activa())
                 .isFalse();
         assertThat(service.activa()).isTrue();

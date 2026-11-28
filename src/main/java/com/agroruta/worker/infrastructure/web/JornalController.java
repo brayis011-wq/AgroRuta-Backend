@@ -4,14 +4,16 @@ import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.Pagina;
 import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.RegistrarJornalUseCase;
-import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.PlanillaSemanal;
-import com.agroruta.worker.domain.ResumenJornales;
+import com.agroruta.worker.infrastructure.web.dto.CultivoInfoResponse;
 import com.agroruta.worker.infrastructure.web.dto.JornalRequest;
 import com.agroruta.worker.infrastructure.web.dto.JornalResponse;
 import com.agroruta.worker.infrastructure.web.dto.PlanillaRequest;
 import com.agroruta.worker.infrastructure.web.dto.PlanillaResponse;
+import com.agroruta.worker.infrastructure.web.dto.RendimientoTrabajadorResponse;
+import com.agroruta.worker.infrastructure.web.dto.ResumenJornalesInicioResponse;
+import com.agroruta.worker.infrastructure.web.dto.ResumenJornalesResponse;
 import jakarta.validation.Valid;
 import java.time.LocalDate;
 import java.util.List;
@@ -97,24 +99,27 @@ public class JornalController {
 
     /** Cuánto recoge cada trabajador y cuánto sale el kilo pagando por día o por kilo */
     @GetMapping("/yield")
-    public ResponseEntity<List<com.agroruta.worker.domain.RendimientoTrabajador>> rendimiento(
+    public ResponseEntity<List<RendimientoTrabajadorResponse>> rendimiento(
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fin,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(consulta.rendimiento(dueno, inicio, fin));
+        return ResponseEntity.ok(consulta.rendimiento(dueno, inicio, fin).stream()
+                .map(RendimientoTrabajadorResponse::de)
+                .toList());
     }
 
     /** Totales con los mismos filtros que /page */
     @GetMapping("/summary")
     @PreAuthorize("hasAnyRole('Agricultor','Administrador')")
-    public ResponseEntity<ResumenJornales> resumenDelEquipo(
+    public ResponseEntity<ResumenJornalesResponse> resumenDelEquipo(
             @RequestParam(required = false) Long trabajadorId,
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fin,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(consulta.resumenDelEquipo(dueno, trabajadorId, inicio, fin));
+        return ResponseEntity.ok(
+                ResumenJornalesResponse.de(consulta.resumenDelEquipo(dueno, trabajadorId, inicio, fin)));
     }
 
     /** Quita un jornal anotado por error (si no está en ninguna nómina). */
@@ -128,8 +133,10 @@ public class JornalController {
     // Cultivos activos de las fincas del usuario, para el selector del formulario de jornal
     @GetMapping("/available-plantings")
     @PreAuthorize("hasAnyRole('Agricultor','Administrador')")
-    public ResponseEntity<List<CultivoInfo>> cultivosDisponibles(Authentication authentication) {
-        return ResponseEntity.ok(consulta.cultivosDisponibles(CurrentUser.id(authentication)));
+    public ResponseEntity<List<CultivoInfoResponse>> cultivosDisponibles(Authentication authentication) {
+        return ResponseEntity.ok(consulta.cultivosDisponibles(CurrentUser.id(authentication)).stream()
+                .map(CultivoInfoResponse::de)
+                .toList());
     }
 
     /**
@@ -138,10 +145,10 @@ public class JornalController {
      */
     @GetMapping("/home-summary")
     @PreAuthorize("hasAnyRole('Agricultor','Administrador')")
-    public ResponseEntity<com.agroruta.worker.domain.ResumenJornalesInicio> resumenInicio(
+    public ResponseEntity<ResumenJornalesInicioResponse> resumenInicio(
             @RequestParam(required = false) LocalDate hoy, Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(consulta.resumenInicio(dueno, hoy));
+        return ResponseEntity.ok(ResumenJornalesInicioResponse.de(consulta.resumenInicio(dueno, hoy)));
     }
 
     @GetMapping("/{id}")
@@ -223,10 +230,10 @@ public class JornalController {
     /** Totales de los jornales del trabajador en el mismo rango (los muestra la lista paginada). */
     @GetMapping("/worker/{trabajadorId}/summary")
     @PreAuthorize("@ownership.trabajadorPropio(#trabajadorId, authentication)")
-    public ResponseEntity<ResumenJornales> resumenPorTrabajador(
+    public ResponseEntity<ResumenJornalesResponse> resumenPorTrabajador(
             @PathVariable Long trabajadorId,
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fin) {
-        return ResponseEntity.ok(consulta.resumenPorTrabajador(trabajadorId, inicio, fin));
+        return ResponseEntity.ok(ResumenJornalesResponse.de(consulta.resumenPorTrabajador(trabajadorId, inicio, fin)));
     }
 }

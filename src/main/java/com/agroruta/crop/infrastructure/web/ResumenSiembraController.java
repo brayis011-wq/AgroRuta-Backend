@@ -1,7 +1,7 @@
 package com.agroruta.crop.infrastructure.web;
 
 import com.agroruta.crop.application.ports.in.ResumenSiembraUseCase;
-import com.agroruta.crop.domain.ResumenSiembra;
+import com.agroruta.crop.infrastructure.web.dto.ResumenSiembraResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +22,7 @@ public class ResumenSiembraController {
     /** Rendimiento, cosechas por semana, carencia y reentrada vigentes y temporadas anteriores */
     @GetMapping("/{id}/summary")
     @PreAuthorize("@ownership.siembraPropia(#id, authentication)")
-    public ResponseEntity<ResumenSiembra> resumen(@PathVariable Long id) {
-        return ResponseEntity.ok(service.resumen(id));
+    public ResponseEntity<ResumenSiembraResponse> resumen(@PathVariable Long id) {
+        return ResponseEntity.ok(ResumenSiembraResponse.de(service.resumen(id)));
     }
 }

@@ -363,10 +363,11 @@ class JornalControllerTest {
                 new CultivoInfo(10L, 5L, 3L, "La Esperanza", 4L, "Lote 2", "Uchuva", "Colombia", "PRODUCCION");
         when(consulta.cultivosDisponibles(5L)).thenReturn(List.of(info));
 
-        ResponseEntity<List<CultivoInfo>> response = jornalController.cultivosDisponibles(auth(5L, Rol.Agricultor));
+        var response = jornalController.cultivosDisponibles(auth(5L, Rol.Agricultor));
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Lote 2 · La Esperanza", response.getBody().get(0).nombre());
+        assertEquals(
+                List.of(com.agroruta.worker.infrastructure.web.dto.CultivoInfoResponse.de(info)), response.getBody());
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -478,11 +479,11 @@ class JornalControllerTest {
         void agricultorVeLoSuyo() {
             when(consulta.resumenInicio(5L, FECHA)).thenReturn(resumen);
 
-            ResponseEntity<com.agroruta.worker.domain.ResumenJornalesInicio> r =
-                    jornalController.resumenInicio(FECHA, auth(5L, Rol.Agricultor));
+            var r = jornalController.resumenInicio(FECHA, auth(5L, Rol.Agricultor));
 
             assertEquals(HttpStatus.OK, r.getStatusCode());
-            assertSame(resumen, r.getBody());
+            assertEquals(
+                    com.agroruta.worker.infrastructure.web.dto.ResumenJornalesInicioResponse.de(resumen), r.getBody());
             verify(consulta).resumenInicio(5L, FECHA);
         }
 

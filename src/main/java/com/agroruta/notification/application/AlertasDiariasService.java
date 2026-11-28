@@ -1,7 +1,6 @@
 package com.agroruta.notification.application;
 
 import com.agroruta.crop.application.ports.in.AlertasCultivoUseCase;
-import com.agroruta.crop.application.ports.out.FincaRepository;
 import com.agroruta.crop.domain.AlertaCultivo;
 import com.agroruta.crop.domain.Finca;
 import com.agroruta.inventory.application.ports.in.StockBajoUseCase;
@@ -10,7 +9,7 @@ import com.agroruta.notification.application.MensajesCorreo.ClimaFinca;
 import com.agroruta.notification.application.ports.in.AlertasDiariasUseCase;
 import com.agroruta.notification.application.ports.in.PreferenciasCorreoUseCase;
 import com.agroruta.notification.application.ports.out.CorreoPort;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
+import com.agroruta.notification.application.ports.out.DestinatariosPort;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.weather.application.ports.in.WeatherUseCase;
@@ -36,10 +35,9 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(AlertasDiariasService.class);
 
-    private final UsuarioRepository usuarios;
+    private final DestinatariosPort destinatarios;
     private final PreferenciasCorreoUseCase preferencias;
     private final AlertasCultivoUseCase alertasCultivo;
-    private final FincaRepository fincas;
     private final WeatherUseCase clima;
     private final MensajesCorreo mensajes;
     private final CorreoPort correo;
@@ -53,24 +51,22 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     private final AtomicReference<LocalDate> ultimoEnvio = new AtomicReference<>();
 
     AlertasDiariasService(
-            UsuarioRepository usuarios,
+            DestinatariosPort destinatarios,
             PreferenciasCorreoUseCase preferencias,
             AlertasCultivoUseCase alertasCultivo,
-            FincaRepository fincas,
             WeatherUseCase clima,
             MensajesCorreo mensajes,
             CorreoPort correo,
             StockBajoUseCase stockBajo,
             Clock reloj) {
-        this(usuarios, preferencias, alertasCultivo, fincas, clima, mensajes, correo, stockBajo, reloj, null);
+        this(destinatarios, preferencias, alertasCultivo, clima, mensajes, correo, stockBajo, reloj, null);
     }
 
     @Autowired
     public AlertasDiariasService(
-            UsuarioRepository usuarios,
+            DestinatariosPort destinatarios,
             PreferenciasCorreoUseCase preferencias,
             AlertasCultivoUseCase alertasCultivo,
-            FincaRepository fincas,
             WeatherUseCase clima,
             MensajesCorreo mensajes,
             CorreoPort correo,
@@ -78,10 +74,9 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
             Clock reloj,
             com.agroruta.notification.application.ports.in.ConsejosClimaUseCase consejosClima) {
         this.consejosClima = consejosClima;
-        this.usuarios = usuarios;
+        this.destinatarios = destinatarios;
         this.preferencias = preferencias;
         this.alertasCultivo = alertasCultivo;
-        this.fincas = fincas;
         this.clima = clima;
         this.mensajes = mensajes;
         this.correo = correo;
@@ -119,7 +114,7 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
             return 0;
         }
         int enviados = 0;
-        for (Usuario u : usuarios.findAllActivos()) {
+        for (Usuario u : destinatarios.usuariosActivos()) {
             if (u.getRol() != Rol.Agricultor) continue;
             // El correo se puede apagar en Configuración; el aviso push sale si activó los avisos en algún dispositivo
             boolean porCorreo = preferencias.obtener(u.getId()).alertasCultivo();
@@ -238,7 +233,7 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     /** Solo las fincas con algo que avisar (helada, lluvia fuerte o lluvia el día que toca fumigar) */
     private List<ClimaFinca> climaDe(Long agricultorId, boolean hayFumigacion) {
         List<ClimaFinca> res = new ArrayList<>();
-        for (Finca f : fincas.findByAgricultorId(agricultorId)) {
+        for (Finca f : destinatarios.fincasDe(agricultorId)) {
             if (!f.tieneCentroide()) continue;
             try {
                 Pronostico p = clima.getPronostico24h(f.getCentroideLat(), f.getCentroideLng());

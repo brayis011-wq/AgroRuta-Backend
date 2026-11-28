@@ -90,7 +90,9 @@ class PaginacionControllersTest {
         assertThat(new NominaController(nominas)
                         .resumen(null, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(resumen);
+                .isEqualTo(resumen.stream()
+                        .map(com.agroruta.worker.infrastructure.web.dto.ResumenNominasResponse::de)
+                        .toList());
     }
 
     @Test
@@ -115,7 +117,7 @@ class PaginacionControllersTest {
         assertThat(new PagoController(pagos)
                         .resumen(null, 5L, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(resumen);
+                .isEqualTo(com.agroruta.worker.infrastructure.web.dto.ResumenPagosResponse.de(resumen));
     }
 
     @Test
@@ -129,7 +131,9 @@ class PaginacionControllersTest {
         assertThat(new PagoController(pagos)
                         .porMes(desde, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(meses);
+                .isEqualTo(meses.stream()
+                        .map(com.agroruta.worker.infrastructure.web.dto.PagosDelMesResponse::de)
+                        .toList());
     }
 
     @Test
@@ -155,7 +159,8 @@ class PaginacionControllersTest {
         Pagina<JornalResponse> r = c.paginaPorTrabajador(1L, ini, fin, 1, null).getBody();
 
         assertThat(r.contenido()).hasSize(1);
-        assertThat(c.resumenPorTrabajador(1L, ini, fin).getBody()).isEqualTo(resumen);
+        assertThat(c.resumenPorTrabajador(1L, ini, fin).getBody())
+                .isEqualTo(com.agroruta.worker.infrastructure.web.dto.ResumenJornalesResponse.de(resumen));
     }
 
     @Test

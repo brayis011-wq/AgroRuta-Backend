@@ -80,14 +80,16 @@ public class UsuarioRepositoryImpl implements UsuarioRepository {
     }
 
     private Usuario toDomain(UsuarioEntity entity) {
-        Usuario usuario = new Usuario(
-                entity.getId(), entity.getNombre(), entity.getEmail(), entity.getPassword(), entity.getRol());
-        if (!entity.isActivo()) {
-            usuario.desactivar();
-        }
-        usuario.setFechaCreacion(entity.getFechaCreacion());
-        usuario.setTelefono(entity.getTelefono());
-        usuario.setEmailVerificado(entity.isEmailVerificado());
-        return usuario;
+        return Usuario.reconstituir()
+                .id(entity.getId())
+                .nombre(entity.getNombre())
+                .email(entity.getEmail())
+                .password(entity.getPassword())
+                .rol(entity.getRol())
+                .telefono(entity.getTelefono())
+                .activo(entity.isActivo())
+                .fechaCreacion(entity.getFechaCreacion())
+                .emailVerificado(entity.isEmailVerificado())
+                .build();
     }
 }

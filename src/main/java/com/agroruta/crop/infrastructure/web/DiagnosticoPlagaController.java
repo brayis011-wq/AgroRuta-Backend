@@ -1,8 +1,8 @@
 package com.agroruta.crop.infrastructure.web;
 
 import com.agroruta.crop.application.ports.in.DiagnosticoPlagaUseCase;
-import com.agroruta.crop.domain.DiagnosticoPlaga;
-import com.agroruta.crop.domain.DiagnosticosSiembra;
+import com.agroruta.crop.infrastructure.web.dto.DiagnosticoPlagaResponse;
+import com.agroruta.crop.infrastructure.web.dto.DiagnosticosSiembraResponse;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.security.CurrentUser;
@@ -36,14 +36,14 @@ public class DiagnosticoPlagaController {
 
     @GetMapping
     @PreAuthorize("@ownership.siembraPropia(#id, authentication)")
-    public ResponseEntity<DiagnosticosSiembra> listar(@PathVariable Long id, Authentication auth) {
-        return ResponseEntity.ok(diagnosticos.deSiembra(id, CurrentUser.id(auth)));
+    public ResponseEntity<DiagnosticosSiembraResponse> listar(@PathVariable Long id, Authentication auth) {
+        return ResponseEntity.ok(DiagnosticosSiembraResponse.de(diagnosticos.deSiembra(id, CurrentUser.id(auth))));
     }
 
     /** Recibe la foto (campo "foto") y, si se quiere, una nota sobre lo que se ve (campo "nota") */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("@ownership.siembraPropia(#id, authentication)")
-    public ResponseEntity<DiagnosticoPlaga> diagnosticar(
+    public ResponseEntity<DiagnosticoPlagaResponse> diagnosticar(
             @PathVariable Long id,
             @RequestParam("foto") MultipartFile foto,
             @RequestParam(value = "nota", required = false) String nota,
@@ -55,7 +55,7 @@ public class DiagnosticoPlagaController {
             throw new BusinessException(ErrorCode.INVALID_ARGUMENT, "No se pudo leer la foto. Inténtalo de nuevo.");
         }
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(diagnosticos.diagnosticar(id, CurrentUser.id(auth), archivo, nota));
+                .body(DiagnosticoPlagaResponse.de(diagnosticos.diagnosticar(id, CurrentUser.id(auth), archivo, nota)));
     }
 
     @GetMapping("/{diagnosticoId}/photo")

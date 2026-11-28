@@ -2,6 +2,7 @@ package com.agroruta.admin.application;
 
 import com.agroruta.admin.application.ports.in.AdministrarSistemaUseCase;
 import com.agroruta.admin.application.ports.out.AdminEstadisticasPort;
+import com.agroruta.admin.application.ports.out.CuentasAdminPort;
 import com.agroruta.admin.domain.AgricultorDetalle;
 import com.agroruta.admin.domain.AgricultorResumen;
 import com.agroruta.admin.domain.ConteoAgricultor;
@@ -11,12 +12,10 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.TrabajadorUseCase;
-import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -30,36 +29,33 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class AdminService implements AdministrarSistemaUseCase {
 
-    private final UsuarioRepository usuarioRepository;
+    private final CuentasAdminPort cuentas;
     private final AdminEstadisticasPort estadisticasPort;
     private final FincaUseCase fincaUseCase;
     private final TrabajadorUseCase trabajadorUseCase;
     private final NominaUseCase nominaUseCase;
-    private final TrabajadorRepository trabajadorRepository;
 
     /** Listas ordenadas por nombre, sin importar mayúsculas ni tildes al inicio */
     private static final Comparator<Usuario> POR_NOMBRE = Comparator.comparing(
             (Usuario u) -> u.getNombre() == null ? "" : u.getNombre(), String.CASE_INSENSITIVE_ORDER);
 
     public AdminService(
-            UsuarioRepository usuarioRepository,
+            CuentasAdminPort cuentas,
             AdminEstadisticasPort estadisticasPort,
             FincaUseCase fincaUseCase,
             TrabajadorUseCase trabajadorUseCase,
-            NominaUseCase nominaUseCase,
-            TrabajadorRepository trabajadorRepository) {
-        this.usuarioRepository = usuarioRepository;
+            NominaUseCase nominaUseCase) {
+        this.cuentas = cuentas;
         this.estadisticasPort = estadisticasPort;
         this.fincaUseCase = fincaUseCase;
         this.trabajadorUseCase = trabajadorUseCase;
         this.nominaUseCase = nominaUseCase;
-        this.trabajadorRepository = trabajadorRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public ResumenSistema resumen() {
-        List<Usuario> usuarios = usuarioRepository.findAll();
+        List<Usuario> usuarios = cuentas.todas();
         long activos = usuarios.stream().filter(Usuario::isActivo).count();
         return new ResumenSistema(
                 activos,
@@ -73,7 +69,7 @@ public class AdminService implements AdministrarSistemaUseCase {
     @Override
     @Transactional(readOnly = true)
     public List<Usuario> listarUsuarios() {
-        return usuarioRepository.findAll().stream().sorted(POR_NOMBRE).toList();
+        return cuentas.todas().stream().sorted(POR_NOMBRE).toList();
     }
 
     @Override
@@ -89,7 +85,7 @@ public class AdminService implements AdministrarSistemaUseCase {
         } else {
             usuario.activar();
         }
-        return usuarioRepository.save(usuario);
+        return cuentas.guardar(usuario);
     }
 
     @Override
@@ -108,14 +104,14 @@ public class AdminService implements AdministrarSistemaUseCase {
         }
         exigirSinDatosDelRolActual(usuario);
         usuario.cambiarRol(nuevoRol);
-        return usuarioRepository.save(usuario);
+        return cuentas.guardar(usuario);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<AgricultorResumen> listarAgricultores() {
         Map<Long, ConteoAgricultor> conteos = estadisticasPort.conteosPorAgricultor();
-        return usuarioRepository.findAll().stream()
+        return cuentas.todas().stream()
                 .filter(u -> u.getRol() == Rol.Agricultor)
                 .sorted(POR_NOMBRE)
                 .map(u -> new AgricultorResumen(u, conteos.getOrDefault(u.getId(), ConteoAgricultor.VACIO)))
@@ -142,15 +138,14 @@ public class AdminService implements AdministrarSistemaUseCase {
     // ── Auxiliares ──────────────────────────────────────────────────────────
 
     private Usuario buscarUsuario(Long id) {
-        return usuarioRepository
-                .findById(id)
+        return cuentas.porId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + id));
     }
 
     /** Impide dejar el sistema sin administradores activos. */
     private void exigirOtroAdministrador(Usuario usuario) {
         boolean esAdminActivo = usuario.getRol() == Rol.Administrador && usuario.isActivo();
-        if (esAdminActivo && usuarioRepository.countActivosPorRol(Rol.Administrador) <= 1) {
+        if (esAdminActivo && cuentas.activasConRol(Rol.Administrador) <= 1) {
             throw new BusinessException(ErrorCode.INVALID_OPERATION, "Debe quedar al menos un administrador activo.");
         }
     }
@@ -172,8 +167,7 @@ public class AdminService implements AdministrarSistemaUseCase {
                                 + "Si ya no usa la cuenta, desactívala.");
             }
         }
-        if (usuario.getRol() == Rol.Trabajador
-                && trabajadorRepository.buscarPorUsuarioId(id).isPresent()) {
+        if (usuario.getRol() == Rol.Trabajador && cuentas.tieneFichaDeTrabajador(id)) {
             throw new BusinessException(
                     ErrorCode.INVALID_OPERATION,
                     "No se puede cambiar el rol: esta cuenta está vinculada a un trabajador de una finca. "

@@ -1,5 +1,6 @@
 package com.agroruta.user.infrastructure.security;
 
+import com.agroruta.shared.security.UsuarioAutenticado;
 import com.agroruta.user.domain.Usuario;
 import java.util.Collection;
 import java.util.List;
@@ -9,7 +10,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 // Este es el "Traductor": Convierte tu clase Usuario (Dominio)
 // a algo que Spring Security (Infraestructura) entienda.
-public class CustomUserDetails implements UserDetails {
+public class CustomUserDetails implements UserDetails, UsuarioAutenticado {
 
     private final Usuario usuario;
 
@@ -48,11 +49,13 @@ public class CustomUserDetails implements UserDetails {
         return true;
     }
 
+    @Override
     public Long getId() {
         return usuario.getId();
     }
 
     /** Nombre para mostrar (p. ej. en el encabezado de los reportes) */
+    @Override
     public String getNombre() {
         return usuario.getNombre();
     }

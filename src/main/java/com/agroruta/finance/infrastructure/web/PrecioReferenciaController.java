@@ -1,9 +1,10 @@
 package com.agroruta.finance.infrastructure.web;
 
 import com.agroruta.finance.application.ports.in.PreciosReferenciaUseCase;
-import com.agroruta.finance.domain.PrecioCultivo;
-import com.agroruta.finance.domain.PrecioReferencia;
-import com.agroruta.finance.domain.PreferenciaPrecio;
+import com.agroruta.finance.infrastructure.web.dto.EstadoPreciosResponse;
+import com.agroruta.finance.infrastructure.web.dto.PrecioCultivoResponse;
+import com.agroruta.finance.infrastructure.web.dto.PrecioReferenciaResponse;
+import com.agroruta.finance.infrastructure.web.dto.PreferenciaPrecioResponse;
 import com.agroruta.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -36,29 +37,33 @@ public class PrecioReferenciaController {
 
     /** ?crop=Aguacate&variety=Hass */
     @GetMapping("/crop")
-    public ResponseEntity<PrecioCultivo> deCultivo(
+    public ResponseEntity<PrecioCultivoResponse> deCultivo(
             @RequestParam("crop") String cultivo,
             @RequestParam(value = "variety", required = false) String variedad,
             Authentication authentication) {
-        return ResponseEntity.ok(precios.precioDe(CurrentUser.id(authentication), cultivo, variedad));
+        return ResponseEntity.ok(
+                PrecioCultivoResponse.de(precios.precioDe(CurrentUser.id(authentication), cultivo, variedad)));
     }
 
     /** Cómo van los precios de SIPSA (para avisar mientras se traen o si falló) */
     @GetMapping("/status")
-    public ResponseEntity<com.agroruta.finance.domain.EstadoPrecios> estado() {
-        return ResponseEntity.ok(precios.estado());
+    public ResponseEntity<EstadoPreciosResponse> estado() {
+        return ResponseEntity.ok(EstadoPreciosResponse.de(precios.estado()));
     }
 
     /** Buscar un producto de SIPSA para elegirlo a mano: ?q=papa */
     @GetMapping
-    public ResponseEntity<List<PrecioReferencia>> buscar(@RequestParam("q") String texto) {
-        return ResponseEntity.ok(precios.buscar(texto));
+    public ResponseEntity<List<PrecioReferenciaResponse>> buscar(@RequestParam("q") String texto) {
+        return ResponseEntity.ok(
+                precios.buscar(texto).stream().map(PrecioReferenciaResponse::de).toList());
     }
 
     /** Lo que el agricultor eligió para cada cultivo */
     @GetMapping("/mine")
-    public ResponseEntity<List<PreferenciaPrecio>> mias(Authentication authentication) {
-        return ResponseEntity.ok(precios.preferencias(CurrentUser.id(authentication)));
+    public ResponseEntity<List<PreferenciaPrecioResponse>> mias(Authentication authentication) {
+        return ResponseEntity.ok(precios.preferencias(CurrentUser.id(authentication)).stream()
+                .map(PreferenciaPrecioResponse::de)
+                .toList());
     }
 
     public record EleccionRequest(
@@ -74,10 +79,10 @@ public class PrecioReferenciaController {
 
     @PutMapping("/mine")
     @PreAuthorize("hasRole('Agricultor')")
-    public ResponseEntity<PreferenciaPrecio> elegir(
+    public ResponseEntity<PreferenciaPrecioResponse> elegir(
             @Valid @RequestBody EleccionRequest req, Authentication authentication) {
-        return ResponseEntity.ok(
-                precios.elegir(CurrentUser.id(authentication), req.cultivo(), req.producto(), req.precioKg()));
+        return ResponseEntity.ok(PreferenciaPrecioResponse.de(
+                precios.elegir(CurrentUser.id(authentication), req.cultivo(), req.producto(), req.precioKg())));
     }
 
     /** Vuelve a la búsqueda automática: ?crop=Café */
