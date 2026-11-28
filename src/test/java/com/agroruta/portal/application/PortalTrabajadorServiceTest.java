@@ -9,7 +9,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
@@ -38,7 +38,7 @@ class PortalTrabajadorServiceTest {
     private UsuarioRepository usuarioRepository;
 
     @Mock
-    private JornalUseCase jornalUseCase;
+    private ConsultarJornalesUseCase jornalUseCase;
 
     @Mock
     private NominaUseCase nominaUseCase;

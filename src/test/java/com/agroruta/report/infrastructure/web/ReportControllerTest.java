@@ -53,7 +53,7 @@ class ReportControllerTest {
     private GenerarReporteFinancieroUseCase generarReporteFinanciero;
 
     @Mock
-    private com.agroruta.report.application.ports.out.CampoQueryPort campo;
+    private com.agroruta.report.application.ports.in.CampoUseCase campo;
 
     @InjectMocks
     private ReportController reportController;

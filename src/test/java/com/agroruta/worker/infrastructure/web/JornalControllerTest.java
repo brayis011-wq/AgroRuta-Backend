@@ -13,7 +13,8 @@ import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.user.infrastructure.security.CustomUserDetails;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
+import com.agroruta.worker.application.ports.in.RegistrarJornalUseCase;
 import com.agroruta.worker.domain.Cargo;
 import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
@@ -43,7 +44,10 @@ import org.springframework.security.core.Authentication;
 class JornalControllerTest {
 
     @Mock
-    private JornalUseCase jornalUseCase;
+    private RegistrarJornalUseCase registro;
+
+    @Mock
+    private ConsultarJornalesUseCase consulta;
 
     @InjectMocks
     private JornalController jornalController;
@@ -97,7 +101,7 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe retornar 201 con el jornal registrado")
         void debeRetornar201AlRegistrar() {
-            when(jornalUseCase.registrarJornal(
+            when(registro.registrarJornal(
                             eq(1L),
                             eq(10L),
                             eq("Maíz"),
@@ -117,7 +121,7 @@ class JornalControllerTest {
             assertEquals("Maíz", response.getBody().nombreCultivo);
             assertEquals(new BigDecimal("80000"), response.getBody().valorJornal);
             assertFalse(response.getBody().liquidado);
-            verify(jornalUseCase, times(1))
+            verify(registro, times(1))
                     .registrarJornal(
                             eq(1L),
                             eq(10L),
@@ -131,27 +135,27 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe propagar ResourceNotFoundException si el trabajador no existe")
         void debePropaglarExcepcionSiTrabajadorNoExiste() {
-            when(jornalUseCase.registrarJornal(any(), any(), any(), any(), any(), any(), any()))
+            when(registro.registrarJornal(any(), any(), any(), any(), any(), any(), any()))
                     .thenThrow(new ResourceNotFoundException("Trabajador", 99L));
 
             ResourceNotFoundException ex =
                     assertThrows(ResourceNotFoundException.class, () -> jornalController.registrar(request()));
 
             assertTrue(ex.getMessage().contains("99"));
-            verify(jornalUseCase, times(1)).registrarJornal(any(), any(), any(), any(), any(), any(), any());
+            verify(registro, times(1)).registrarJornal(any(), any(), any(), any(), any(), any(), any());
         }
 
         @Test
         @DisplayName("Debe propagar BusinessException si el jornal viola una regla de negocio")
         void debePropaglarExcepcionPorReglaNegocio() {
-            when(jornalUseCase.registrarJornal(any(), any(), any(), any(), any(), any(), any()))
+            when(registro.registrarJornal(any(), any(), any(), any(), any(), any(), any()))
                     .thenThrow(new BusinessException(
                             ErrorCode.BUSINESS_RULE_VIOLATION, "El trabajador ya tiene un jornal en esa fecha"));
 
             BusinessException ex = assertThrows(BusinessException.class, () -> jornalController.registrar(request()));
 
             assertEquals(ErrorCode.BUSINESS_RULE_VIOLATION, ex.getErrorCode());
-            verify(jornalUseCase, times(1)).registrarJornal(any(), any(), any(), any(), any(), any(), any());
+            verify(registro, times(1)).registrarJornal(any(), any(), any(), any(), any(), any(), any());
         }
     }
 
@@ -165,7 +169,7 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe retornar 200 con el jornal cuando el id existe")
         void debeRetornar200SiIdExiste() {
-            when(jornalUseCase.buscarPorId(1L)).thenReturn(jornalBase);
+            when(consulta.buscarPorId(1L)).thenReturn(jornalBase);
 
             ResponseEntity<JornalResponse> response = jornalController.buscarPorId(1L);
 
@@ -174,19 +178,19 @@ class JornalControllerTest {
             assertEquals(1L, response.getBody().id);
             assertEquals(FECHA, response.getBody().fecha);
             assertEquals("Sin observaciones", response.getBody().observaciones);
-            verify(jornalUseCase, times(1)).buscarPorId(1L);
+            verify(consulta, times(1)).buscarPorId(1L);
         }
 
         @Test
         @DisplayName("Debe propagar ResourceNotFoundException si el id no existe")
         void debePropaglarExcepcionSiIdNoExiste() {
-            when(jornalUseCase.buscarPorId(99L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
+            when(consulta.buscarPorId(99L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
 
             ResourceNotFoundException ex =
                     assertThrows(ResourceNotFoundException.class, () -> jornalController.buscarPorId(99L));
 
             assertTrue(ex.getMessage().contains("99"));
-            verify(jornalUseCase, times(1)).buscarPorId(99L);
+            verify(consulta, times(1)).buscarPorId(99L);
         }
     }
 
@@ -200,15 +204,15 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe retornar 200 con todos los jornales del trabajador sin filtro de fechas")
         void debeRetornar200SinFiltroFechas() {
-            when(jornalUseCase.listarPorTrabajador(1L)).thenReturn(List.of(jornalBase));
+            when(consulta.listarPorTrabajador(1L)).thenReturn(List.of(jornalBase));
 
             ResponseEntity<List<JornalResponse>> response = jornalController.porTrabajador(1L, null, null);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(response.getBody());
             assertEquals(1, response.getBody().size());
-            verify(jornalUseCase, times(1)).listarPorTrabajador(1L);
-            verify(jornalUseCase, never()).listarPorTrabajadorYPeriodo(any(), any(), any());
+            verify(consulta, times(1)).listarPorTrabajador(1L);
+            verify(consulta, never()).listarPorTrabajadorYPeriodo(any(), any(), any());
         }
 
         @Test
@@ -216,21 +220,21 @@ class JornalControllerTest {
         void debeRetornar200ConFiltroPeriodo() {
             LocalDate inicio = LocalDate.of(2025, 1, 1);
             LocalDate fin = LocalDate.of(2025, 1, 31);
-            when(jornalUseCase.listarPorTrabajadorYPeriodo(1L, inicio, fin)).thenReturn(List.of(jornalBase));
+            when(consulta.listarPorTrabajadorYPeriodo(1L, inicio, fin)).thenReturn(List.of(jornalBase));
 
             ResponseEntity<List<JornalResponse>> response = jornalController.porTrabajador(1L, inicio, fin);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(response.getBody());
             assertEquals(1, response.getBody().size());
-            verify(jornalUseCase, times(1)).listarPorTrabajadorYPeriodo(1L, inicio, fin);
-            verify(jornalUseCase, never()).listarPorTrabajador(any());
+            verify(consulta, times(1)).listarPorTrabajadorYPeriodo(1L, inicio, fin);
+            verify(consulta, never()).listarPorTrabajador(any());
         }
 
         @Test
         @DisplayName("Debe retornar 200 con lista vacía si el trabajador no tiene jornales")
         void debeRetornar200ConListaVacia() {
-            when(jornalUseCase.listarPorTrabajador(1L)).thenReturn(List.of());
+            when(consulta.listarPorTrabajador(1L)).thenReturn(List.of());
 
             ResponseEntity<List<JornalResponse>> response = jornalController.porTrabajador(1L, null, null);
 
@@ -249,7 +253,7 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe retornar 200 con todos los jornales del cultivo sin filtro de fechas")
         void debeRetornar200SinFiltroFechas() {
-            when(jornalUseCase.listarPorCultivo(10L)).thenReturn(List.of(jornalBase));
+            when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase));
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, null, null, auth(99L, Rol.Administrador));
@@ -257,8 +261,8 @@ class JornalControllerTest {
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(response.getBody());
             assertEquals(1, response.getBody().size());
-            verify(jornalUseCase, times(1)).listarPorCultivo(10L);
-            verify(jornalUseCase, never()).listarPorCultivoYPeriodo(any(), any(), any());
+            verify(consulta, times(1)).listarPorCultivo(10L);
+            verify(consulta, never()).listarPorCultivoYPeriodo(any(), any(), any());
         }
 
         @Test
@@ -266,7 +270,7 @@ class JornalControllerTest {
         void debeRetornar200ConFiltroPeriodo() {
             LocalDate inicio = LocalDate.of(2025, 1, 1);
             LocalDate fin = LocalDate.of(2025, 1, 31);
-            when(jornalUseCase.listarPorCultivoYPeriodo(10L, inicio, fin)).thenReturn(List.of(jornalBase));
+            when(consulta.listarPorCultivoYPeriodo(10L, inicio, fin)).thenReturn(List.of(jornalBase));
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, inicio, fin, auth(99L, Rol.Administrador));
@@ -274,14 +278,14 @@ class JornalControllerTest {
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(response.getBody());
             assertEquals(1, response.getBody().size());
-            verify(jornalUseCase, times(1)).listarPorCultivoYPeriodo(10L, inicio, fin);
-            verify(jornalUseCase, never()).listarPorCultivo(any());
+            verify(consulta, times(1)).listarPorCultivoYPeriodo(10L, inicio, fin);
+            verify(consulta, never()).listarPorCultivo(any());
         }
 
         @Test
         @DisplayName("Debe retornar 200 con lista vacía si el cultivo no tiene jornales")
         void debeRetornar200ConListaVacia() {
-            when(jornalUseCase.listarPorCultivo(10L)).thenReturn(List.of());
+            when(consulta.listarPorCultivo(10L)).thenReturn(List.of());
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, null, null, auth(99L, Rol.Administrador));
@@ -306,7 +310,7 @@ class JornalControllerTest {
                     cargoBase);
             ajeno.setAgricultorId(6L);
             Jornal jornalAjeno = new Jornal(2L, FECHA, ajeno, 10L, "Maíz", "De otro usuario");
-            when(jornalUseCase.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
+            when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, null, null, auth(5L, Rol.Agricultor));
@@ -331,7 +335,7 @@ class JornalControllerTest {
                     cargoBase);
             ajeno.setAgricultorId(6L);
             Jornal jornalAjeno = new Jornal(2L, FECHA, ajeno, 10L, "Maíz", "De otro usuario");
-            when(jornalUseCase.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
+            when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, null, null, auth(99L, Rol.Administrador));
@@ -343,7 +347,7 @@ class JornalControllerTest {
         @DisplayName("Un usuario sin id no ve jornales aunque haya trabajadores sin dueño")
         void usuarioSinIdNoVeNada() {
             // trabajadorBase queda con agricultorId null (dato antiguo sin migrar)
-            when(jornalUseCase.listarPorCultivo(10L)).thenReturn(List.of(jornalBase));
+            when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase));
 
             ResponseEntity<List<JornalResponse>> response =
                     jornalController.porCultivo(10L, null, null, auth(null, Rol.Agricultor));
@@ -357,7 +361,7 @@ class JornalControllerTest {
     void cultivosDisponibles_usaElUsuarioAutenticado() {
         CultivoInfo info =
                 new CultivoInfo(10L, 5L, 3L, "La Esperanza", 4L, "Lote 2", "Uchuva", "Colombia", "PRODUCCION");
-        when(jornalUseCase.cultivosDisponibles(5L)).thenReturn(List.of(info));
+        when(consulta.cultivosDisponibles(5L)).thenReturn(List.of(info));
 
         ResponseEntity<List<CultivoInfo>> response = jornalController.cultivosDisponibles(auth(5L, Rol.Agricultor));
 
@@ -377,7 +381,7 @@ class JornalControllerTest {
         void debeRetornar200AlAgregarActividad() {
             Labor actividad = new Labor(2L, "Riego", "Labor de riego");
             jornalBase.agregarActividad(actividad);
-            when(jornalUseCase.agregarActividad(1L, 2L)).thenReturn(jornalBase);
+            when(registro.agregarActividad(1L, 2L)).thenReturn(jornalBase);
 
             ResponseEntity<JornalResponse> response = jornalController.agregarActividad(1L, 2L);
 
@@ -385,25 +389,25 @@ class JornalControllerTest {
             assertNotNull(response.getBody());
             assertEquals(1, response.getBody().actividades.size());
             assertEquals("Riego", response.getBody().actividades.get(0).nombre);
-            verify(jornalUseCase, times(1)).agregarActividad(1L, 2L);
+            verify(registro, times(1)).agregarActividad(1L, 2L);
         }
 
         @Test
         @DisplayName("Debe propagar ResourceNotFoundException si el jornal no existe")
         void debePropaglarExcepcionSiJornalNoExiste() {
-            when(jornalUseCase.agregarActividad(99L, 2L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
+            when(registro.agregarActividad(99L, 2L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
 
             ResourceNotFoundException ex =
                     assertThrows(ResourceNotFoundException.class, () -> jornalController.agregarActividad(99L, 2L));
 
             assertTrue(ex.getMessage().contains("99"));
-            verify(jornalUseCase, times(1)).agregarActividad(99L, 2L);
+            verify(registro, times(1)).agregarActividad(99L, 2L);
         }
 
         @Test
         @DisplayName("Debe propagar EstadoInvalidoException si el jornal ya está liquidado")
         void debePropaglarExcepcionSiJornalLiquidado() {
-            when(jornalUseCase.agregarActividad(1L, 2L))
+            when(registro.agregarActividad(1L, 2L))
                     .thenThrow(new EstadoInvalidoException(
                             "No se pueden modificar actividades de un jornal ya liquidado."));
 
@@ -411,7 +415,7 @@ class JornalControllerTest {
                     assertThrows(EstadoInvalidoException.class, () -> jornalController.agregarActividad(1L, 2L));
 
             assertTrue(ex.getMessage().contains("liquidado"));
-            verify(jornalUseCase, times(1)).agregarActividad(1L, 2L);
+            verify(registro, times(1)).agregarActividad(1L, 2L);
         }
     }
 
@@ -425,32 +429,32 @@ class JornalControllerTest {
         @Test
         @DisplayName("Debe retornar 200 con el jornal actualizado al remover actividad")
         void debeRetornar200AlRemoverActividad() {
-            when(jornalUseCase.removerActividad(1L, 2L)).thenReturn(jornalBase);
+            when(registro.removerActividad(1L, 2L)).thenReturn(jornalBase);
 
             ResponseEntity<JornalResponse> response = jornalController.removerActividad(1L, 2L);
 
             assertEquals(HttpStatus.OK, response.getStatusCode());
             assertNotNull(response.getBody());
             assertTrue(response.getBody().actividades.isEmpty());
-            verify(jornalUseCase, times(1)).removerActividad(1L, 2L);
+            verify(registro, times(1)).removerActividad(1L, 2L);
         }
 
         @Test
         @DisplayName("Debe propagar ResourceNotFoundException si el jornal no existe")
         void debePropaglarExcepcionSiJornalNoExiste() {
-            when(jornalUseCase.removerActividad(99L, 2L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
+            when(registro.removerActividad(99L, 2L)).thenThrow(new ResourceNotFoundException("Jornal", 99L));
 
             ResourceNotFoundException ex =
                     assertThrows(ResourceNotFoundException.class, () -> jornalController.removerActividad(99L, 2L));
 
             assertTrue(ex.getMessage().contains("99"));
-            verify(jornalUseCase, times(1)).removerActividad(99L, 2L);
+            verify(registro, times(1)).removerActividad(99L, 2L);
         }
 
         @Test
         @DisplayName("Debe propagar EstadoInvalidoException si el jornal ya está liquidado")
         void debePropaglarExcepcionSiJornalLiquidado() {
-            when(jornalUseCase.removerActividad(1L, 2L))
+            when(registro.removerActividad(1L, 2L))
                     .thenThrow(new EstadoInvalidoException(
                             "No se pueden modificar actividades de un jornal ya liquidado."));
 
@@ -458,7 +462,7 @@ class JornalControllerTest {
                     assertThrows(EstadoInvalidoException.class, () -> jornalController.removerActividad(1L, 2L));
 
             assertTrue(ex.getMessage().contains("liquidado"));
-            verify(jornalUseCase, times(1)).removerActividad(1L, 2L);
+            verify(registro, times(1)).removerActividad(1L, 2L);
         }
     }
 
@@ -472,24 +476,24 @@ class JornalControllerTest {
         @Test
         @DisplayName("el agricultor solo ve lo suyo")
         void agricultorVeLoSuyo() {
-            when(jornalUseCase.resumenInicio(5L, FECHA)).thenReturn(resumen);
+            when(consulta.resumenInicio(5L, FECHA)).thenReturn(resumen);
 
             ResponseEntity<com.agroruta.worker.domain.ResumenJornalesInicio> r =
                     jornalController.resumenInicio(FECHA, auth(5L, Rol.Agricultor));
 
             assertEquals(HttpStatus.OK, r.getStatusCode());
             assertSame(resumen, r.getBody());
-            verify(jornalUseCase).resumenInicio(5L, FECHA);
+            verify(consulta).resumenInicio(5L, FECHA);
         }
 
         @Test
         @DisplayName("el administrador ve todo (sin filtro de dueño)")
         void adminVeTodo() {
-            when(jornalUseCase.resumenInicio(null, null)).thenReturn(resumen);
+            when(consulta.resumenInicio(null, null)).thenReturn(resumen);
 
             jornalController.resumenInicio(null, auth(99L, Rol.Administrador));
 
-            verify(jornalUseCase).resumenInicio(null, null);
+            verify(consulta).resumenInicio(null, null);
         }
     }
 }

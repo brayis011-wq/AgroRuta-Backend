@@ -3,8 +3,8 @@ package com.agroruta.worker.infrastructure.adapter;
 import com.agroruta.crop.application.ports.out.RecolectoresPort;
 import com.agroruta.crop.domain.Recolector;
 import com.agroruta.crop.domain.RecolectorCosecha;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
-import com.agroruta.worker.application.ports.in.JornalUseCase.Recoleccion;
+import com.agroruta.worker.application.ports.in.RecolectoresCosechaUseCase;
+import com.agroruta.worker.application.ports.in.RecolectoresCosechaUseCase.Recoleccion;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
 import java.time.LocalDate;
@@ -19,9 +19,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class RecolectoresPortAdapter implements RecolectoresPort {
 
-    private final JornalUseCase jornales;
+    private final RecolectoresCosechaUseCase jornales;
 
-    public RecolectoresPortAdapter(JornalUseCase jornales) {
+    public RecolectoresPortAdapter(RecolectoresCosechaUseCase jornales) {
         this.jornales = jornales;
     }
 

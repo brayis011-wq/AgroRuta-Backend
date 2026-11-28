@@ -228,7 +228,7 @@ class FuncionesNuevasConBaseRealTest extends ConBaseReal {
     }
 
     @Autowired
-    private com.agroruta.worker.application.ports.in.JornalUseCase jornalUseCase;
+    private com.agroruta.worker.application.ports.in.RegistrarJornalUseCase jornalUseCase;
 
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager em;

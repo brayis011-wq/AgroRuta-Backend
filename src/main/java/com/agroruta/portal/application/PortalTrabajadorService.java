@@ -10,7 +10,7 @@ import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.application.ports.out.VinculoTrabajadorPort;
 import com.agroruta.user.domain.Usuario;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
@@ -34,7 +34,7 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
 
     private final TrabajadorRepository trabajadorRepository;
     private final UsuarioRepository usuarioRepository;
-    private final JornalUseCase jornalUseCase;
+    private final ConsultarJornalesUseCase consultaJornales;
     private final NominaUseCase nominaUseCase;
     private final PagoUseCase pagoUseCase;
     private final ApplicationEventPublisher eventos;
@@ -42,13 +42,13 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
     public PortalTrabajadorService(
             TrabajadorRepository trabajadorRepository,
             UsuarioRepository usuarioRepository,
-            JornalUseCase jornalUseCase,
+            ConsultarJornalesUseCase consultaJornales,
             NominaUseCase nominaUseCase,
             PagoUseCase pagoUseCase,
             ApplicationEventPublisher eventos) {
         this.trabajadorRepository = trabajadorRepository;
         this.usuarioRepository = usuarioRepository;
-        this.jornalUseCase = jornalUseCase;
+        this.consultaJornales = consultaJornales;
         this.nominaUseCase = nominaUseCase;
         this.pagoUseCase = pagoUseCase;
         this.eventos = eventos;
@@ -132,7 +132,9 @@ public class PortalTrabajadorService implements PortalTrabajadorUseCase, Vinculo
     @Override
     @Transactional(readOnly = true)
     public List<Jornal> misJornales(Long usuarioId) {
-        return jornalUseCase.listarPorTrabajador(trabajadorAprobado(usuarioId).getId()).stream()
+        return consultaJornales
+                .listarPorTrabajador(trabajadorAprobado(usuarioId).getId())
+                .stream()
                 .sorted(Comparator.comparing(Jornal::getFecha, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
     }

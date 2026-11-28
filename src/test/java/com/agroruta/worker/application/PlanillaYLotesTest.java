@@ -59,6 +59,7 @@ class PlanillaYLotesTest {
     ApplicationEventPublisher eventos;
 
     JornalService jornalService;
+    ConsultaJornalesService consulta;
     NominaService nominaService;
     PagoService pagoService;
     Trabajador ana;
@@ -68,6 +69,8 @@ class PlanillaYLotesTest {
     void setUp() {
         jornalService = new JornalService(
                 jornales, trabajadores, labores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        consulta = new ConsultaJornalesService(
+                jornales, trabajadores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
         nominaService =
                 new NominaService(nominas, jornales, trabajadores, com.agroruta.shared.prueba.RelojDePrueba.colombia());
         pagoService =
@@ -102,7 +105,7 @@ class PlanillaYLotesTest {
         when(trabajadores.listarActivosPorAgricultor(AGRICULTOR)).thenReturn(List.of(beto, ana));
         when(jornales.estadosDeNomina(anyCollection())).thenReturn(java.util.Map.of(10L, EstadoNomina.APROBADA));
 
-        PlanillaSemanal p = jornalService.planilla(AGRICULTOR, LUNES, LUNES.plusDays(6));
+        PlanillaSemanal p = consulta.planilla(AGRICULTOR, LUNES, LUNES.plusDays(6));
 
         assertThat(p.trabajadores()).extracting(Trabajador::getNombre).containsExactly("Ana", "Beto");
         assertThat(p.jornales()).hasSize(2);
@@ -111,7 +114,7 @@ class PlanillaYLotesTest {
 
     @Test
     void laPlanillaNoPasaDeDosSemanas() {
-        assertThatThrownBy(() -> jornalService.planilla(AGRICULTOR, LUNES, LUNES.plusDays(30)))
+        assertThatThrownBy(() -> consulta.planilla(AGRICULTOR, LUNES, LUNES.plusDays(30)))
                 .isInstanceOf(com.agroruta.shared.exception.DatoInvalidoException.class);
     }
 

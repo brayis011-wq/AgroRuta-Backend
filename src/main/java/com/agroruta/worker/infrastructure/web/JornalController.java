@@ -2,7 +2,8 @@ package com.agroruta.worker.infrastructure.web;
 
 import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.Pagina;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
+import com.agroruta.worker.application.ports.in.RegistrarJornalUseCase;
 import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.PlanillaSemanal;
@@ -24,16 +25,18 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/workdays")
 public class JornalController {
 
-    private final JornalUseCase jornalUseCase;
+    private final RegistrarJornalUseCase registro;
+    private final ConsultarJornalesUseCase consulta;
 
-    public JornalController(JornalUseCase jornalUseCase) {
-        this.jornalUseCase = jornalUseCase;
+    public JornalController(RegistrarJornalUseCase registro, ConsultarJornalesUseCase consulta) {
+        this.registro = registro;
+        this.consulta = consulta;
     }
 
     @PostMapping
     @PreAuthorize("@ownership.trabajadorPropio(#req.trabajadorId, authentication)")
     public ResponseEntity<JornalResponse> registrar(@Valid @RequestBody JornalRequest req) {
-        JornalResponse response = JornalResponse.from(jornalUseCase.registrarJornal(
+        JornalResponse response = JornalResponse.from(registro.registrarJornal(
                 req.trabajadorId,
                 req.cultivoId,
                 req.nombreCultivo,
@@ -53,7 +56,7 @@ public class JornalController {
     public ResponseEntity<PlanillaResponse> planilla(
             @RequestParam LocalDate inicio, @RequestParam LocalDate fin, Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(PlanillaResponse.from(jornalUseCase.planilla(dueno, inicio, fin)));
+        return ResponseEntity.ok(PlanillaResponse.from(consulta.planilla(dueno, inicio, fin)));
     }
 
     /** Varios jornales a la vez desde la planilla (un toque en una casilla o en la cabeza de un día). */
@@ -65,7 +68,7 @@ public class JornalController {
                 .map(e -> new PlanillaSemanal.Entrada(e.trabajadorId, e.fecha, e.kilos))
                 .toList();
         List<JornalResponse> creados =
-                jornalUseCase
+                registro
                         .registrarVarios(CurrentUser.id(authentication), req.cultivoId, req.actividadIds, entradas)
                         .stream()
                         .map(JornalResponse::from)
@@ -87,9 +90,9 @@ public class JornalController {
             @RequestParam(required = false) Integer size,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(jornalUseCase
-                .paginaDelEquipo(dueno, trabajadorId, inicio, fin, Pagina.numero(page), Pagina.tamano(size))
-                .map(JornalResponse::from));
+        return ResponseEntity.ok(
+                consulta.paginaDelEquipo(dueno, trabajadorId, inicio, fin, Pagina.numero(page), Pagina.tamano(size))
+                        .map(JornalResponse::from));
     }
 
     /** Cuánto recoge cada trabajador y cuánto sale el kilo pagando por día o por kilo */
@@ -99,7 +102,7 @@ public class JornalController {
             @RequestParam(required = false) LocalDate fin,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(jornalUseCase.rendimiento(dueno, inicio, fin));
+        return ResponseEntity.ok(consulta.rendimiento(dueno, inicio, fin));
     }
 
     /** Totales con los mismos filtros que /page */
@@ -111,14 +114,14 @@ public class JornalController {
             @RequestParam(required = false) LocalDate fin,
             Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(jornalUseCase.resumenDelEquipo(dueno, trabajadorId, inicio, fin));
+        return ResponseEntity.ok(consulta.resumenDelEquipo(dueno, trabajadorId, inicio, fin));
     }
 
     /** Quita un jornal anotado por error (si no está en ninguna nómina). */
     @DeleteMapping("/{id}")
     @PreAuthorize("@ownership.jornalPropio(#id, authentication)")
     public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        jornalUseCase.eliminarJornal(id);
+        registro.eliminarJornal(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -126,7 +129,7 @@ public class JornalController {
     @GetMapping("/available-plantings")
     @PreAuthorize("hasAnyRole('Agricultor','Administrador')")
     public ResponseEntity<List<CultivoInfo>> cultivosDisponibles(Authentication authentication) {
-        return ResponseEntity.ok(jornalUseCase.cultivosDisponibles(CurrentUser.id(authentication)));
+        return ResponseEntity.ok(consulta.cultivosDisponibles(CurrentUser.id(authentication)));
     }
 
     /**
@@ -138,13 +141,13 @@ public class JornalController {
     public ResponseEntity<com.agroruta.worker.domain.ResumenJornalesInicio> resumenInicio(
             @RequestParam(required = false) LocalDate hoy, Authentication authentication) {
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
-        return ResponseEntity.ok(jornalUseCase.resumenInicio(dueno, hoy));
+        return ResponseEntity.ok(consulta.resumenInicio(dueno, hoy));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("@ownership.jornalPropio(#id, authentication)")
     public ResponseEntity<JornalResponse> buscarPorId(@PathVariable Long id) {
-        return ResponseEntity.ok(JornalResponse.from(jornalUseCase.buscarPorId(id)));
+        return ResponseEntity.ok(JornalResponse.from(consulta.buscarPorId(id)));
     }
 
     @GetMapping("/worker/{trabajadorId}")
@@ -154,10 +157,10 @@ public class JornalController {
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fin) {
         List<JornalResponse> jornales = (inicio != null && fin != null)
-                ? jornalUseCase.listarPorTrabajadorYPeriodo(trabajadorId, inicio, fin).stream()
+                ? consulta.listarPorTrabajadorYPeriodo(trabajadorId, inicio, fin).stream()
                         .map(JornalResponse::from)
                         .toList()
-                : jornalUseCase.listarPorTrabajador(trabajadorId).stream()
+                : consulta.listarPorTrabajador(trabajadorId).stream()
                         .map(JornalResponse::from)
                         .toList();
         return ResponseEntity.ok(jornales);
@@ -172,8 +175,8 @@ public class JornalController {
             @RequestParam(required = false) LocalDate fin,
             Authentication authentication) {
         List<Jornal> jornales = (inicio != null && fin != null)
-                ? jornalUseCase.listarPorCultivoYPeriodo(cultivoId, inicio, fin)
-                : jornalUseCase.listarPorCultivo(cultivoId);
+                ? consulta.listarPorCultivoYPeriodo(cultivoId, inicio, fin)
+                : consulta.listarPorCultivo(cultivoId);
         List<JornalResponse> respuesta = soloLosDelUsuario(jornales, authentication).stream()
                 .map(JornalResponse::from)
                 .toList();
@@ -183,13 +186,13 @@ public class JornalController {
     @PatchMapping("/{id}/activities/{actividadId}")
     @PreAuthorize("@ownership.jornalPropio(#id, authentication)")
     public ResponseEntity<JornalResponse> agregarActividad(@PathVariable Long id, @PathVariable Long actividadId) {
-        return ResponseEntity.ok(JornalResponse.from(jornalUseCase.agregarActividad(id, actividadId)));
+        return ResponseEntity.ok(JornalResponse.from(registro.agregarActividad(id, actividadId)));
     }
 
     @DeleteMapping("/{id}/activities/{actividadId}")
     @PreAuthorize("@ownership.jornalPropio(#id, authentication)")
     public ResponseEntity<JornalResponse> removerActividad(@PathVariable Long id, @PathVariable Long actividadId) {
-        return ResponseEntity.ok(JornalResponse.from(jornalUseCase.removerActividad(id, actividadId)));
+        return ResponseEntity.ok(JornalResponse.from(registro.removerActividad(id, actividadId)));
     }
 
     /** Administrador ve todo; el resto solo los jornales de sus trabajadores. */
@@ -212,9 +215,9 @@ public class JornalController {
             @RequestParam(required = false) LocalDate fin,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size) {
-        return ResponseEntity.ok(jornalUseCase
-                .paginaPorTrabajador(trabajadorId, inicio, fin, Pagina.numero(page), Pagina.tamano(size))
-                .map(JornalResponse::from));
+        return ResponseEntity.ok(
+                consulta.paginaPorTrabajador(trabajadorId, inicio, fin, Pagina.numero(page), Pagina.tamano(size))
+                        .map(JornalResponse::from));
     }
 
     /** Totales de los jornales del trabajador en el mismo rango (los muestra la lista paginada). */
@@ -224,6 +227,6 @@ public class JornalController {
             @PathVariable Long trabajadorId,
             @RequestParam(required = false) LocalDate inicio,
             @RequestParam(required = false) LocalDate fin) {
-        return ResponseEntity.ok(jornalUseCase.resumenPorTrabajador(trabajadorId, inicio, fin));
+        return ResponseEntity.ok(consulta.resumenPorTrabajador(trabajadorId, inicio, fin));
     }
 }

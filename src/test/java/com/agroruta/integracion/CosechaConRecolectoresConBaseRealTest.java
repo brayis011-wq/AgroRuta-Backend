@@ -324,7 +324,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
     }
 
     @Autowired
-    private com.agroruta.worker.application.ports.in.JornalUseCase jornalUseCase;
+    private com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase jornalUseCase;
 
     @Test
     void elDeDiaAnotaLosKilosQueRecogioYSaleElRendimiento() {
