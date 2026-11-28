@@ -2,15 +2,17 @@ package com.agroruta.agriculturalinput.domain;
 
 import java.time.LocalDateTime;
 import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class AgriculturalInput {
 
-    @Setter
     private Long id;
 
     private String nombre;
@@ -21,10 +23,8 @@ public class AgriculturalInput {
     /** Días entre la aplicación y la cosecha (periodo de carencia); null si no se conoce */
     private Integer diasCarencia;
 
-    @Setter
-    private boolean activo; // ← Boolean → boolean
+    private boolean activo;
 
-    @Setter
     private LocalDateTime creadoEn;
 
     public static AgriculturalInput create(

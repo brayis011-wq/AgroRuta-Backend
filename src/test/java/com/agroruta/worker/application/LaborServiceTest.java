@@ -19,6 +19,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Pruebas unitarias - LaborService")
@@ -247,7 +248,7 @@ class LaborServiceTest {
     @DisplayName("actualizarActividad revisa el nombre entre las labores del mismo dueño")
     void actualizarActividad_revisaElNombreDelDueno() {
         Labor propia = new Labor(5L, "Deshoje", "");
-        propia.setAgricultorId(7L);
+        ReflectionTestUtils.setField(propia, "agricultorId", 7L);
         when(laborRepository.buscarPorId(5L)).thenReturn(Optional.of(propia));
         when(laborRepository.existeNombreVisible("Tutorado", 7L, 5L)).thenReturn(true);
 
@@ -268,7 +269,7 @@ class LaborServiceTest {
     void visiblePara() {
         Labor comun = new Labor(1L, "Recolección", "");
         Labor propia = new Labor(2L, "Deshoje", "");
-        propia.setAgricultorId(7L);
+        ReflectionTestUtils.setField(propia, "agricultorId", 7L);
 
         assertTrue(comun.visiblePara(9L));
         assertTrue(propia.visiblePara(7L));

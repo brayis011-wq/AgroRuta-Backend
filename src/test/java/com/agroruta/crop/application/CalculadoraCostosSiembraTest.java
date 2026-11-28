@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class CalculadoraCostosSiembraTest {
 
@@ -28,13 +29,13 @@ class CalculadoraCostosSiembraTest {
 
     private ActividadCultivo actividad(String fecha, Double costo) {
         ActividadCultivo a = new ActividadCultivo(null, TipoActividad.TUTOREO, "Tutores", LocalDate.parse(fecha), 1L);
-        a.setCosto(pesos(costo));
+        ReflectionTestUtils.setField(a, "costo", pesos(costo));
         return a;
     }
 
     private Cosecha cosecha(String fecha, double kg, Double precio) {
         Cosecha c = new Cosecha(null, LocalDate.parse(fecha), kg, CalidadCosecha.PRIMERA, null, 1L);
-        c.setPrecioKg(pesos(precio));
+        ReflectionTestUtils.setField(c, "precioKg", pesos(precio));
         return c;
     }
 

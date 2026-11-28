@@ -98,7 +98,7 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
                         j.getTrabajador().getNombreCompleto()
                                 + " ya tiene jornal ese día en esta siembra: quítalo de la planilla o no lo pongas en la cosecha.");
             }
-            j.setCosechaId(cosechaId);
+            j.vincularCosecha(cosechaId);
             aplicarPago(j, r);
             Jornal guardado = jornalRepository.guardar(j);
             registro.sumarANominaPendiente(guardado);
@@ -109,7 +109,7 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
 
     /** Corrige el jornal de un recolector (sin nómina o en una pendiente) y lo deja en la nómina que le toca */
     private Jornal corregirRecolector(Jornal j, EstadoNomina estado, LocalDate fecha, Recoleccion r) {
-        j.setFecha(fecha);
+        j.moverA(fecha);
         aplicarPago(j, r);
         Jornal guardado = jornalRepository.guardar(j);
         if (estado == EstadoNomina.PENDIENTE) {
@@ -201,7 +201,7 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
         for (Jornal j : actuales) {
             if (fijo(j, estados.get(j.getId()))) {
                 // El trabajo se hizo y ya se aprobó o pagó: el jornal queda, solo deja de apuntar a la cosecha
-                j.setCosechaId(null);
+                j.desvincularCosecha();
                 jornalRepository.guardar(j);
             } else {
                 registro.eliminarJornal(j.getId());

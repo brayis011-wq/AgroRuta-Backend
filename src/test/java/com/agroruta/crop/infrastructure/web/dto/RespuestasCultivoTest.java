@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * Las respuestas de la API de cultivos deben producir exactamente el mismo JSON que producía
@@ -60,34 +61,36 @@ class RespuestasCultivoTest {
 
     @Test
     void cosecha() {
-        Cosecha c = new Cosecha();
-        c.setId(4L);
-        c.setFecha(dia);
-        c.setCantidadKg(100.0);
-        c.setCalidad(CalidadCosecha.PRIMERA);
-        c.setObservaciones("buena");
-        c.setSiembraId(3L);
-        c.setPrecioKg(new BigDecimal("8000"));
+        Cosecha c = Cosecha.reconstituir()
+                .id(4L)
+                .fecha(dia)
+                .cantidadKg(100.0)
+                .calidad(CalidadCosecha.PRIMERA)
+                .observaciones("buena")
+                .siembraId(3L)
+                .precioKg(new BigDecimal("8000"))
+                .build();
         mismoJson(c, CosechaResponse.from(c));
     }
 
     @Test
     void fumigacion() {
         Fumigacion f = Fumigacion.fromCatalog(dia, "Glifosato", 10L, 2.5, UnidadMedida.LITROS, 5.0, "obs", 3L);
-        f.setId(6L);
+        ReflectionTestUtils.setField(f, "id", 6L);
         f.fijarRestricciones(new RestriccionesFumigacion(2, 24, new BigDecimal("22500"), 0.75, "LITROS"));
         mismoJson(f, FumigacionResponse.from(f));
     }
 
     @Test
     void actividadCultivo() {
-        ActividadCultivo a = new ActividadCultivo();
-        a.setId(7L);
-        a.setTipo(TipoActividad.PODA);
-        a.setDescripcion("poda");
-        a.setFecha(dia);
-        a.setSiembraId(3L);
-        a.setCosto(new BigDecimal("50000"));
+        ActividadCultivo a = ActividadCultivo.reconstituir()
+                .id(7L)
+                .tipo(TipoActividad.PODA)
+                .descripcion("poda")
+                .fecha(dia)
+                .siembraId(3L)
+                .costo(new BigDecimal("50000"))
+                .build();
         mismoJson(a, ActividadCultivoResponse.from(a));
     }
 

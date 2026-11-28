@@ -72,17 +72,17 @@ public class SiembraRepositoryImpl implements SiembraRepository {
     }
 
     private Siembra toDomain(SiembraEntity entity) {
-        Siembra siembra = new Siembra();
-        siembra.setId(entity.getId());
-        siembra.setFechaSiembra(entity.getFechaSiembra());
-        siembra.setCantidadPlantas(entity.getCantidadPlantas());
-        siembra.setVariedad(entity.getVariedad());
-        siembra.setTipoCultivo(entity.getTipoCultivo());
-        siembra.setVariedadId(entity.getVariedadId());
-        siembra.setEstadoCultivo(entity.getEstadoCultivo());
-        siembra.setLoteId(entity.getLoteId());
-        siembra.setFechaFin(entity.getFechaFin());
-        siembra.setEliminadoEn(entity.getEliminadoEn());
-        return siembra;
+        return Siembra.reconstituir()
+                .id(entity.getId())
+                .fechaSiembra(entity.getFechaSiembra())
+                .cantidadPlantas(entity.getCantidadPlantas())
+                .variedad(entity.getVariedad())
+                .tipoCultivo(entity.getTipoCultivo())
+                .variedadId(entity.getVariedadId())
+                .estadoCultivo(entity.getEstadoCultivo())
+                .loteId(entity.getLoteId())
+                .fechaFin(entity.getFechaFin())
+                .eliminadoEn(entity.getEliminadoEn())
+                .build();
     }
 }

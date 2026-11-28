@@ -51,12 +51,13 @@ class ProfileServiceTest {
 
     @BeforeEach
     void configurarFixture() {
-        perfilEjemplo = new Perfil();
-        perfilEjemplo.setId(1L);
-        perfilEjemplo.setNombre("Ana Gómez");
-        perfilEjemplo.setEmail("ana@agroruta.com");
-        perfilEjemplo.setTelefono("3001234567");
-        perfilEjemplo.setFotoPerfil("https://cdn.agroruta.com/foto.jpg");
+        perfilEjemplo = Perfil.reconstituir()
+                .id(1L)
+                .nombre("Ana Gómez")
+                .email("ana@agroruta.com")
+                .telefono("3001234567")
+                .fotoPerfil("https://cdn.agroruta.com/foto.jpg")
+                .build();
     }
 
     // ═════════════════════════════════════════════════════════════════════════

@@ -39,7 +39,7 @@ public class CargoService implements CargoUseCase {
 
         Cargo cargo = new Cargo(null, nombre, descripcion, valorJornal, true);
         cargo.fijarPago(modalidad, valorJornal, valorKilo);
-        cargo.setAgricultorId(agricultorId);
+        cargo.asignarAgricultor(agricultorId);
         return cargoRepository.guardar(cargo);
     }
 

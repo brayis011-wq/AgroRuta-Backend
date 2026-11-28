@@ -3,13 +3,16 @@ package com.agroruta.crop.domain;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class ActividadCultivo {
 
     private Long id;
@@ -49,7 +52,15 @@ public class ActividadCultivo {
                 : new UsoInsumo(agriculturalInputId, producto, cantidadUsada, unidadCantidad);
     }
 
-    public void setCosto(BigDecimal costo) {
-        this.costo = Dinero.redondear(costo);
+    /** Lo que costaron los materiales de la actividad (o el insumo, a precio promedio de la bodega) */
+    public void asignarCosto(BigDecimal nuevoCosto) {
+        this.costo = Dinero.redondear(nuevoCosto);
+    }
+
+    /** Corrige qué se hizo, cuándo y la descripción (el servicio ya revisó que no quede repetida) */
+    public void corregir(TipoActividad nuevoTipo, LocalDate nuevaFecha, String nuevaDescripcion) {
+        this.tipo = nuevoTipo;
+        this.fecha = nuevaFecha;
+        this.descripcion = nuevaDescripcion == null ? null : nuevaDescripcion.trim();
     }
 }

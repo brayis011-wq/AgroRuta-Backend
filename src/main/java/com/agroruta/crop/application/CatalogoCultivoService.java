@@ -60,7 +60,7 @@ public class CatalogoCultivoService implements CatalogoCultivoUseCase {
     public TipoCultivo cambiarEstadoTipo(Long id, boolean activo) {
         TipoCultivo tipo = catalogo.buscarTipo(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Cultivo no encontrado con ID: " + id));
-        tipo.setActivo(activo);
+        tipo.cambiarEstado(activo);
         return catalogo.guardarTipo(tipo);
     }
 
@@ -68,7 +68,7 @@ public class CatalogoCultivoService implements CatalogoCultivoUseCase {
     public VariedadCultivo cambiarEstadoVariedad(Long id, boolean activo) {
         VariedadCultivo v = catalogo.buscarVariedad(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Variedad no encontrada con ID: " + id));
-        v.setActivo(activo);
+        v.cambiarEstado(activo);
         return catalogo.guardarVariedad(v);
     }
 

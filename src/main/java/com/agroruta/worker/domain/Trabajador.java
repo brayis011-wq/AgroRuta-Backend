@@ -2,13 +2,16 @@ package com.agroruta.worker.domain;
 
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import java.time.LocalDate;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Trabajador {
 
     private Long id;
@@ -143,5 +146,27 @@ public class Trabajador {
 
     public boolean tieneAccesoAprobado() {
         return accesoEstado == EstadoAccesoPortal.APROBADO;
+    }
+
+    /** El agricultor dueño (sale de la sesión, nunca de lo que envía el cliente). No se pasa a otro dueño. */
+    public void asignarAgricultor(Long dueno) {
+        if (this.agricultorId != null && !this.agricultorId.equals(dueno)) {
+            throw new com.agroruta.shared.exception.EstadoInvalidoException("Ya pertenece a otro agricultor.");
+        }
+        this.agricultorId = dueno;
+    }
+
+    /** Datos que el agricultor corrige en la ficha (la cédula y el cargo cambian por otro lado) */
+    public void actualizarDatos(
+            String nuevoNombre,
+            String nuevoApellido,
+            String nuevoTelefono,
+            String nuevaDireccion,
+            TipoContrato nuevoContrato) {
+        this.nombre = nuevoNombre;
+        this.apellido = nuevoApellido;
+        this.telefono = nuevoTelefono;
+        this.direccion = nuevaDireccion;
+        this.tipoContrato = nuevoContrato;
     }
 }

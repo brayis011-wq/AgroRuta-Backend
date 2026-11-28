@@ -56,7 +56,7 @@ public class TrabajadorService implements TrabajadorUseCase {
         Trabajador trabajador =
                 new Trabajador(null, nombre, apellido, cedula, telefono, direccion, fechaIngreso, tipoContrato, cargo);
         // El dueño lo pasa el controlador desde la sesión, nunca un valor enviado por el cliente
-        trabajador.setAgricultorId(agricultorId);
+        trabajador.asignarAgricultor(agricultorId);
 
         return trabajadorRepository.guardar(trabajador);
     }
@@ -67,11 +67,7 @@ public class TrabajadorService implements TrabajadorUseCase {
                 .buscarPorId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Trabajador no encontrado con id: " + id));
 
-        trabajador.setNombre(nombre);
-        trabajador.setApellido(apellido);
-        trabajador.setTelefono(telefono);
-        trabajador.setDireccion(direccion);
-        trabajador.setTipoContrato(tipoContrato);
+        trabajador.actualizarDatos(nombre, apellido, telefono, direccion, tipoContrato);
 
         return trabajadorRepository.guardar(trabajador);
     }

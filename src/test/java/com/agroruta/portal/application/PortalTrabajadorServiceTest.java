@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PortalTrabajadorService")
@@ -72,7 +73,7 @@ class PortalTrabajadorServiceTest {
                 LocalDate.of(2025, 1, 10),
                 TipoContrato.JORNAL,
                 cargo);
-        luis.setAgricultorId(3L);
+        ReflectionTestUtils.setField(luis, "agricultorId", 3L);
     }
 
     @Test

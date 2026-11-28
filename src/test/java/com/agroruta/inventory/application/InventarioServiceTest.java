@@ -21,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("InventarioService")
 class InventarioServiceTest {
@@ -111,7 +112,7 @@ class InventarioServiceTest {
     @Test
     void elGastoDeUnaFumigacionNoSeBorraDesdeElInventario() {
         MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L, null);
-        uso.setId(40L);
+        ReflectionTestUtils.setField(uso, "id", 40L);
         when(repo.buscarMovimiento(40L)).thenReturn(Optional.of(uso));
 
         assertThrows(BusinessException.class, () -> service.eliminarMovimiento(ana, 40L));
@@ -121,7 +122,7 @@ class InventarioServiceTest {
     @Test
     void nadieBorraMovimientosDeOtraBodega() {
         MovimientoInventario ajena = compra(1L, 1000, null);
-        ajena.setAgricultorId(55L);
+        ReflectionTestUtils.setField(ajena, "agricultorId", 55L);
         when(repo.buscarMovimiento(41L)).thenReturn(Optional.of(ajena));
 
         assertThrows(ResourceNotFoundException.class, () -> service.eliminarMovimiento(ana, 41L));
@@ -145,7 +146,7 @@ class InventarioServiceTest {
     @Test
     void registrarUsoOtraVezCorrigeElMismoMovimiento() {
         MovimientoInventario anterior = MovimientoInventario.uso(ana, 1L, 500, hoy.minusDays(1), 7L, null);
-        anterior.setId(70L);
+        ReflectionTestUtils.setField(anterior, "id", 70L);
         when(repo.usoDeFumigacion(7L)).thenReturn(Optional.of(anterior));
         when(repo.movimientosDe(ana, 1L)).thenReturn(List.of());
 
@@ -160,7 +161,7 @@ class InventarioServiceTest {
     @Test
     void quitarUsoDevuelveElProductoALaBodega() {
         MovimientoInventario uso = MovimientoInventario.uso(ana, 1L, 500, hoy, 7L, null);
-        uso.setId(70L);
+        ReflectionTestUtils.setField(uso, "id", 70L);
         when(repo.usoDeFumigacion(7L)).thenReturn(Optional.of(uso));
 
         service.quitarUso(7L);

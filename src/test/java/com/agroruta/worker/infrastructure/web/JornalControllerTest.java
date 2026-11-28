@@ -38,6 +38,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JornalController - Pruebas Unitarias")
@@ -297,7 +298,7 @@ class JornalControllerTest {
         @Test
         @DisplayName("Un agricultor solo ve los jornales de sus propios trabajadores")
         void agricultorSoloVeLosDeSusTrabajadores() {
-            trabajadorBase.setAgricultorId(5L);
+            ReflectionTestUtils.setField(trabajadorBase, "agricultorId", 5L);
             Trabajador ajeno = new Trabajador(
                     2L,
                     "Ana",
@@ -308,7 +309,7 @@ class JornalControllerTest {
                     LocalDate.of(2020, 1, 1),
                     TipoContrato.JORNAL,
                     cargoBase);
-            ajeno.setAgricultorId(6L);
+            ReflectionTestUtils.setField(ajeno, "agricultorId", 6L);
             Jornal jornalAjeno = new Jornal(2L, FECHA, ajeno, 10L, "Maíz", "De otro usuario");
             when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
 
@@ -322,7 +323,7 @@ class JornalControllerTest {
         @Test
         @DisplayName("El Administrador ve los jornales de todos los usuarios")
         void administradorVeTodos() {
-            trabajadorBase.setAgricultorId(5L);
+            ReflectionTestUtils.setField(trabajadorBase, "agricultorId", 5L);
             Trabajador ajeno = new Trabajador(
                     2L,
                     "Ana",
@@ -333,7 +334,7 @@ class JornalControllerTest {
                     LocalDate.of(2020, 1, 1),
                     TipoContrato.JORNAL,
                     cargoBase);
-            ajeno.setAgricultorId(6L);
+            ReflectionTestUtils.setField(ajeno, "agricultorId", 6L);
             Jornal jornalAjeno = new Jornal(2L, FECHA, ajeno, 10L, "Maíz", "De otro usuario");
             when(consulta.listarPorCultivo(10L)).thenReturn(List.of(jornalBase, jornalAjeno));
 

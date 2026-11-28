@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class PagoTest {
 
@@ -64,7 +65,7 @@ class PagoTest {
     void deberiaPermitirCambiarMetodoPago() {
         Pago pago = new Pago(1L, nomina, LocalDate.now(), new BigDecimal("50000"), MetodoPago.EFECTIVO, "COMP-001");
 
-        pago.setMetodoPago(MetodoPago.TRANSFERENCIA);
+        ReflectionTestUtils.setField(pago, "metodoPago", MetodoPago.TRANSFERENCIA);
 
         assertEquals(MetodoPago.TRANSFERENCIA, pago.getMetodoPago());
     }
@@ -73,7 +74,7 @@ class PagoTest {
     void deberiaPermitirAgregarObservaciones() {
         Pago pago = new Pago(1L, nomina, LocalDate.now(), new BigDecimal("50000"), MetodoPago.EFECTIVO, "COMP-001");
 
-        pago.setObservaciones("Pago realizado a tiempo");
+        ReflectionTestUtils.setField(pago, "observaciones", "Pago realizado a tiempo");
 
         assertEquals("Pago realizado a tiempo", pago.getObservaciones());
     }

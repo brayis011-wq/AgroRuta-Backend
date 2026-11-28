@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PagoRepositoryImpl - Pruebas Unitarias")
@@ -51,10 +52,10 @@ class PagoRepositoryImplTest {
                 TipoContrato.JORNAL,
                 cargo);
         Nomina nomina = new Nomina(1L, trabajador, INICIO, FIN, List.of());
-        nomina.setEstado(EstadoNomina.APROBADA);
+        ReflectionTestUtils.setField(nomina, "estado", EstadoNomina.APROBADA);
 
         pagoBase = new Pago(1L, nomina, FECHA_PAGO, new BigDecimal("1600000"), MetodoPago.EFECTIVO, "COMP-001");
-        pagoBase.setObservaciones("Pago enero");
+        ReflectionTestUtils.setField(pagoBase, "observaciones", "Pago enero");
 
         // ── entidad JPA ───────────────────────────────────────────────────
         CargoEntity cargoEntity = new CargoEntity();

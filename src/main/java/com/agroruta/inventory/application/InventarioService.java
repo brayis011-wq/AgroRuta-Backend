@@ -166,10 +166,7 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, U
         MovimientoInventario uso = repositorio
                 .usoDeFumigacion(fumigacionId)
                 .orElseGet(() -> MovimientoInventario.uso(agricultorId, insumoId, base, fecha, fumigacionId, ahora()));
-        uso.setAgricultorId(agricultorId);
-        uso.setInsumoId(insumoId);
-        uso.setCantidad(base);
-        uso.setFecha(fecha != null ? fecha : hoy());
+        uso.corregirUso(agricultorId, insumoId, base, fecha != null ? fecha : hoy());
         repositorio.guardar(uso);
         Double promedio = CalculadoraStock.costoPromedio(repositorio.movimientosDe(agricultorId, insumoId));
         return Optional.ofNullable(promedio).map(p -> pesos(base * p));
@@ -194,10 +191,7 @@ public class InventarioService implements InventarioUseCase, StockBajoUseCase, U
                 .usoDeActividad(actividadId)
                 .orElseGet(() ->
                         MovimientoInventario.usoDeActividad(agricultorId, insumoId, base, fecha, actividadId, ahora()));
-        uso.setAgricultorId(agricultorId);
-        uso.setInsumoId(insumoId);
-        uso.setCantidad(base);
-        uso.setFecha(fecha != null ? fecha : hoy());
+        uso.corregirUso(agricultorId, insumoId, base, fecha != null ? fecha : hoy());
         repositorio.guardar(uso);
         Double promedio = CalculadoraStock.costoPromedio(repositorio.movimientosDe(agricultorId, insumoId));
         return Optional.ofNullable(promedio).map(p -> pesos(base * p));

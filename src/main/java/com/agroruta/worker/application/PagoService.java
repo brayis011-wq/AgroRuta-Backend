@@ -84,7 +84,7 @@ public class PagoService implements PagoUseCase {
         }
 
         Pago pago = new Pago(null, nomina, LocalDate.now(reloj), monto, metodoPago, comprobante);
-        pago.setObservaciones(observaciones);
+        pago.anotarObservaciones(observaciones);
 
         Pago guardado = pagoRepository.guardar(pago);
         if (guardado != null && guardado.getId() != null) {

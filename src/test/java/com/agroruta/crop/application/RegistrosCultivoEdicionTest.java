@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /** Edición y borrado de cosechas, fumigaciones y actividades, y bloqueo en siembras finalizadas. */
 @ExtendWith(MockitoExtension.class)
@@ -150,7 +151,7 @@ class RegistrosCultivoEdicionTest {
     @Test
     void editarFumigacionEscritaAManoDejaDeApuntarAlCatalogo() {
         Fumigacion f = Fumigacion.fromCatalog(fecha, "Mancozeb", 3L, 2.0, UnidadMedida.LITROS, 1.0, null, 5L);
-        f.setId(1L);
+        ReflectionTestUtils.setField(f, "id", 1L);
         when(fumigacionRepository.findById(1L)).thenReturn(Optional.of(f));
 
         Fumigacion r = fumigaciones.actualizarFumigacion(1L, fecha, "Caldo bordelés", null, 3.0, "litros", 1.5, "x");

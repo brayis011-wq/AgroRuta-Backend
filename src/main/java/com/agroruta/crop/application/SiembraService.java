@@ -104,13 +104,13 @@ public class SiembraService implements SiembraUseCase {
                         .filter(e -> e.getEtapa() == EstadoCultivo.GERMINACION)
                         .findFirst()
                         .ifPresent(e -> {
-                            e.setFecha(fechaSiembra);
+                            e.cambiarFecha(fechaSiembra);
                             etapaRepository.save(e);
                         });
             }
-            siembra.setFechaSiembra(fechaSiembra);
+            siembra.cambiarFechaSiembra(fechaSiembra);
         }
-        if (cantidadPlantas != null) siembra.setCantidadPlantas(cantidadPlantas);
+        if (cantidadPlantas != null) siembra.cambiarCantidadPlantas(cantidadPlantas);
         if (variedadId != null && !variedadId.equals(siembra.getVariedadId())) {
             siembra.cambiarVariedad(variedadDisponible(variedadId));
         }
@@ -124,7 +124,7 @@ public class SiembraService implements SiembraUseCase {
 
         LocalDate dia = validarFecha(siembra, fecha);
         siembra.avanzarEtapa();
-        if (!siembra.estaActiva()) siembra.setFechaFin(dia);
+        if (!siembra.estaActiva()) siembra.cerrarTemporadaEn(dia);
 
         Siembra guardada = siembraRepository.save(siembra);
         registrarEtapa(guardada, guardada.getEstadoCultivo(), dia);

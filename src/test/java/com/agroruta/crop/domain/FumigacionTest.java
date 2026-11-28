@@ -99,16 +99,17 @@ class FumigacionTest {
 
     @Test
     void deberiaModificarCamposConSetters() {
-        Fumigacion f = new Fumigacion();
-        f.setId(1L);
-        f.setFecha(FECHA);
-        f.setProducto(PRODUCTO);
-        f.setAgriculturalInputId(INSUMO_ID);
-        f.setDosis(DOSIS);
-        f.setUnidadMedida(UNIDAD);
-        f.setAreaAplicada(AREA);
-        f.setObservaciones(OBSERVACIONES);
-        f.setSiembraId(SIEMBRA_ID);
+        Fumigacion f = Fumigacion.reconstituir()
+                .id(1L)
+                .fecha(FECHA)
+                .producto(PRODUCTO)
+                .agriculturalInputId(INSUMO_ID)
+                .dosis(DOSIS)
+                .unidadMedida(UNIDAD)
+                .areaAplicada(AREA)
+                .observaciones(OBSERVACIONES)
+                .siembraId(SIEMBRA_ID)
+                .build();
 
         assertEquals(1L, f.getId());
         assertEquals(FECHA, f.getFecha());

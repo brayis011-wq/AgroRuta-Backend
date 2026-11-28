@@ -70,14 +70,14 @@ class PerfilTest {
     @Test
     @DisplayName("Setters deben actualizar cada campo de forma independiente")
     void setters_debenActualizarCadaCampoIndependientemente() {
-        Perfil p = new Perfil();
-
-        p.setId(99L);
-        p.setNombre("María Ruiz");
-        p.setEmail("maria@agroruta.com");
-        p.setTelefono("3205551234");
-        p.setFotoPerfil("avatar.png");
-        p.setRol(Rol.Trabajador);
+        Perfil p = Perfil.reconstituir()
+                .id(99L)
+                .nombre("María Ruiz")
+                .email("maria@agroruta.com")
+                .telefono("3205551234")
+                .fotoPerfil("avatar.png")
+                .rol(Rol.Trabajador)
+                .build();
 
         assertEquals(99L, p.getId());
         assertEquals("María Ruiz", p.getNombre());

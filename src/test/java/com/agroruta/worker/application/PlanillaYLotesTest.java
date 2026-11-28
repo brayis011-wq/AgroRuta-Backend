@@ -29,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Planilla semanal, nóminas del equipo y pagos juntos")
@@ -90,7 +91,7 @@ class PlanillaYLotesTest {
                 LUNES.minusYears(1),
                 TipoContrato.JORNAL,
                 new Cargo(1L, "Oficios", null, new BigDecimal("60000"), true));
-        t.setAgricultorId(AGRICULTOR);
+        ReflectionTestUtils.setField(t, "agricultorId", AGRICULTOR);
         return t;
     }
 
@@ -131,7 +132,7 @@ class PlanillaYLotesTest {
         verify(jornales, never()).guardar(any());
 
         Trabajador ajeno = trabajador(3L, "Otro");
-        ajeno.setAgricultorId(99L);
+        ReflectionTestUtils.setField(ajeno, "agricultorId", 99L);
         when(trabajadores.buscarPorId(3L)).thenReturn(Optional.of(ajeno));
         assertThatThrownBy(() -> jornalService.registrarVarios(
                         AGRICULTOR, 5L, List.of(3L), List.of(new PlanillaSemanal.Entrada(3L, LUNES, null))))
@@ -193,7 +194,7 @@ class PlanillaYLotesTest {
         when(labores.buscarPorId(3L)).thenReturn(Optional.of(new Labor(3L, "Recolección", null)));
         when(jornales.guardar(any())).thenAnswer(i -> {
             Jornal j = i.getArgument(0);
-            j.setId(16L);
+            ReflectionTestUtils.setField(j, "id", 16L);
             return j;
         });
         when(nominas.buscarPorTrabajadorYEstado(1L, EstadoNomina.PENDIENTE)).thenReturn(List.of(n));
@@ -247,7 +248,7 @@ class PlanillaYLotesTest {
         when(pagos.buscarPorNomina(20L)).thenReturn(Optional.empty());
         when(pagos.guardar(any())).thenAnswer(i -> {
             Pago p = i.getArgument(0);
-            p.setId(30L);
+            ReflectionTestUtils.setField(p, "id", 30L);
             return p;
         });
 
@@ -263,7 +264,7 @@ class PlanillaYLotesTest {
     @Test
     void noSePuedenPagarNominasDeOtroAgricultor() {
         Trabajador ajeno = trabajador(3L, "Otro");
-        ajeno.setAgricultorId(99L);
+        ReflectionTestUtils.setField(ajeno, "agricultorId", 99L);
         when(nominas.buscarPorId(21L)).thenReturn(Optional.of(new Nomina(21L, ajeno, LUNES, LUNES, new ArrayList<>())));
         assertThatThrownBy(() -> pagoService.pagarVarias(AGRICULTOR, List.of(21L), MetodoPago.EFECTIVO, null, true))
                 .isInstanceOf(ResourceNotFoundException.class);

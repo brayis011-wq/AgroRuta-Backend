@@ -71,7 +71,8 @@ public class LoteService implements LoteUseCase {
         if (loteRepository.existsSiembraActivaEnLote(id)) {
             throw new BusinessException("El lote tiene una siembra en curso. Finalízala antes de cambiar su estado.");
         }
-        lote.setEstado(nuevo);
+        if (nuevo == EstadoLote.EN_DESCANSO) lote.ponerEnDescanso();
+        else lote.disponibilizar();
         return loteRepository.save(lote);
     }
 
@@ -87,7 +88,8 @@ public class LoteService implements LoteUseCase {
     @Override
     public void liberarLote(Long id, EstadoLote estado) {
         Lote lote = buscarLotePorId(id);
-        lote.setEstado(estado == EstadoLote.EN_DESCANSO ? EstadoLote.EN_DESCANSO : EstadoLote.DISPONIBLE);
+        if (estado == EstadoLote.EN_DESCANSO) lote.ponerEnDescanso();
+        else lote.disponibilizar();
         loteRepository.save(lote);
     }
 

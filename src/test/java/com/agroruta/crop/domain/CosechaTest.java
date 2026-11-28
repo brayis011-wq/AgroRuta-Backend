@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class CosechaTest {
 
@@ -38,12 +39,12 @@ class CosechaTest {
         Cosecha cosecha = new Cosecha();
         LocalDate fecha = LocalDate.of(2026, 5, 20);
 
-        cosecha.setId(2L);
-        cosecha.setFecha(fecha);
-        cosecha.setCantidadKg(100.0);
-        cosecha.setCalidad(CalidadCosecha.SEGUNDA);
-        cosecha.setObservaciones("Cosecha regular");
-        cosecha.setSiembraId(3L);
+        ReflectionTestUtils.setField(cosecha, "id", 2L);
+        ReflectionTestUtils.setField(cosecha, "fecha", fecha);
+        ReflectionTestUtils.setField(cosecha, "cantidadKg", 100.0);
+        ReflectionTestUtils.setField(cosecha, "calidad", CalidadCosecha.SEGUNDA);
+        ReflectionTestUtils.setField(cosecha, "observaciones", "Cosecha regular");
+        ReflectionTestUtils.setField(cosecha, "siembraId", 3L);
 
         assertEquals(2L, cosecha.getId());
         assertEquals(fecha, cosecha.getFecha());

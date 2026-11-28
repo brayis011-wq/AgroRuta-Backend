@@ -20,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class FumigacionServiceTest {
@@ -113,7 +114,7 @@ class FumigacionServiceTest {
         duenoDeLaSiembra(9L);
         when(fumigacionRepository.save(any())).thenAnswer(inv -> {
             Fumigacion f = inv.getArgument(0);
-            if (f.getId() == null) f.setId(70L);
+            if (f.getId() == null) ReflectionTestUtils.setField(f, "id", 70L);
             return f;
         });
         when(inventario.registrarUso(70L, 9L, 10L, 0.75, "LITROS", fecha))
@@ -140,7 +141,7 @@ class FumigacionServiceTest {
         duenoDeLaSiembra(9L);
         when(fumigacionRepository.save(any())).thenAnswer(inv -> {
             Fumigacion f = inv.getArgument(0);
-            f.setId(70L);
+            ReflectionTestUtils.setField(f, "id", 70L);
             return f;
         });
         when(inventario.registrarUso(any(), any(), any(), anyDouble(), any(), any()))
@@ -165,7 +166,7 @@ class FumigacionServiceTest {
     void unProductoEscritoAManoNoTocaLaBodega() {
         Fumigacion manual =
                 Fumigacion.fromManualEntry(fecha, "Caldo bordelés", 1.0, UnidadMedida.KG, 3.0, null, siembraId);
-        manual.setId(71L);
+        ReflectionTestUtils.setField(manual, "id", 71L);
         when(fumigacionRepository.save(any())).thenReturn(manual);
 
         service.registrarFumigacion(
@@ -187,7 +188,7 @@ class FumigacionServiceTest {
     void alQuitarLaCantidadEnUnaEdicionElProductoVuelveALaBodega() {
         Fumigacion guardada =
                 Fumigacion.fromCatalog(fecha, "Glifosato", 10L, 2.5, UnidadMedida.LITROS, 5.0, null, siembraId);
-        guardada.setId(70L);
+        ReflectionTestUtils.setField(guardada, "id", 70L);
         guardada.fijarRestricciones(new RestriccionesFumigacion(null, null, new BigDecimal("22500"), 0.75, "LITROS"));
         when(fumigacionRepository.findById(70L)).thenReturn(java.util.Optional.of(guardada));
         when(fumigacionRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
@@ -211,7 +212,7 @@ class FumigacionServiceTest {
     @Test
     void alBorrarLaFumigacionSuProductoVuelveALaBodega() {
         Fumigacion f = Fumigacion.fromCatalog(fecha, "Glifosato", 10L, 2.5, UnidadMedida.LITROS, 5.0, null, siembraId);
-        f.setId(70L);
+        ReflectionTestUtils.setField(f, "id", 70L);
         when(fumigacionRepository.findById(70L)).thenReturn(java.util.Optional.of(f));
 
         service.eliminarFumigacion(70L);

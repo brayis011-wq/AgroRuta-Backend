@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class LoteRepositoryImplTest {
@@ -55,14 +56,15 @@ class LoteRepositoryImplTest {
         entityGuardada.setCentroideLat(LAT);
         entityGuardada.setCentroideLng(LNG);
 
-        dominioEntrada = new Lote();
-        dominioEntrada.setNombre(NOMBRE);
-        dominioEntrada.setArea(AREA);
-        dominioEntrada.setEstado(ESTADO);
-        dominioEntrada.setFincaId(FINCA_ID);
-        dominioEntrada.setCoordenadas(COORDENADAS);
-        dominioEntrada.setCentroideLat(LAT);
-        dominioEntrada.setCentroideLng(LNG);
+        dominioEntrada = Lote.reconstituir()
+                .nombre(NOMBRE)
+                .area(AREA)
+                .estado(ESTADO)
+                .fincaId(FINCA_ID)
+                .coordenadas(COORDENADAS)
+                .centroideLat(LAT)
+                .centroideLng(LNG)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────
@@ -102,7 +104,7 @@ class LoteRepositoryImplTest {
 
     @Test
     void saveDeberiaPreservarIdCuandoSeActualizaUnLote() {
-        dominioEntrada.setId(ID);
+        ReflectionTestUtils.setField(dominioEntrada, "id", ID);
         when(jpaRepository.save(any(LoteEntity.class))).thenReturn(entityGuardada);
 
         Lote resultado = repository.save(dominioEntrada);
@@ -113,9 +115,9 @@ class LoteRepositoryImplTest {
 
     @Test
     void deberiaGuardarLoteSinCentroideNiCoordenadas() {
-        dominioEntrada.setCentroideLat(null);
-        dominioEntrada.setCentroideLng(null);
-        dominioEntrada.setCoordenadas(null);
+        ReflectionTestUtils.setField(dominioEntrada, "centroideLat", null);
+        ReflectionTestUtils.setField(dominioEntrada, "centroideLng", null);
+        ReflectionTestUtils.setField(dominioEntrada, "coordenadas", null);
         entityGuardada.setCentroideLat(null);
         entityGuardada.setCentroideLng(null);
         entityGuardada.setCoordenadas(null);

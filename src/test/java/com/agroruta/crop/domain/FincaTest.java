@@ -56,11 +56,11 @@ class FincaTest {
 
     @Test
     void deberiaModificarCamposConSetters() {
-        Finca finca = new Finca();
-
-        finca.setId(2L);
-        finca.setNombre("Finca Nueva");
-        finca.setHectareas(75.5);
+        Finca finca = Finca.reconstituir()
+                .id(2L)
+                .nombre("Finca Nueva")
+                .hectareas(75.5)
+                .build();
 
         assertEquals(2L, finca.getId());
         assertEquals("Finca Nueva", finca.getNombre());

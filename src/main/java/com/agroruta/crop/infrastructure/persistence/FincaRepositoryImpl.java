@@ -55,16 +55,16 @@ public class FincaRepositoryImpl implements FincaRepository {
     }
 
     private Finca toDomain(FincaEntity entity) {
-        Finca finca = new Finca();
-        finca.setId(entity.getId());
-        finca.setNombre(entity.getNombre());
-        finca.setUbicacion(entity.getUbicacion());
-        finca.setHectareas(entity.getHectareas());
-        finca.setAgricultorId(entity.getAgricultorId());
-        finca.setFechaRegistro(entity.getFechaRegistro());
-        finca.setCentroideLat(entity.getCentroideLat());
-        finca.setCentroideLng(entity.getCentroideLng());
-        finca.setEliminadoEn(entity.getEliminadoEn());
-        return finca;
+        return Finca.reconstituir()
+                .id(entity.getId())
+                .nombre(entity.getNombre())
+                .ubicacion(entity.getUbicacion())
+                .hectareas(entity.getHectareas())
+                .agricultorId(entity.getAgricultorId())
+                .fechaRegistro(entity.getFechaRegistro())
+                .centroideLat(entity.getCentroideLat())
+                .centroideLng(entity.getCentroideLng())
+                .eliminadoEn(entity.getEliminadoEn())
+                .build();
     }
 }

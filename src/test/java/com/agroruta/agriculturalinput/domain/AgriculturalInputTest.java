@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("Pruebas unitarias - AgriculturalInput")
 class AgriculturalInputTest {
@@ -43,17 +44,17 @@ class AgriculturalInputTest {
     @Test
     @DisplayName("setId debe actualizar el id")
     void setId_debeActualizarId() {
-        input.setId(10L);
+        ReflectionTestUtils.setField(input, "id", 10L);
         assertEquals(10L, input.getId());
     }
 
     @Test
     @DisplayName("setActivo debe cambiar el estado activo")
     void setActivo_debeCambiarEstado() {
-        input.setActivo(false);
+        ReflectionTestUtils.setField(input, "activo", false);
         assertFalse(input.isActivo());
 
-        input.setActivo(true);
+        ReflectionTestUtils.setField(input, "activo", true);
         assertTrue(input.isActivo());
     }
 
@@ -61,7 +62,7 @@ class AgriculturalInputTest {
     @DisplayName("setCreadoEn debe actualizar la fecha de creación")
     void setCreadoEn_debeActualizarFecha() {
         LocalDateTime nueva = LocalDateTime.of(2024, 1, 15, 10, 0);
-        input.setCreadoEn(nueva);
+        ReflectionTestUtils.setField(input, "creadoEn", nueva);
         assertEquals(nueva, input.getCreadoEn());
     }
 
@@ -81,7 +82,7 @@ class AgriculturalInputTest {
     @Test
     @DisplayName("update no debe alterar id, activo ni creadoEn")
     void update_noDebeAlterarCamposInmutables() {
-        input.setId(5L);
+        ReflectionTestUtils.setField(input, "id", 5L);
         LocalDateTime fechaOriginal = input.getCreadoEn();
 
         input.update("Otro", AgriculturalInputType.FUNGICIDA, MeasurementUnit.KG, 1.0, 12);

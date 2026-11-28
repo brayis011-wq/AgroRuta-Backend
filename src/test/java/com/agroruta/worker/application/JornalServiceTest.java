@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Pruebas unitarias - JornalService")
@@ -93,7 +94,7 @@ class JornalServiceTest {
         jornalBase = new Jornal(1L, fecha, trabajadorActivo, 10L, "Cultivo A", "Sin observaciones");
 
         // El cultivo 10 existe y está en una finca del mismo agricultor (7) que el trabajador
-        trabajadorActivo.setAgricultorId(7L);
+        ReflectionTestUtils.setField(trabajadorActivo, "agricultorId", 7L);
         lenient().when(cultivoPort.buscar(10L)).thenReturn(Optional.of(cultivo(7L, "PRODUCCION")));
     }
 

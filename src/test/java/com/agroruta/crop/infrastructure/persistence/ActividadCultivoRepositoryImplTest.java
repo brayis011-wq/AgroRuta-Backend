@@ -45,11 +45,12 @@ class ActividadCultivoRepositoryImplTest {
         entityGuardada.setFecha(FECHA);
         entityGuardada.setSiembraId(SIEMBRA_ID);
 
-        dominioEntrada = new ActividadCultivo();
-        dominioEntrada.setTipo(TIPO);
-        dominioEntrada.setDescripcion(DESCRIPCION);
-        dominioEntrada.setFecha(FECHA);
-        dominioEntrada.setSiembraId(SIEMBRA_ID);
+        dominioEntrada = ActividadCultivo.reconstituir()
+                .tipo(TIPO)
+                .descripcion(DESCRIPCION)
+                .fecha(FECHA)
+                .siembraId(SIEMBRA_ID)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────

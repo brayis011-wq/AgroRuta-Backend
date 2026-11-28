@@ -35,7 +35,7 @@ public class LaborService implements LaborUseCase {
         }
 
         Labor actividad = new Labor(null, limpio, descripcion);
-        actividad.setAgricultorId(agricultorId);
+        actividad.asignarAgricultor(agricultorId);
         return laborRepository.guardar(actividad);
     }
 
@@ -52,8 +52,7 @@ public class LaborService implements LaborUseCase {
                     String.format("Ya existe otra labor con el nombre '%s'.", limpio));
         }
 
-        actividad.setNombre(limpio);
-        actividad.setDescripcion(descripcion);
+        actividad.renombrar(limpio, descripcion);
         return laborRepository.guardar(actividad);
     }
 

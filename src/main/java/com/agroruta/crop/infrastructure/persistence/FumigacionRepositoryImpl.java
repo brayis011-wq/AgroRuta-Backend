@@ -65,21 +65,21 @@ public class FumigacionRepositoryImpl implements FumigacionRepository {
     }
 
     private Fumigacion toDomain(FumigacionEntity entity) {
-        Fumigacion fumigacion = new Fumigacion();
-        fumigacion.setId(entity.getId());
-        fumigacion.setFecha(entity.getFecha());
-        fumigacion.setProducto(entity.getProducto());
-        fumigacion.setDosis(entity.getDosis());
-        fumigacion.setUnidadMedida(entity.getUnidadMedida());
-        fumigacion.setAreaAplicada(entity.getAreaAplicada());
-        fumigacion.setObservaciones(entity.getObservaciones());
-        fumigacion.setSiembraId(entity.getSiembraId());
-        fumigacion.setAgriculturalInputId(entity.getAgriculturalInputId());
-        fumigacion.setDiasCarencia(entity.getDiasCarencia());
-        fumigacion.setReentradaHoras(entity.getReentradaHoras());
-        fumigacion.setCosto(entity.getCosto());
-        fumigacion.setCantidadUsada(entity.getCantidadUsada());
-        fumigacion.setUnidadCantidad(entity.getUnidadCantidad());
-        return fumigacion;
+        return Fumigacion.reconstituir()
+                .id(entity.getId())
+                .fecha(entity.getFecha())
+                .producto(entity.getProducto())
+                .dosis(entity.getDosis())
+                .unidadMedida(entity.getUnidadMedida())
+                .areaAplicada(entity.getAreaAplicada())
+                .observaciones(entity.getObservaciones())
+                .siembraId(entity.getSiembraId())
+                .agriculturalInputId(entity.getAgriculturalInputId())
+                .diasCarencia(entity.getDiasCarencia())
+                .reentradaHoras(entity.getReentradaHoras())
+                .costo(entity.getCosto())
+                .cantidadUsada(entity.getCantidadUsada())
+                .unidadCantidad(entity.getUnidadCantidad())
+                .build();
     }
 }

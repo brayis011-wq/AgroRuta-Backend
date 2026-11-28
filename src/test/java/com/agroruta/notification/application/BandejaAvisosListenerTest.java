@@ -31,6 +31,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("BandejaAvisosListener")
 class BandejaAvisosListenerTest {
@@ -53,7 +54,7 @@ class BandejaAvisosListenerTest {
                 bandeja);
         pedro = new Trabajador(
                 20L, "Pedro", "Gómez", "1052", null, null, LocalDate.of(2026, 1, 1), TipoContrato.JORNAL, null);
-        pedro.setAgricultorId(1L);
+        ReflectionTestUtils.setField(pedro, "agricultorId", 1L);
         pedro.solicitarAcceso(5L, "Pedro Gómez", "pedro@x.com");
         when(trabajadores.buscarPorId(20L)).thenReturn(Optional.of(pedro));
         when(usuarios.findById(1L)).thenReturn(Optional.of(agricultor));

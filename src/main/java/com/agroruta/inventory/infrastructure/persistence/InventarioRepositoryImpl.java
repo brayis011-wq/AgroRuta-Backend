@@ -98,19 +98,19 @@ public class InventarioRepositoryImpl implements InventarioRepository {
     }
 
     static MovimientoInventario toDomain(MovimientoInventarioEntity e) {
-        MovimientoInventario m = new MovimientoInventario();
-        m.setId(e.getId());
-        m.setAgricultorId(e.getAgricultorId());
-        m.setInsumoId(e.getInsumoId());
-        m.setTipo(e.getTipo());
-        m.setCantidad(e.getCantidad());
-        m.setFecha(e.getFecha());
-        m.setCostoTotal(e.getCostoTotal());
-        m.setProveedor(e.getProveedor());
-        m.setFumigacionId(e.getFumigacionId());
-        m.setActividadId(e.getActividadId());
-        m.setObservaciones(e.getObservaciones());
-        m.setCreadoEn(e.getCreadoEn());
-        return m;
+        return MovimientoInventario.reconstituir()
+                .id(e.getId())
+                .agricultorId(e.getAgricultorId())
+                .insumoId(e.getInsumoId())
+                .tipo(e.getTipo())
+                .cantidad(e.getCantidad())
+                .fecha(e.getFecha())
+                .costoTotal(e.getCostoTotal())
+                .proveedor(e.getProveedor())
+                .fumigacionId(e.getFumigacionId())
+                .actividadId(e.getActividadId())
+                .observaciones(e.getObservaciones())
+                .creadoEn(e.getCreadoEn())
+                .build();
     }
 }

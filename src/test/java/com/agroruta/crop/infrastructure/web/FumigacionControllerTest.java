@@ -17,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -46,7 +47,7 @@ class FumigacionControllerTest {
     void deberiaRegistrarFumigacionDesdeCatalogoYRetornar201() throws Exception {
         Fumigacion fumigacion = Fumigacion.fromCatalog(
                 FECHA, "Roundup", 7L, 2.5, UnidadMedida.LITROS, 5.0, "Aplicación preventiva", 10L);
-        fumigacion.setId(1L);
+        ReflectionTestUtils.setField(fumigacion, "id", 1L);
 
         when(fumigacionUseCase.registrarFumigacion(
                         any(),
@@ -90,7 +91,7 @@ class FumigacionControllerTest {
     void deberiaRegistrarFumigacionManualSinInsumoDelCatalogoYRetornar201() throws Exception {
         Fumigacion fumigacion = Fumigacion.fromManualEntry(
                 FECHA, "Producto casero", 1.0, UnidadMedida.KG, 3.0, "Mezcla artesanal", 10L);
-        fumigacion.setId(2L);
+        ReflectionTestUtils.setField(fumigacion, "id", 2L);
 
         // agriculturalInputId es null → se usa isNull() en lugar de anyLong()
         when(fumigacionUseCase.registrarFumigacion(
@@ -134,7 +135,7 @@ class FumigacionControllerTest {
     void deberiaRegistrarFumigacionConUnidadML() throws Exception {
         Fumigacion fumigacion =
                 Fumigacion.fromCatalog(FECHA, "Clorpirifos", 3L, 500.0, UnidadMedida.ML, 2.0, null, 10L);
-        fumigacion.setId(3L);
+        ReflectionTestUtils.setField(fumigacion, "id", 3L);
 
         when(fumigacionUseCase.registrarFumigacion(
                         any(), anyString(), eq(3L), anyDouble(), anyString(), anyDouble(), isNull(), anyLong(), any()))
@@ -170,11 +171,11 @@ class FumigacionControllerTest {
     @Test
     void deberiaListarFumigacionesPorSiembra() throws Exception {
         Fumigacion f1 = Fumigacion.fromCatalog(FECHA, "Roundup", 7L, 2.5, UnidadMedida.LITROS, 5.0, "Preventiva", 10L);
-        f1.setId(1L);
+        ReflectionTestUtils.setField(f1, "id", 1L);
 
         Fumigacion f2 = Fumigacion.fromManualEntry(
                 FECHA.plusDays(7), "Producto casero", 1.0, UnidadMedida.KG, 3.0, "Correctiva", 10L);
-        f2.setId(2L);
+        ReflectionTestUtils.setField(f2, "id", 2L);
 
         when(fumigacionUseCase.listarFumigacionesPorSiembra(10L)).thenReturn(List.of(f1, f2));
 

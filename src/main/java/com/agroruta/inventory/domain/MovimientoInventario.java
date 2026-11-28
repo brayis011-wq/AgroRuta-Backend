@@ -1,12 +1,15 @@
 package com.agroruta.inventory.domain;
 
+import com.agroruta.shared.exception.EstadoInvalidoException;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * Una entrada o salida de un insumo en la bodega de un agricultor.
@@ -14,8 +17,9 @@ import lombok.Setter;
  * ajustes, donde el signo dice si se sumó o se restó.
  */
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class MovimientoInventario {
 
     private Long id;
@@ -116,5 +120,15 @@ public class MovimientoInventario {
 
     private static String vacioANull(String s) {
         return s == null || s.isBlank() ? null : s.trim();
+    }
+
+    /** Reutiliza el gasto ya anotado de una fumigación o actividad cuando esta se corrige */
+    public void corregirUso(
+            Long nuevoAgricultorId, Long nuevoInsumoId, double nuevaCantidadBase, LocalDate nuevaFecha) {
+        if (tipo != TipoMovimiento.USO) throw new EstadoInvalidoException("Solo se corrige así el gasto de producto.");
+        this.agricultorId = nuevoAgricultorId;
+        this.insumoId = nuevoInsumoId;
+        this.cantidad = nuevaCantidadBase;
+        this.fecha = nuevaFecha;
     }
 }

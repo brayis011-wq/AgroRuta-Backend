@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class CosechaRepositoryImplTest {
@@ -47,12 +48,13 @@ class CosechaRepositoryImplTest {
         entityGuardada.setObservaciones(OBSERVACIONES);
         entityGuardada.setSiembraId(SIEMBRA_ID);
 
-        dominioEntrada = new Cosecha();
-        dominioEntrada.setFecha(FECHA);
-        dominioEntrada.setCantidadKg(CANTIDAD_KG);
-        dominioEntrada.setCalidad(CALIDAD);
-        dominioEntrada.setObservaciones(OBSERVACIONES);
-        dominioEntrada.setSiembraId(SIEMBRA_ID);
+        dominioEntrada = Cosecha.reconstituir()
+                .fecha(FECHA)
+                .cantidadKg(CANTIDAD_KG)
+                .calidad(CALIDAD)
+                .observaciones(OBSERVACIONES)
+                .siembraId(SIEMBRA_ID)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────
@@ -88,7 +90,7 @@ class CosechaRepositoryImplTest {
 
     @Test
     void saveDeberiaPreservarIdCuandoSeActualizaUnaCosecha() {
-        dominioEntrada.setId(ID);
+        ReflectionTestUtils.setField(dominioEntrada, "id", ID);
         when(jpaRepository.save(any(CosechaEntity.class))).thenReturn(entityGuardada);
 
         Cosecha resultado = repository.save(dominioEntrada);
@@ -250,7 +252,7 @@ class CosechaRepositoryImplTest {
 
     @Test
     void deberiaGuardarCosechaConObservacionesNulas() {
-        dominioEntrada.setObservaciones(null);
+        ReflectionTestUtils.setField(dominioEntrada, "observaciones", null);
         entityGuardada.setObservaciones(null);
         when(jpaRepository.save(any(CosechaEntity.class))).thenReturn(entityGuardada);
 
@@ -261,7 +263,7 @@ class CosechaRepositoryImplTest {
 
     @Test
     void deberiaGuardarCosechaConCantidadKgEnCero() {
-        dominioEntrada.setCantidadKg(0.0);
+        ReflectionTestUtils.setField(dominioEntrada, "cantidadKg", 0.0);
         entityGuardada.setCantidadKg(0.0);
         when(jpaRepository.save(any(CosechaEntity.class))).thenReturn(entityGuardada);
 
