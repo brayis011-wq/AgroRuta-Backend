@@ -28,7 +28,9 @@ public record AvisoBandeja(
         /** Al trabajador: aprobaron, rechazaron o retiraron su acceso */
         ACCESO_RESUELTO,
         /** Al agricultor: lo de hoy en sus cultivos (labores, clima, insumos) */
-        RESUMEN_DIA
+        RESUMEN_DIA,
+        /** A todos (o a un rol): un anuncio del administrador, p. ej. un mantenimiento programado */
+        ANUNCIO
     }
 
     public boolean leido() {

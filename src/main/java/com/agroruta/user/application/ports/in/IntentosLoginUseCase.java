@@ -11,4 +11,7 @@ public interface IntentosLoginUseCase {
 
     /** Inicio de sesión correcto o contraseña nueva: se olvidan los fallos. */
     void limpiar(String email);
+
+    /** Los correos bloqueados ahora mismo */
+    java.util.List<com.agroruta.user.domain.BloqueoLogin> bloqueados();
 }

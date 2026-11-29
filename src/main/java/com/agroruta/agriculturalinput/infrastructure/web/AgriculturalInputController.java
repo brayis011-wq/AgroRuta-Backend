@@ -4,6 +4,7 @@ import com.agroruta.agriculturalinput.application.ports.in.*;
 import com.agroruta.agriculturalinput.infrastructure.web.dto.AgriculturalInputRequest;
 import com.agroruta.agriculturalinput.infrastructure.web.dto.AgriculturalInputResponse;
 import com.agroruta.agriculturalinput.infrastructure.web.dto.AgriculturalInputWebMapper;
+import com.agroruta.shared.bitacora.EnBitacora;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -80,6 +81,9 @@ public class AgriculturalInputController {
     }
 
     // ── PATCH /api/agricultural-inputs/{id}/status?activo= (solo Administrador)
+    @EnBitacora(
+            accion = "INSUMO_ESTADO",
+            detalle = "(#activo ? 'Activó' : 'Desactivó') + ' el insumo ' + #resultado.nombre")
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<AgriculturalInputResponse> changeStatus(@PathVariable Long id, @RequestParam boolean activo) {
@@ -94,6 +98,7 @@ public class AgriculturalInputController {
     }
 
     // ── POST /api/v1/agricultural-inputs ─────────────────────────────────────
+    @EnBitacora(accion = "INSUMO_CREADO", detalle = "'Agregó el insumo ' + #resultado.nombre")
     @PostMapping
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<AgriculturalInputResponse> create(@Valid @RequestBody AgriculturalInputRequest request) {
@@ -103,6 +108,7 @@ public class AgriculturalInputController {
     }
 
     // ── PUT /api/v1/agricultural-inputs/{id} ─────────────────────────────────
+    @EnBitacora(accion = "INSUMO_EDITADO", detalle = "'Editó el insumo ' + #resultado.nombre")
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<AgriculturalInputResponse> update(
@@ -113,6 +119,7 @@ public class AgriculturalInputController {
     }
 
     // ── DELETE /api/v1/agricultural-inputs/{id} ───────────────────────────────
+    @EnBitacora(accion = "INSUMO_BORRADO", detalle = "'Quitó del catálogo el insumo #' + #id")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {

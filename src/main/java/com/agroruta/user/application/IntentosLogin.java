@@ -69,6 +69,18 @@ public class IntentosLogin implements IntentosLoginUseCase {
         registros.remove(clave(email));
     }
 
+    /** Los correos que siguen bloqueados ahora mismo (para que el administrador los desbloquee) */
+    @Override
+    public java.util.List<com.agroruta.user.domain.BloqueoLogin> bloqueados() {
+        Instant ahora = reloj.instant();
+        return registros.entrySet().stream()
+                .filter(e -> e.getValue().bloqueadoHasta != null && ahora.isBefore(e.getValue().bloqueadoHasta))
+                .map(e -> new com.agroruta.user.domain.BloqueoLogin(
+                        e.getKey(), e.getValue().fallos, e.getValue().bloqueadoHasta))
+                .sorted(java.util.Comparator.comparing(com.agroruta.user.domain.BloqueoLogin::hasta))
+                .toList();
+    }
+
     private static String clave(String email) {
         return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
     }

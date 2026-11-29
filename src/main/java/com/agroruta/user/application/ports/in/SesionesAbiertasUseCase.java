@@ -18,4 +18,10 @@ public interface SesionesAbiertasUseCase {
 
     /** Cierra todas menos la actual. Devuelve cuántas cerró. */
     int cerrarOtras(String token);
+
+    /** Para el administrador: las sesiones abiertas de un usuario (ninguna es "la actual") */
+    List<SesionAbierta> deUsuario(Long usuarioId);
+
+    /** Para el administrador: cierra todas las sesiones de un usuario. Devuelve cuántas cerró. */
+    int cerrarTodas(Long usuarioId);
 }

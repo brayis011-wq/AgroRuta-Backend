@@ -5,6 +5,7 @@ import com.agroruta.finance.infrastructure.web.dto.EstadoPreciosResponse;
 import com.agroruta.finance.infrastructure.web.dto.PrecioCultivoResponse;
 import com.agroruta.finance.infrastructure.web.dto.PrecioReferenciaResponse;
 import com.agroruta.finance.infrastructure.web.dto.PreferenciaPrecioResponse;
+import com.agroruta.shared.bitacora.EnBitacora;
 import com.agroruta.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
@@ -94,6 +95,7 @@ public class PrecioReferenciaController {
     }
 
     /** El Administrador trae los precios de SIPSA en el momento (tarda unos 20 segundos) */
+    @EnBitacora(accion = "PRECIOS_ACTUALIZADOS", detalle = "'Trajo ' + #resultado['precios'] + ' precios de SIPSA'")
     @PostMapping("/refresh")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<Map<String, Integer>> actualizar() {

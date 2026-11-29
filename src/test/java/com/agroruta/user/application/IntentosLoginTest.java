@@ -1,7 +1,9 @@
 package com.agroruta.user.application;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.agroruta.shared.exception.BusinessException;
 import java.time.Clock;
@@ -102,5 +104,25 @@ class IntentosLoginTest {
     void correosIndependientes() {
         fallar("ana@x.com", IntentosLogin.MAX_FALLOS);
         assertDoesNotThrow(() -> intentos.exigirNoBloqueado("luis@x.com"));
+    }
+
+    @Test
+    @DisplayName("el administrador ve los correos bloqueados y al desbloquear se puede volver a entrar")
+    void listaYDesbloquea() {
+        fallar("Ana@x.com", IntentosLogin.MAX_FALLOS);
+        fallar("beto@x.com", 3);
+
+        var bloqueados = intentos.bloqueados();
+        assertEquals(1, bloqueados.size());
+        assertEquals("ana@x.com", bloqueados.get(0).email());
+        assertEquals(IntentosLogin.MAX_FALLOS, bloqueados.get(0).fallos());
+
+        intentos.limpiar("ana@x.com");
+        assertTrue(intentos.bloqueados().isEmpty());
+        assertDoesNotThrow(() -> intentos.exigirNoBloqueado("ana@x.com"));
+
+        fallar("ana@x.com", IntentosLogin.MAX_FALLOS);
+        reloj.adelantar(IntentosLogin.BLOQUEO.plusSeconds(1));
+        assertTrue(intentos.bloqueados().isEmpty(), "ya venció el bloqueo");
     }
 }

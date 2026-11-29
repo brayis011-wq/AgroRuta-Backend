@@ -7,6 +7,7 @@ import com.agroruta.admin.infrastructure.web.dto.CambiarEstadoUsuarioRequest;
 import com.agroruta.admin.infrastructure.web.dto.CambiarRolUsuarioRequest;
 import com.agroruta.admin.infrastructure.web.dto.ResumenAdminResponse;
 import com.agroruta.admin.infrastructure.web.dto.UsuarioAdminResponse;
+import com.agroruta.shared.bitacora.EnBitacora;
 import com.agroruta.shared.security.CurrentUser;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -39,6 +40,10 @@ public class AdminController {
                 .toList());
     }
 
+    @EnBitacora(
+            accion = "USUARIO_ESTADO",
+            detalle =
+                    "(#resultado.activo() ? 'Activó' : 'Desactivó') + ' la cuenta de ' + #resultado.nombre() + ' (' + #resultado.email() + ')'")
     @PatchMapping("/users/{id}/status")
     public ResponseEntity<UsuarioAdminResponse> cambiarEstado(
             @PathVariable Long id,
@@ -48,6 +53,10 @@ public class AdminController {
                 adminUseCase.cambiarEstado(CurrentUser.id(authentication), id, request.activo())));
     }
 
+    @EnBitacora(
+            accion = "USUARIO_ROL",
+            detalle =
+                    "'Cambió el rol de ' + #resultado.nombre() + ' (' + #resultado.email() + ') a ' + #resultado.rol()")
     @PatchMapping("/users/{id}/role")
     public ResponseEntity<UsuarioAdminResponse> cambiarRol(
             @PathVariable Long id,
