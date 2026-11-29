@@ -1,8 +1,9 @@
 package com.agroruta.finance.infrastructure.web;
 
 import com.agroruta.finance.application.ports.in.VentasUseCase;
-import com.agroruta.finance.domain.ResumenVentas;
 import com.agroruta.finance.domain.Venta;
+import com.agroruta.finance.infrastructure.web.dto.KilosEnBodegaResponse;
+import com.agroruta.finance.infrastructure.web.dto.ResumenVentasResponse;
 import com.agroruta.shared.security.CurrentUser;
 import com.agroruta.shared.util.ZonaHoraria;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -32,8 +34,14 @@ public class VentaController {
     private static final ZoneId ZONA = ZonaHoraria.COLOMBIA;
 
     private final VentasUseCase ventas;
+    private final Clock reloj;
 
-    public VentaController(VentasUseCase ventas) {
+    private VentaResponse respuesta(Venta v) {
+        return VentaResponse.from(v, LocalDate.now(reloj));
+    }
+
+    public VentaController(VentasUseCase ventas, Clock reloj) {
+        this.reloj = reloj;
         this.ventas = ventas;
     }
 
@@ -109,7 +117,7 @@ public class VentaController {
             BigDecimal saldo,
             Venta.Estado estado,
             List<Venta.Abono> abonos) {
-        static VentaResponse from(Venta v) {
+        static VentaResponse from(Venta v, LocalDate hoy) {
             return new VentaResponse(
                     v.id(),
                     v.siembraId(),
@@ -124,7 +132,7 @@ public class VentaController {
                     v.observaciones(),
                     v.abonado(),
                     v.saldo(),
-                    v.estado(LocalDate.now(ZONA)),
+                    v.estado(hoy),
                     v.abonos());
         }
     }
@@ -138,20 +146,21 @@ public class VentaController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
         return ResponseEntity.ok(ventas.listar(dueno(authentication), estado, comprador, desde, hasta).stream()
-                .map(VentaResponse::from)
+                .map(this::respuesta)
                 .toList());
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<ResumenVentas> resumen(Authentication authentication) {
-        return ResponseEntity.ok(ventas.resumen(dueno(authentication)));
+    public ResponseEntity<ResumenVentasResponse> resumen(Authentication authentication) {
+        return ResponseEntity.ok(ResumenVentasResponse.de(ventas.resumen(dueno(authentication))));
     }
 
     /** Lo cosechado menos lo vendido, por siembra: de aquí se escoge qué vender */
     @GetMapping("/harvest-stock")
-    public ResponseEntity<List<com.agroruta.finance.domain.KilosEnBodega>> kilosEnBodega(
-            Authentication authentication) {
-        return ResponseEntity.ok(ventas.kilosEnBodega(dueno(authentication)));
+    public ResponseEntity<List<KilosEnBodegaResponse>> kilosEnBodega(Authentication authentication) {
+        return ResponseEntity.ok(ventas.kilosEnBodega(dueno(authentication)).stream()
+                .map(KilosEnBodegaResponse::de)
+                .toList());
     }
 
     @GetMapping("/buyers")
@@ -162,7 +171,7 @@ public class VentaController {
     @GetMapping("/{id}")
     @PreAuthorize("@ownership.ventaPropia(#id, authentication)")
     public ResponseEntity<VentaResponse> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(VentaResponse.from(ventas.buscarPorId(id)));
+        return ResponseEntity.ok(respuesta(ventas.buscarPorId(id)));
     }
 
     @PostMapping
@@ -171,7 +180,7 @@ public class VentaController {
     public ResponseEntity<VentaResponse> registrar(
             @Valid @RequestBody VentaRequest req, Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(VentaResponse.from(ventas.registrar(
+                .body(respuesta(ventas.registrar(
                         CurrentUser.id(authentication),
                         req.datos(),
                         Boolean.TRUE.equals(req.pagadoDeContado()),
@@ -182,7 +191,7 @@ public class VentaController {
     @PreAuthorize(
             "@ownership.ventaPropia(#id, authentication) and (#req.siembraId == null or @ownership.siembraPropia(#req.siembraId, authentication))")
     public ResponseEntity<VentaResponse> actualizar(@PathVariable Long id, @Valid @RequestBody VentaRequest req) {
-        return ResponseEntity.ok(VentaResponse.from(ventas.actualizar(id, req.datos())));
+        return ResponseEntity.ok(respuesta(ventas.actualizar(id, req.datos())));
     }
 
     @DeleteMapping("/{id}")
@@ -197,14 +206,13 @@ public class VentaController {
     @PreAuthorize("@ownership.ventaPropia(#id, authentication)")
     public ResponseEntity<VentaResponse> abonar(@PathVariable Long id, @Valid @RequestBody AbonoRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(VentaResponse.from(
-                        ventas.abonar(id, req.fecha(), req.monto(), req.metodo(), req.observaciones())));
+                .body(respuesta(ventas.abonar(id, req.fecha(), req.monto(), req.metodo(), req.observaciones())));
     }
 
     @DeleteMapping("/{id}/payments/{abonoId}")
     @PreAuthorize("@ownership.ventaPropia(#id, authentication)")
     public ResponseEntity<VentaResponse> quitarAbono(@PathVariable Long id, @PathVariable Long abonoId) {
-        return ResponseEntity.ok(VentaResponse.from(ventas.quitarAbono(id, abonoId)));
+        return ResponseEntity.ok(respuesta(ventas.quitarAbono(id, abonoId)));
     }
 
     private static Long dueno(Authentication authentication) {

@@ -7,6 +7,7 @@ import com.agroruta.crop.domain.Finca;
 import com.agroruta.crop.domain.Lote;
 import com.agroruta.crop.domain.Siembra;
 import com.agroruta.worker.application.ports.out.CultivoPort;
+import com.agroruta.worker.domain.CultivoInfo;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

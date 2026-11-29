@@ -5,11 +5,11 @@ import com.agroruta.shared.util.Pagina;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Nomina;
-import com.agroruta.worker.domain.ResumenNominas;
 import com.agroruta.worker.infrastructure.web.dto.IdsRequest;
 import com.agroruta.worker.infrastructure.web.dto.NominaRequest;
 import com.agroruta.worker.infrastructure.web.dto.NominaResponse;
 import com.agroruta.worker.infrastructure.web.dto.NominasEquipoRequest;
+import com.agroruta.worker.infrastructure.web.dto.ResumenNominasResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -139,9 +139,11 @@ public class NominaController {
 
     /** Cantidad y total por estado (tarjetas de la lista), con el mismo filtro de trabajador. */
     @GetMapping("/summary")
-    public ResponseEntity<List<ResumenNominas>> resumen(
+    public ResponseEntity<List<ResumenNominasResponse>> resumen(
             @RequestParam(required = false) Long trabajadorId, Authentication authentication) {
-        return ResponseEntity.ok(nominaUseCase.resumenPorEstado(dueno(authentication), trabajadorId));
+        return ResponseEntity.ok(nominaUseCase.resumenPorEstado(dueno(authentication), trabajadorId).stream()
+                .map(ResumenNominasResponse::de)
+                .toList());
     }
 
     /** El agricultor solo ve lo suyo; el Administrador ve todo (null). */

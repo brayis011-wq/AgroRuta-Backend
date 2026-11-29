@@ -8,11 +8,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Jornal {
 
     private Long id;
@@ -154,5 +157,21 @@ public class Jornal {
     // Sobreescribe el getter de Lombok para proteger la lista
     public List<Labor> getActividades() {
         return Collections.unmodifiableList(actividades);
+    }
+
+    /** El jornal sale de la cosecha que se recogió ese día */
+    public void vincularCosecha(Long nuevaCosechaId) {
+        this.cosechaId = nuevaCosechaId;
+    }
+
+    /** La cosecha se borró, pero el trabajo ya se aprobó o pagó: el jornal queda, sin cosecha */
+    public void desvincularCosecha() {
+        this.cosechaId = null;
+    }
+
+    /** Corrige el día del jornal (solo si no está en una nómina aprobada o pagada: lo revisa el servicio) */
+    public void moverA(LocalDate nuevaFecha) {
+        if (liquidado) throw new com.agroruta.shared.exception.EstadoInvalidoException("El jornal ya se pagó.");
+        this.fecha = nuevaFecha;
     }
 }

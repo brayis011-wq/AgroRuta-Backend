@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("ComprobantePagoPdf")
 class ComprobantePagoPdfTest {
 
-    private final ComprobantePagoPdf pdf = new ComprobantePagoPdf();
+    private final ComprobantePagoPdf pdf = new ComprobantePagoPdf(com.agroruta.shared.prueba.RelojDePrueba.colombia());
 
     private static ComprobantePago comprobante(String referencia, String observaciones) {
         return new ComprobantePago(

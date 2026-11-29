@@ -3,13 +3,16 @@ package com.agroruta.crop.domain;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Cosecha {
 
     private Long id;
@@ -35,7 +38,32 @@ public class Cosecha {
         this.siembraId = siembraId;
     }
 
-    public void setPrecioKg(BigDecimal precioKg) {
-        this.precioKg = Dinero.redondear(precioKg);
+    /** Precio de venta por kilo; null si todavía no se sabe */
+    public void ponerPrecio(BigDecimal nuevoPrecio) {
+        this.precioKg = Dinero.redondear(nuevoPrecio);
+    }
+
+    /** Se cosechó dentro del periodo de carencia de una fumigación (el agricultor lo confirmó) */
+    public void marcarCarencia(boolean dentroDeCarencia) {
+        this.enCarencia = dentroDeCarencia;
+    }
+
+    /** Quién la recogió (viene del módulo de trabajadores; no se guarda con la cosecha) */
+    public void adjuntarRecolectores(java.util.List<RecolectorCosecha> lista) {
+        this.recolectores = lista;
+    }
+
+    /** Corrige la cosecha: fecha y kilos solo si llegan; calidad y observaciones siempre */
+    public void corregir(
+            LocalDate nuevaFecha, Double nuevosKilos, CalidadCosecha nuevaCalidad, String nuevasObservaciones) {
+        if (nuevaFecha != null) this.fecha = nuevaFecha;
+        if (nuevosKilos != null) this.cantidadKg = nuevosKilos;
+        this.calidad = nuevaCalidad;
+        this.observaciones = nuevasObservaciones;
+    }
+
+    /** Nunca null: sin recolectores anotados es una lista vacía */
+    public java.util.List<RecolectorCosecha> getRecolectores() {
+        return recolectores == null ? java.util.List.of() : recolectores;
     }
 }

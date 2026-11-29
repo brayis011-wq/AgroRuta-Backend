@@ -8,6 +8,7 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,8 +36,10 @@ public class GastosFincaJdbc implements GastosFincaRepository {
             rs.getBigDecimal("monto"));
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public GastosFincaJdbc(JdbcTemplate jdbc) {
+    public GastosFincaJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -54,7 +57,7 @@ public class GastosFincaJdbc implements GastosFincaRepository {
                     ps.setString(3, g.categoria().name());
                     ps.setString(4, g.descripcion());
                     ps.setBigDecimal(5, g.monto());
-                    ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now()));
+                    ps.setTimestamp(6, Timestamp.valueOf(LocalDateTime.now(reloj)));
                     return ps;
                 },
                 clave);

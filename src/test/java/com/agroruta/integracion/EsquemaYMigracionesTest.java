@@ -33,7 +33,7 @@ class EsquemaYMigracionesTest extends ConBaseReal {
 
     @Test
     void lasMigracionesDejanLosInsumosIniciales() {
-        Integer insumos = jdbc.queryForObject("SELECT COUNT(*) FROM agricultural_inputs", Integer.class);
+        Integer insumos = jdbc.queryForObject("SELECT COUNT(*) FROM insumos_agricolas", Integer.class);
         assertTrue(insumos > 0, "V2 carga el catálogo de insumos");
     }
 

@@ -3,8 +3,8 @@ package com.agroruta.integracion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.agroruta.crop.application.CostosCalendarioService;
 import com.agroruta.crop.application.ports.in.CosechaUseCase;
+import com.agroruta.crop.application.ports.in.CostosCalendarioUseCase;
 import com.agroruta.crop.domain.Cosecha;
 import com.agroruta.crop.domain.Recolector;
 import com.agroruta.finance.application.ports.in.VentasUseCase;
@@ -32,7 +32,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
     private VentasUseCase ventas;
 
     @Autowired
-    private CostosCalendarioService costos;
+    private CostosCalendarioUseCase costos;
 
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager em;
@@ -46,11 +46,11 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
     @BeforeEach
     void datos() {
         ana = insertar(
-                "INSERT INTO usuarios (activo, email, fecha_creacion, nombre, password, rol) VALUES (1, ?, ?, 'Ana', 'x', 'Agricultor')",
+                "INSERT INTO usuarios (activo, email, creado_en, nombre, password, rol) VALUES (1, ?, ?, 'Ana', 'x', 'Agricultor')",
                 "ana-" + System.nanoTime() + "@agroruta.test",
                 LocalDateTime.now());
         long finca = insertar(
-                "INSERT INTO fincas (agricultor_id, fecha_registro, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'La Esperanza', 'Subia')",
+                "INSERT INTO fincas (agricultor_id, creado_en, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'La Esperanza', 'Subia')",
                 ana,
                 LocalDateTime.now());
         long lote = insertar(
@@ -212,7 +212,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
         // Sin ventas, los ingresos son el valor estimado de la cosecha (como antes)
         var sinVentas = costos.costos(siembra);
         assertThat(sinVentas.fuenteIngresos()).isEqualTo("COSECHAS");
-        assertThat(sinVentas.ingresos()).isEqualTo(1_080_000);
+        assertThat(sinVentas.ingresos()).isEqualByComparingTo(java.math.BigDecimal.valueOf(1_080_000));
 
         ventas.registrar(
                 ana,
@@ -238,7 +238,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
         });
         var conVentas = costos.costos(siembra);
         assertThat(conVentas.fuenteIngresos()).isEqualTo("VENTAS");
-        assertThat(conVentas.ingresos()).isEqualTo(600_000);
+        assertThat(conVentas.ingresos()).isEqualByComparingTo(java.math.BigDecimal.valueOf(600_000));
         assertThat(conVentas.kgVendidos()).isEqualTo(50);
     }
 
@@ -324,7 +324,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
     }
 
     @Autowired
-    private com.agroruta.worker.application.ports.in.JornalUseCase jornalUseCase;
+    private com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase jornalUseCase;
 
     @Test
     void elDeDiaAnotaLosKilosQueRecogioYSaleElRendimiento() {
@@ -370,7 +370,7 @@ class CosechaConRecolectoresConBaseRealTest extends ConBaseReal {
     @Test
     void elAbonadoDescuentaDeLaBodegaYCalculaSuCosto() {
         long abono = insertar(
-                "INSERT INTO agricultural_inputs (activo, creado_en, dosis_sugerida, nombre, reentrada_horas, tipo, unidad_sugerida) "
+                "INSERT INTO insumos_agricolas (activo, creado_en, dosis_sugerida, nombre, reentrada_horas, tipo, unidad_sugerida) "
                         + "VALUES (1, NOW(), 0, 'Abono 15-15-15', 0, 'FERTILIZANTE_SUELO', 'KG')");
         // Se compraron 100 kg por $ 300.000: el kilo sale a $ 3.000
         jdbc.update(

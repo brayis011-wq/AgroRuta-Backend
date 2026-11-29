@@ -8,6 +8,7 @@ import com.agroruta.crop.domain.Lote;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -19,8 +20,10 @@ public class FincaService implements FincaUseCase {
     private final FincaRepository fincaRepository;
     // Repositorio (no LoteUseCase) para no crear un ciclo: LoteService ya depende de FincaUseCase
     private final LoteRepository loteRepository;
+    private final Clock reloj;
 
-    public FincaService(FincaRepository fincaRepository, LoteRepository loteRepository) {
+    public FincaService(FincaRepository fincaRepository, LoteRepository loteRepository, Clock reloj) {
+        this.reloj = reloj;
         this.fincaRepository = fincaRepository;
         this.loteRepository = loteRepository;
     }
@@ -34,7 +37,7 @@ public class FincaService implements FincaUseCase {
                     String.format("Ya tienes una finca registrada con el nombre '%s'", nombre));
         }
 
-        Finca finca = new Finca(null, nombre, ubicacion, hectareas, agricultorId);
+        Finca finca = new Finca(null, nombre, ubicacion, hectareas, agricultorId, LocalDateTime.now(reloj));
         return fincaRepository.save(finca);
     }
 
@@ -66,7 +69,7 @@ public class FincaService implements FincaUseCase {
                         + "Finalízala o elimínala antes de borrar la finca.");
             }
         }
-        LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime ahora = LocalDateTime.now(reloj);
         for (Lote lote : lotes) {
             lote.eliminar(ahora);
             loteRepository.save(lote);

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("TrabajadorRepositoryImpl - Pruebas Unitarias")
@@ -45,7 +46,7 @@ class TrabajadorRepositoryImplTest {
                 LocalDate.of(2020, 1, 1),
                 TipoContrato.JORNAL,
                 cargo);
-        trabajadorBase.setEstado(EstadoTrabajador.ACTIVO);
+        ReflectionTestUtils.setField(trabajadorBase, "estado", EstadoTrabajador.ACTIVO);
 
         // ── entidad JPA ───────────────────────────────────────────────────
         CargoEntity cargoEntity = new CargoEntity();
@@ -118,7 +119,7 @@ class TrabajadorRepositoryImplTest {
                     LocalDate.of(2021, 6, 1),
                     TipoContrato.JORNAL,
                     trabajadorBase.getCargo());
-            trabajadorInactivo.setEstado(EstadoTrabajador.INACTIVO);
+            ReflectionTestUtils.setField(trabajadorInactivo, "estado", EstadoTrabajador.INACTIVO);
 
             when(jpa.save(any(TrabajadorEntity.class))).thenReturn(entityInactivo);
 

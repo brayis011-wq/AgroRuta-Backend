@@ -23,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AgriculturalInputService - Pruebas Unitarias")
@@ -30,6 +31,9 @@ class AgriculturalInputServiceTest {
 
     @Mock
     private AgriculturalInputRepositoryPort repository;
+
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
 
     @InjectMocks
     private AgriculturalInputService service;
@@ -40,7 +44,7 @@ class AgriculturalInputServiceTest {
     void setUp() {
         inputBase =
                 AgriculturalInput.create("Glifosato", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 2.5, 48);
-        inputBase.setId(1L);
+        ReflectionTestUtils.setField(inputBase, "id", 1L);
     }
 
     // ══════════════════════════════════════════════════════════════════════
@@ -55,7 +59,7 @@ class AgriculturalInputServiceTest {
         void debeRetornarTodosLosInsumosActivos() {
             AgriculturalInput otroInput = AgriculturalInput.create(
                     "Clorpirifos", AgriculturalInputType.INSECTICIDA, MeasurementUnit.ML, 1.0, 24);
-            otroInput.setId(2L);
+            ReflectionTestUtils.setField(otroInput, "id", 2L);
 
             when(repository.findAllActive()).thenReturn(List.of(inputBase, otroInput));
 
@@ -222,7 +226,7 @@ class AgriculturalInputServiceTest {
                     new UpdateAgriculturalInputCommand("Glifosato Pro", "HERBICIDA", "LITROS", 3.0, 72);
             AgriculturalInput inputActualizado = AgriculturalInput.create(
                     "Glifosato Pro", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 3.0, 72);
-            inputActualizado.setId(1L);
+            ReflectionTestUtils.setField(inputActualizado, "id", 1L);
 
             when(repository.findById(1L)).thenReturn(Optional.of(inputBase));
             when(repository.save(any(AgriculturalInput.class))).thenReturn(inputActualizado);

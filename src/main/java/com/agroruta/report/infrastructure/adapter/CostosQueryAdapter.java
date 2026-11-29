@@ -1,6 +1,6 @@
 package com.agroruta.report.infrastructure.adapter;
 
-import com.agroruta.crop.application.CostosCalendarioService;
+import com.agroruta.crop.application.ports.in.CostosCalendarioUseCase;
 import com.agroruta.crop.domain.CostosSiembra;
 import com.agroruta.report.application.ports.out.CostosQueryPort;
 import com.agroruta.report.domain.CostosTemporada;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class CostosQueryAdapter implements CostosQueryPort {
 
-    private final CostosCalendarioService costosService;
+    private final CostosCalendarioUseCase costosService;
 
     @Override
     public Optional<CostosTemporada> costosDe(Long siembraId) {

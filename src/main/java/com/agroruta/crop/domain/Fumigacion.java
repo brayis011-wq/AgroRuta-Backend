@@ -3,17 +3,20 @@ package com.agroruta.crop.domain;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * Modelo de dominio de Fumigación (refactorizado).
  * ...
  */
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Fumigacion {
 
     private Long id;
@@ -89,11 +92,35 @@ public class Fumigacion {
         return tieneInsumoDelCatalogo() && cantidadUsada != null && unidadCantidad != null;
     }
 
-    public void setCosto(BigDecimal costo) {
-        this.costo = Dinero.redondear(costo);
-    }
-
     public boolean tieneInsumoDelCatalogo() {
         return this.agriculturalInputId != null;
+    }
+
+    /** Lo que costó el producto, a precio promedio de la bodega */
+    public void asignarCosto(BigDecimal nuevoCosto) {
+        this.costo = Dinero.redondear(nuevoCosto);
+    }
+
+    /**
+     * Corrige la fumigación. Lo que llega en null se conserva, menos las observaciones. Si se escribe el
+     * producto a mano, deja de apuntar al catálogo (insumoId null).
+     */
+    public void corregir(
+            LocalDate nuevaFecha,
+            String nuevoProducto,
+            Long insumoId,
+            Double nuevaDosis,
+            UnidadMedida nuevaUnidad,
+            Double nuevaArea,
+            String nuevasObservaciones) {
+        if (nuevaFecha != null) this.fecha = nuevaFecha;
+        if (nuevoProducto != null && !nuevoProducto.isBlank()) {
+            this.producto = nuevoProducto.trim();
+            this.agriculturalInputId = insumoId;
+        }
+        if (nuevaDosis != null) this.dosis = nuevaDosis;
+        if (nuevaUnidad != null) this.unidadMedida = nuevaUnidad;
+        if (nuevaArea != null) this.areaAplicada = nuevaArea;
+        this.observaciones = nuevasObservaciones;
     }
 }

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class FincaRepositoryImplTest {
@@ -50,14 +51,15 @@ class FincaRepositoryImplTest {
         entityGuardada.setCentroideLat(LAT);
         entityGuardada.setCentroideLng(LNG);
 
-        dominioEntrada = new Finca();
-        dominioEntrada.setNombre(NOMBRE);
-        dominioEntrada.setUbicacion(UBICACION);
-        dominioEntrada.setHectareas(HECTAREAS);
-        dominioEntrada.setAgricultorId(AGRICULTOR_ID);
-        dominioEntrada.setFechaRegistro(FECHA_REGISTRO);
-        dominioEntrada.setCentroideLat(LAT);
-        dominioEntrada.setCentroideLng(LNG);
+        dominioEntrada = Finca.reconstituir()
+                .nombre(NOMBRE)
+                .ubicacion(UBICACION)
+                .hectareas(HECTAREAS)
+                .agricultorId(AGRICULTOR_ID)
+                .fechaRegistro(FECHA_REGISTRO)
+                .centroideLat(LAT)
+                .centroideLng(LNG)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────
@@ -97,7 +99,7 @@ class FincaRepositoryImplTest {
 
     @Test
     void saveDeberiaPreservarIdCuandoSeActualizaUnaFinca() {
-        dominioEntrada.setId(ID);
+        ReflectionTestUtils.setField(dominioEntrada, "id", ID);
         when(jpaRepository.save(any(FincaEntity.class))).thenReturn(entityGuardada);
 
         Finca resultado = repository.save(dominioEntrada);
@@ -108,8 +110,8 @@ class FincaRepositoryImplTest {
 
     @Test
     void deberiaGuardarFincaSinCentroide() {
-        dominioEntrada.setCentroideLat(null);
-        dominioEntrada.setCentroideLng(null);
+        ReflectionTestUtils.setField(dominioEntrada, "centroideLat", null);
+        ReflectionTestUtils.setField(dominioEntrada, "centroideLng", null);
         entityGuardada.setCentroideLat(null);
         entityGuardada.setCentroideLng(null);
         when(jpaRepository.save(any(FincaEntity.class))).thenReturn(entityGuardada);

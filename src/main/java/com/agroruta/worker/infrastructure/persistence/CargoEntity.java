@@ -29,7 +29,7 @@ public class CargoEntity {
     @Column(length = 255)
     private String descripcion;
 
-    @Column(name = "valor_jornal", nullable = false, precision = 10, scale = 2)
+    @Column(name = "valor_jornal", nullable = false, precision = 14, scale = 2)
     private BigDecimal valorJornal;
 
     @Column(nullable = false)
@@ -39,7 +39,7 @@ public class CargoEntity {
     @Column(name = "modalidad_pago", nullable = false, length = 10)
     private com.agroruta.worker.domain.ModalidadPago modalidadPago = com.agroruta.worker.domain.ModalidadPago.JORNAL;
 
-    @Column(name = "valor_kilo", precision = 10, scale = 2)
+    @Column(name = "valor_kilo", precision = 14, scale = 2)
     private BigDecimal valorKilo;
 
     // Nullable a propósito: ddl-auto=update puede agregar la columna sobre filas

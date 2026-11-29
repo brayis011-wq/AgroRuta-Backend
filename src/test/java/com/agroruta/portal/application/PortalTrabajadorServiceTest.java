@@ -9,7 +9,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
@@ -23,9 +23,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PortalTrabajadorService")
@@ -38,7 +38,7 @@ class PortalTrabajadorServiceTest {
     private UsuarioRepository usuarioRepository;
 
     @Mock
-    private JornalUseCase jornalUseCase;
+    private ConsultarJornalesUseCase jornalUseCase;
 
     @Mock
     private NominaUseCase nominaUseCase;
@@ -49,13 +49,19 @@ class PortalTrabajadorServiceTest {
     @Mock
     private org.springframework.context.ApplicationEventPublisher eventos;
 
-    @InjectMocks
     private PortalTrabajadorService service;
 
     private Trabajador luis;
 
     @BeforeEach
     void setUp() {
+        service = new PortalTrabajadorService(
+                new com.agroruta.portal.infrastructure.adapter.FichasPortalAdapter(
+                        trabajadorRepository, usuarioRepository),
+                jornalUseCase,
+                nominaUseCase,
+                pagoUseCase,
+                eventos);
         Cargo cargo = new Cargo(1L, "Recolector", "", new BigDecimal("60000"), true);
         luis = new Trabajador(
                 5L,
@@ -67,7 +73,7 @@ class PortalTrabajadorServiceTest {
                 LocalDate.of(2025, 1, 10),
                 TipoContrato.JORNAL,
                 cargo);
-        luis.setAgricultorId(3L);
+        ReflectionTestUtils.setField(luis, "agricultorId", 3L);
     }
 
     @Test

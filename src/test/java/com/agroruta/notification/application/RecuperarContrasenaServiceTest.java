@@ -47,12 +47,11 @@ class RecuperarContrasenaServiceTest {
     @BeforeEach
     void setUp() {
         service = new RecuperarContrasenaService(
-                usuarios,
+                new com.agroruta.notification.infrastructure.adapter.CuentasAdapter(usuarios, intentos),
                 restablecimientos,
                 encoder,
                 new MensajesCorreo("https://agroruta.app"),
                 envio,
-                intentos,
                 eventos,
                 reloj);
         ana = new Usuario(7L, "Ana Pérez", "ana@x.com", "hash-viejo", Rol.Agricultor);

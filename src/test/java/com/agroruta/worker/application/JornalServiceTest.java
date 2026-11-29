@@ -8,11 +8,11 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.worker.application.ports.out.CultivoPort;
-import com.agroruta.worker.application.ports.out.CultivoPort.CultivoInfo;
 import com.agroruta.worker.application.ports.out.JornalRepository;
 import com.agroruta.worker.application.ports.out.LaborRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.*;
+import com.agroruta.worker.domain.CultivoInfo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Pruebas unitarias - JornalService")
@@ -41,8 +42,13 @@ class JornalServiceTest {
     @Mock
     private CultivoPort cultivoPort;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private JornalService jornalService;
+
+    private ConsultaJornalesService consulta;
 
     private Cargo cargoBase;
     private Trabajador trabajadorActivo;
@@ -54,6 +60,7 @@ class JornalServiceTest {
 
     @BeforeEach
     void setUp() {
+        consulta = new ConsultaJornalesService(jornalRepository, trabajadorRepository, cultivoPort, reloj);
         cargoBase = new Cargo(1L, "Operario", "Cargo base", new BigDecimal("80000"), true);
 
         trabajadorActivo = new Trabajador(
@@ -87,7 +94,7 @@ class JornalServiceTest {
         jornalBase = new Jornal(1L, fecha, trabajadorActivo, 10L, "Cultivo A", "Sin observaciones");
 
         // El cultivo 10 existe y está en una finca del mismo agricultor (7) que el trabajador
-        trabajadorActivo.setAgricultorId(7L);
+        ReflectionTestUtils.setField(trabajadorActivo, "agricultorId", 7L);
         lenient().when(cultivoPort.buscar(10L)).thenReturn(Optional.of(cultivo(7L, "PRODUCCION")));
     }
 
@@ -147,7 +154,7 @@ class JornalServiceTest {
     void cultivosDisponibles_delegaEnPuerto() {
         when(cultivoPort.activosDelAgricultor(7L)).thenReturn(List.of(cultivo(7L, "CRECIMIENTO")));
 
-        assertEquals(1, jornalService.cultivosDisponibles(7L).size());
+        assertEquals(1, consulta.cultivosDisponibles(7L).size());
     }
 
     // ── registrarJornal ───────────────────────────────────────────────────
@@ -343,7 +350,7 @@ class JornalServiceTest {
     void buscarPorId_idExiste_debeRetornarJornal() {
         when(jornalRepository.buscarPorId(1L)).thenReturn(Optional.of(jornalBase));
 
-        Jornal resultado = jornalService.buscarPorId(1L);
+        Jornal resultado = consulta.buscarPorId(1L);
 
         assertNotNull(resultado);
         assertEquals(1L, resultado.getId());
@@ -354,8 +361,7 @@ class JornalServiceTest {
     void buscarPorId_idInexistente_debeLanzarResourceNotFoundException() {
         when(jornalRepository.buscarPorId(99L)).thenReturn(Optional.empty());
 
-        ResourceNotFoundException ex =
-                assertThrows(ResourceNotFoundException.class, () -> jornalService.buscarPorId(99L));
+        ResourceNotFoundException ex = assertThrows(ResourceNotFoundException.class, () -> consulta.buscarPorId(99L));
 
         assertTrue(ex.getMessage().contains("99"));
     }
@@ -367,7 +373,7 @@ class JornalServiceTest {
     void listarPorTrabajador_debeRetornarLista() {
         when(jornalRepository.buscarPorTrabajador(1L)).thenReturn(List.of(jornalBase));
 
-        List<Jornal> resultado = jornalService.listarPorTrabajador(1L);
+        List<Jornal> resultado = consulta.listarPorTrabajador(1L);
 
         assertEquals(1, resultado.size());
         verify(jornalRepository).buscarPorTrabajador(1L);
@@ -378,7 +384,7 @@ class JornalServiceTest {
     void listarPorTrabajador_sinJornales_debeRetornarListaVacia() {
         when(jornalRepository.buscarPorTrabajador(1L)).thenReturn(List.of());
 
-        assertTrue(jornalService.listarPorTrabajador(1L).isEmpty());
+        assertTrue(consulta.listarPorTrabajador(1L).isEmpty());
     }
 
     // ── listarPorTrabajadorYPeriodo ───────────────────────────────────────
@@ -390,7 +396,7 @@ class JornalServiceTest {
         LocalDate fin = LocalDate.of(2024, 6, 30);
         when(jornalRepository.buscarPorTrabajadorYPeriodo(1L, inicio, fin)).thenReturn(List.of(jornalBase));
 
-        List<Jornal> resultado = jornalService.listarPorTrabajadorYPeriodo(1L, inicio, fin);
+        List<Jornal> resultado = consulta.listarPorTrabajadorYPeriodo(1L, inicio, fin);
 
         assertEquals(1, resultado.size());
         verify(jornalRepository).buscarPorTrabajadorYPeriodo(1L, inicio, fin);
@@ -403,7 +409,7 @@ class JornalServiceTest {
         LocalDate fin = LocalDate.of(2024, 1, 31);
         when(jornalRepository.buscarPorTrabajadorYPeriodo(1L, inicio, fin)).thenReturn(List.of());
 
-        assertTrue(jornalService.listarPorTrabajadorYPeriodo(1L, inicio, fin).isEmpty());
+        assertTrue(consulta.listarPorTrabajadorYPeriodo(1L, inicio, fin).isEmpty());
     }
 
     // ── listarPorCultivo ──────────────────────────────────────────────────
@@ -413,7 +419,7 @@ class JornalServiceTest {
     void listarPorCultivo_debeRetornarLista() {
         when(jornalRepository.buscarPorCultivo(10L)).thenReturn(List.of(jornalBase));
 
-        List<Jornal> resultado = jornalService.listarPorCultivo(10L);
+        List<Jornal> resultado = consulta.listarPorCultivo(10L);
 
         assertEquals(1, resultado.size());
         verify(jornalRepository).buscarPorCultivo(10L);
@@ -424,7 +430,7 @@ class JornalServiceTest {
     void listarPorCultivo_sinJornales_debeRetornarListaVacia() {
         when(jornalRepository.buscarPorCultivo(10L)).thenReturn(List.of());
 
-        assertTrue(jornalService.listarPorCultivo(10L).isEmpty());
+        assertTrue(consulta.listarPorCultivo(10L).isEmpty());
     }
 
     // ── listarPorCultivoYPeriodo ──────────────────────────────────────────
@@ -436,7 +442,7 @@ class JornalServiceTest {
         LocalDate fin = LocalDate.of(2024, 6, 30);
         when(jornalRepository.buscarPorCultivoYPeriodo(10L, inicio, fin)).thenReturn(List.of(jornalBase));
 
-        List<Jornal> resultado = jornalService.listarPorCultivoYPeriodo(10L, inicio, fin);
+        List<Jornal> resultado = consulta.listarPorCultivoYPeriodo(10L, inicio, fin);
 
         assertEquals(1, resultado.size());
         verify(jornalRepository).buscarPorCultivoYPeriodo(10L, inicio, fin);
@@ -449,7 +455,7 @@ class JornalServiceTest {
         LocalDate fin = LocalDate.of(2024, 1, 31);
         when(jornalRepository.buscarPorCultivoYPeriodo(10L, inicio, fin)).thenReturn(List.of());
 
-        assertTrue(jornalService.listarPorCultivoYPeriodo(10L, inicio, fin).isEmpty());
+        assertTrue(consulta.listarPorCultivoYPeriodo(10L, inicio, fin).isEmpty());
     }
 
     @Test
@@ -459,13 +465,13 @@ class JornalServiceTest {
                 new com.agroruta.worker.domain.ResumenJornalesInicio(3, 4, List.of(1L));
         when(jornalRepository.resumenInicio(7L, fecha)).thenReturn(r);
 
-        assertSame(r, jornalService.resumenInicio(7L, fecha));
+        assertSame(r, consulta.resumenInicio(7L, fecha));
     }
 
     @Test
     @DisplayName("resumenInicio sin fecha usa el día de hoy en Colombia")
     void resumenInicio_sinFecha() {
-        jornalService.resumenInicio(7L, null);
+        consulta.resumenInicio(7L, null);
 
         verify(jornalRepository).resumenInicio(7L, LocalDate.now(java.time.ZoneId.of("America/Bogota")));
     }

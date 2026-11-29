@@ -4,6 +4,7 @@ import com.agroruta.shared.evento.CuentaBloqueada;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ErrorCode;
+import com.agroruta.user.application.ports.in.AuthUseCase;
 import com.agroruta.user.application.ports.in.BuscarUsuarioUseCase;
 import com.agroruta.user.application.ports.in.DatosLogin;
 import com.agroruta.user.application.ports.in.DatosRegistro;
@@ -14,7 +15,10 @@ import com.agroruta.user.application.ports.out.VerificacionCorreoPort;
 import com.agroruta.user.application.ports.out.VinculoTrabajadorPort;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import java.util.EnumSet;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -25,7 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class AuthService {
+public class AuthService implements AuthUseCase {
 
     /** Roles que una persona puede elegir al auto-registrarse. Administrador NUNCA. */
     private static final Set<Rol> ROLES_AUTOREGISTRO = EnumSet.of(Rol.Agricultor, Rol.Trabajador);
@@ -40,6 +44,7 @@ public class AuthService {
     private final ApplicationEventPublisher eventos;
     private final VerificacionCorreoPort verificacion;
     private final com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor;
+    private final Clock reloj;
 
     public AuthService(
             RegistrarUsuarioUseCase registrarUsuarioUseCase,
@@ -51,7 +56,9 @@ public class AuthService {
             IntentosLogin intentosLogin,
             ApplicationEventPublisher eventos,
             VerificacionCorreoPort verificacion,
-            com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor) {
+            com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor,
+            Clock reloj) {
+        this.reloj = reloj;
         this.segundoFactor = segundoFactor;
         this.registrarUsuarioUseCase = registrarUsuarioUseCase;
         this.buscarUsuarioUseCase = buscarUsuarioUseCase;
@@ -82,9 +89,10 @@ public class AuthService {
                 request.nombre(),
                 normalizarEmail(request.email()),
                 passwordEncoder.encode(request.password()),
-                rol);
+                rol,
+                LocalDateTime.now(reloj));
         boolean verificar = verificacion.activa();
-        usuario.setEmailVerificado(!verificar);
+        if (verificar) usuario.pedirConfirmacionDeCorreo();
 
         Usuario guardado = registrarUsuarioUseCase.registrar(usuario);
 
@@ -170,7 +178,7 @@ public class AuthService {
     }
 
     /** Marca para no volver a pedir el código en este dispositivo; vacía si la cuenta no tiene segundo factor. */
-    public java.util.Optional<String> recordarDispositivo(Long usuarioId) {
+    public Optional<String> recordarDispositivo(Long usuarioId) {
         return segundoFactor.recordarDispositivo(usuarioId);
     }
 

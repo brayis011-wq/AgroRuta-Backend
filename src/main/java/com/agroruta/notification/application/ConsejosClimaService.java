@@ -1,10 +1,10 @@
 package com.agroruta.notification.application;
 
 import com.agroruta.crop.application.ports.in.AlertasCultivoUseCase;
-import com.agroruta.crop.application.ports.out.FincaRepository;
 import com.agroruta.crop.domain.AlertaCultivo;
 import com.agroruta.crop.domain.Finca;
 import com.agroruta.notification.application.ports.in.ConsejosClimaUseCase;
+import com.agroruta.notification.application.ports.out.DestinatariosPort;
 import com.agroruta.weather.application.ports.in.WeatherUseCase;
 import com.agroruta.weather.domain.ConsejoClima;
 import com.agroruta.weather.domain.ConsejoClima.Nivel;
@@ -30,14 +30,14 @@ public class ConsejosClimaService implements ConsejosClimaUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(ConsejosClimaService.class);
 
-    private final FincaRepository fincas;
+    private final DestinatariosPort destinatarios;
     private final AlertasCultivoUseCase alertasCultivo;
     private final WeatherUseCase clima;
     private final Clock reloj;
 
     public ConsejosClimaService(
-            FincaRepository fincas, AlertasCultivoUseCase alertasCultivo, WeatherUseCase clima, Clock reloj) {
-        this.fincas = fincas;
+            DestinatariosPort destinatarios, AlertasCultivoUseCase alertasCultivo, WeatherUseCase clima, Clock reloj) {
+        this.destinatarios = destinatarios;
         this.alertasCultivo = alertasCultivo;
         this.clima = clima;
         this.reloj = reloj;
@@ -51,7 +51,7 @@ public class ConsejosClimaService implements ConsejosClimaUseCase {
         LocalDate hoy = ahora.toLocalDate();
         List<AlertaCultivo> agenda = alertasCultivo.alertasDelDia(agricultorId, hoy);
 
-        for (Finca finca : fincas.findByAgricultorId(agricultorId)) {
+        for (Finca finca : destinatarios.fincasDe(agricultorId)) {
             if (!finca.tieneCentroide()) continue;
             List<FranjaClima> franjas;
             try {

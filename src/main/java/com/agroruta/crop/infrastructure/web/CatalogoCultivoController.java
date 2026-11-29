@@ -3,6 +3,7 @@ package com.agroruta.crop.infrastructure.web;
 import com.agroruta.crop.application.ports.in.CatalogoCultivoUseCase;
 import com.agroruta.crop.infrastructure.web.dto.NombreCatalogoRequest;
 import com.agroruta.crop.infrastructure.web.dto.Respuestas.*;
+import com.agroruta.shared.bitacora.EnBitacora;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,7 @@ public class CatalogoCultivoController {
                 catalogo.listar(false).stream().map(TipoCultivoResponse::from).toList());
     }
 
+    @EnBitacora(accion = "CULTIVO_CREADO", detalle = "'Agregó el cultivo ' + #resultado.nombre()")
     @PostMapping("/types")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<TipoCultivoResponse> crearTipo(@Valid @RequestBody NombreCatalogoRequest req) {
@@ -43,6 +45,7 @@ public class CatalogoCultivoController {
                 .body(TipoCultivoResponse.from(catalogo.crearTipo(req.nombre())));
     }
 
+    @EnBitacora(accion = "VARIEDAD_CREADA", detalle = "'Agregó la variedad ' + #resultado.nombre()")
     @PostMapping("/types/{id}/varieties")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<VariedadCultivoResponse> crearVariedad(
@@ -51,12 +54,18 @@ public class CatalogoCultivoController {
                 .body(VariedadCultivoResponse.from(catalogo.crearVariedad(id, req.nombre())));
     }
 
+    @EnBitacora(
+            accion = "CULTIVO_ESTADO",
+            detalle = "(#activo ? 'Activó' : 'Desactivó') + ' el cultivo ' + #resultado.nombre()")
     @PatchMapping("/types/{id}/status")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<TipoCultivoResponse> estadoTipo(@PathVariable Long id, @RequestParam boolean activo) {
         return ResponseEntity.ok(TipoCultivoResponse.from(catalogo.cambiarEstadoTipo(id, activo)));
     }
 
+    @EnBitacora(
+            accion = "VARIEDAD_ESTADO",
+            detalle = "(#activo ? 'Activó' : 'Desactivó') + ' la variedad ' + #resultado.nombre()")
     @PatchMapping("/varieties/{id}/status")
     @PreAuthorize("hasRole('Administrador')")
     public ResponseEntity<VariedadCultivoResponse> estadoVariedad(@PathVariable Long id, @RequestParam boolean activo) {

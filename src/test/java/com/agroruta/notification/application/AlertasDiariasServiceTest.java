@@ -55,10 +55,9 @@ class AlertasDiariasServiceTest {
     void setUp() {
         Clock reloj = Clock.fixed(Instant.parse("2026-11-05T11:00:00Z"), ZoneId.of("America/Bogota"));
         service = new AlertasDiariasService(
-                usuarios,
+                new com.agroruta.notification.infrastructure.adapter.DestinatariosAdapter(usuarios, null, null, fincas),
                 preferencias,
                 alertas,
-                fincas,
                 clima,
                 new MensajesCorreo("https://agroruta.app"),
                 correo,

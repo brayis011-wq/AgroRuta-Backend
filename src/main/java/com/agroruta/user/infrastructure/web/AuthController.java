@@ -1,16 +1,18 @@
 package com.agroruta.user.infrastructure.web;
 
 import com.agroruta.shared.security.CookieSesion;
-import com.agroruta.user.application.AuthService;
+import com.agroruta.user.application.ports.in.AuthUseCase;
 import com.agroruta.user.application.ports.in.SesionIniciada;
 import com.agroruta.user.application.ports.in.SesionUseCase;
 import com.agroruta.user.infrastructure.web.dto.AuthResponse;
 import com.agroruta.user.infrastructure.web.dto.LoginRequest;
 import com.agroruta.user.infrastructure.web.dto.ReenviarVerificacionRequest;
 import com.agroruta.user.infrastructure.web.dto.RegisterRequest;
+import com.agroruta.user.infrastructure.web.dto.SesionAbiertaResponse;
 import com.agroruta.user.infrastructure.web.dto.VerificarRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,12 +26,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthService authService;
+    private final AuthUseCase authService;
     private final SesionUseCase sesiones;
     private final CookieSesion cookie;
     private com.agroruta.user.application.ports.in.SesionesAbiertasUseCase abiertas;
 
-    public AuthController(AuthService authService, SesionUseCase sesiones, CookieSesion cookie) {
+    public AuthController(AuthUseCase authService, SesionUseCase sesiones, CookieSesion cookie) {
         this.authService = authService;
         this.sesiones = sesiones;
         this.cookie = cookie;
@@ -54,9 +56,10 @@ public class AuthController {
     // dice quién pregunta y cuál es "esta" sesión.
 
     @GetMapping("/sessions")
-    public ResponseEntity<java.util.List<com.agroruta.user.domain.SesionAbierta>> sesionesAbiertas(
+    public ResponseEntity<List<SesionAbiertaResponse>> sesionesAbiertas(
             @CookieValue(name = CookieSesion.NOMBRE, required = false) String token) {
-        return ResponseEntity.ok(abiertas.listar(token));
+        return ResponseEntity.ok(
+                abiertas.listar(token).stream().map(SesionAbiertaResponse::de).toList());
     }
 
     /** Cierra una sesión. Si es la de este dispositivo, también borra la cookie. */

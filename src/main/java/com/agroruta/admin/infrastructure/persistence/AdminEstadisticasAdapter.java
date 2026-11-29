@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class AdminEstadisticasAdapter implements AdminEstadisticasPort {
 
-    private final AdminEstadisticasJpaRepository repository;
+    private final AdminEstadisticasConsultas repository;
 
-    public AdminEstadisticasAdapter(AdminEstadisticasJpaRepository repository) {
+    public AdminEstadisticasAdapter(AdminEstadisticasConsultas repository) {
         this.repository = repository;
     }
 

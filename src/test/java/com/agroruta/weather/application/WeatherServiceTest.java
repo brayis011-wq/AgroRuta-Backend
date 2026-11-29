@@ -21,6 +21,9 @@ class WeatherServiceTest {
     @Mock
     private WeatherApiPort weatherApiPort;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private WeatherService weatherService;
 

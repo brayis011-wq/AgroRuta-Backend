@@ -1,14 +1,12 @@
 package com.agroruta.notification.application;
 
 import com.agroruta.notification.application.ports.in.BandejaAvisosUseCase;
+import com.agroruta.notification.application.ports.out.DestinatariosPort;
 import com.agroruta.notification.domain.AvisoBandeja;
 import com.agroruta.shared.evento.AccesoPortalResuelto;
 import com.agroruta.shared.evento.AccesoPortalSolicitado;
 import com.agroruta.shared.evento.PagoRegistrado;
-import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Usuario;
-import com.agroruta.worker.application.ports.out.PagoRepository;
-import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.Nomina;
 import com.agroruta.worker.domain.Trabajador;
 import java.util.LinkedHashMap;
@@ -31,19 +29,11 @@ public class BandejaAvisosListener {
 
     private static final Logger log = LoggerFactory.getLogger(BandejaAvisosListener.class);
 
-    private final UsuarioRepository usuarios;
-    private final TrabajadorRepository trabajadores;
-    private final PagoRepository pagos;
+    private final DestinatariosPort destinatarios;
     private final BandejaAvisosUseCase bandeja;
 
-    public BandejaAvisosListener(
-            UsuarioRepository usuarios,
-            TrabajadorRepository trabajadores,
-            PagoRepository pagos,
-            BandejaAvisosUseCase bandeja) {
-        this.usuarios = usuarios;
-        this.trabajadores = trabajadores;
-        this.pagos = pagos;
+    public BandejaAvisosListener(DestinatariosPort destinatarios, BandejaAvisosUseCase bandeja) {
+        this.destinatarios = destinatarios;
         this.bandeja = bandeja;
     }
 
@@ -51,13 +41,13 @@ public class BandejaAvisosListener {
     @Async("correos")
     @TransactionalEventListener(fallbackExecution = true)
     public void pagoRegistrado(PagoRegistrado e) {
-        seguro(() -> pagos.buscarPorId(e.pagoId()).ifPresent(p -> {
+        seguro(() -> destinatarios.pago(e.pagoId()).ifPresent(p -> {
             Nomina n = p.getNomina();
             Trabajador t = n == null || n.getTrabajador() == null
                     ? null
-                    : trabajadores.buscarPorId(n.getTrabajador().getId()).orElse(n.getTrabajador());
+                    : destinatarios.trabajador(n.getTrabajador().getId()).orElse(n.getTrabajador());
             if (t == null || !t.tieneAccesoAprobado() || t.getUsuarioId() == null) return;
-            usuarios.findById(t.getUsuarioId()).filter(Usuario::isActivo).ifPresent(u -> {
+            destinatarios.usuario(t.getUsuarioId()).filter(Usuario::isActivo).ifPresent(u -> {
                 Map<String, Object> datos = new LinkedHashMap<>();
                 datos.put("monto", p.getMonto() == null ? null : p.getMonto().toPlainString());
                 if (n.getPeriodoInicio() != null)
@@ -80,9 +70,10 @@ public class BandejaAvisosListener {
     @Async("correos")
     @TransactionalEventListener(fallbackExecution = true)
     public void accesoSolicitado(AccesoPortalSolicitado e) {
-        seguro(() -> trabajadores.buscarPorId(e.trabajadorId()).ifPresent(t -> {
+        seguro(() -> destinatarios.trabajador(e.trabajadorId()).ifPresent(t -> {
             if (t.getAgricultorId() == null) return;
-            usuarios.findById(t.getAgricultorId())
+            destinatarios
+                    .usuario(t.getAgricultorId())
                     .filter(Usuario::isActivo)
                     .ifPresent(a -> bandeja.avisar(new AvisoBandeja.Nuevo(
                             a.getId(),
@@ -99,12 +90,13 @@ public class BandejaAvisosListener {
     @Async("correos")
     @TransactionalEventListener(fallbackExecution = true)
     public void accesoResuelto(AccesoPortalResuelto e) {
-        seguro(() -> trabajadores.buscarPorId(e.trabajadorId()).ifPresent(t -> {
+        seguro(() -> destinatarios.trabajador(e.trabajadorId()).ifPresent(t -> {
             if (t.getUsuarioId() == null) return;
-            usuarios.findById(t.getUsuarioId()).filter(Usuario::isActivo).ifPresent(u -> {
+            destinatarios.usuario(t.getUsuarioId()).filter(Usuario::isActivo).ifPresent(u -> {
                 String empleador = t.getAgricultorId() == null
                         ? ""
-                        : usuarios.findById(t.getAgricultorId())
+                        : destinatarios
+                                .usuario(t.getAgricultorId())
                                 .map(Usuario::getNombre)
                                 .orElse("");
                 String titulo = e.aprobado()

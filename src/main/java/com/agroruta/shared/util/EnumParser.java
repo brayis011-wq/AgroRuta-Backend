@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 /**
  * Convierte un texto en un valor de enum con un mensaje claro si no coincide.
  * Evita que Enum.valueOf devuelva "No enum constant com.agroruta..." al cliente.
+ * No distingue mayúsculas: sirve igual para PENDIENTE que para Trabajador.
  */
 public final class EnumParser {
 
@@ -16,13 +17,12 @@ public final class EnumParser {
         if (value == null || value.isBlank()) {
             throw new DatoInvalidoException("Falta el valor de " + campo + ".");
         }
-        try {
-            return Enum.valueOf(type, value.trim().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            String opciones =
-                    Arrays.stream(type.getEnumConstants()).map(Enum::name).collect(Collectors.joining(", "));
-            throw new DatoInvalidoException(
-                    "Valor no válido para " + campo + ": '" + value + "'. Opciones: " + opciones);
-        }
+        String buscado = value.trim();
+        return Arrays.stream(type.getEnumConstants())
+                .filter(c -> c.name().equalsIgnoreCase(buscado))
+                .findFirst()
+                .orElseThrow(() -> new DatoInvalidoException("Valor no válido para " + campo + ": '" + value
+                        + "'. Opciones: "
+                        + Arrays.stream(type.getEnumConstants()).map(Enum::name).collect(Collectors.joining(", "))));
     }
 }

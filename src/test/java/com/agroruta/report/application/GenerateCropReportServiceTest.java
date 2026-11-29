@@ -34,6 +34,9 @@ class GenerateCropReportServiceTest {
     @Mock
     private CropQueryPort cropQueryPort;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private GenerateCropReportService service;
 

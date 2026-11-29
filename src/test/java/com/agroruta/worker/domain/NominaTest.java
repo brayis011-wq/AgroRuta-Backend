@@ -27,13 +27,18 @@ class NominaTest {
 
     @Test
     void deberiaCrearNominaConValoresCorrectos() {
-        Nomina nomina =
-                new Nomina(1L, trabajador, LocalDate.now().minusDays(7), LocalDate.now(), List.of(jornal1, jornal2));
+        Nomina nomina = new Nomina(
+                1L,
+                trabajador,
+                LocalDate.now().minusDays(7),
+                LocalDate.now(),
+                List.of(jornal1, jornal2),
+                LocalDate.now());
 
         assertEquals(1L, nomina.getId());
         assertEquals(trabajador, nomina.getTrabajador());
         assertEquals(EstadoNomina.PENDIENTE, nomina.getEstado());
-        assertNotNull(nomina.getFechaGeneracion());
+        assertEquals(LocalDate.now(), nomina.getFechaGeneracion());
     }
 
     @Test

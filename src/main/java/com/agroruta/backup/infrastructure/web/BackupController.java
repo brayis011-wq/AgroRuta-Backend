@@ -8,6 +8,7 @@ import com.agroruta.backup.application.ports.in.RestoreBackupUseCase;
 import com.agroruta.backup.domain.BackupType;
 import com.agroruta.backup.infrastructure.web.dto.BackupResponse;
 import com.agroruta.backup.infrastructure.web.dto.RestoreRequest;
+import com.agroruta.shared.bitacora.EnBitacora;
 import jakarta.validation.Valid;
 import java.nio.file.Path;
 import java.util.List;
@@ -39,6 +40,7 @@ public class BackupController {
     private final DeleteBackupUseCase deleteBackup;
     private final RestoreBackupUseCase restoreBackup;
 
+    @EnBitacora(accion = "COPIA_CREADA", detalle = "'Copia ' + #resultado.name()")
     @PostMapping
     public ResponseEntity<BackupResponse> crear() {
         BackupResponse body = BackupResponse.from(createBackup.create(BackupType.MANUAL));
@@ -62,12 +64,14 @@ public class BackupController {
                 .body(new FileSystemResource(file));
     }
 
+    @EnBitacora(accion = "COPIA_RESTAURADA", detalle = "'Restauró la base desde ' + #name")
     @PostMapping("/{name:.+}/restore")
     public ResponseEntity<Void> restaurar(@PathVariable String name, @Valid @RequestBody RestoreRequest request) {
         restoreBackup.restore(name);
         return ResponseEntity.noContent().build();
     }
 
+    @EnBitacora(accion = "COPIA_BORRADA", detalle = "'Borró la copia ' + #name")
     @DeleteMapping("/{name:.+}")
     public ResponseEntity<Void> eliminar(@PathVariable String name) {
         deleteBackup.delete(name);

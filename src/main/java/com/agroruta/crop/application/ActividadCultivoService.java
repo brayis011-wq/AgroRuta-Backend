@@ -63,7 +63,7 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
         Optional<BigDecimal> costo = inventario.registrarUsoDeActividad(
                 a.getId(), agricultorId, uso.insumoId(), uso.cantidad(), uso.unidad(), a.getFecha());
         if (a.getCosto() == null && costo.isPresent()) {
-            a.setCosto(costo.get());
+            a.asignarCosto(costo.get());
             return actividadRepository.save(a);
         }
         return a;
@@ -106,7 +106,7 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
         }
 
         ActividadCultivo actividad = new ActividadCultivo(null, tipoActividad, descripcion, fecha, siembraId);
-        actividad.setCosto(costo);
+        actividad.asignarCosto(costo);
         validarInsumo(insumo);
         actividad.usarInsumo(insumo);
         return sincronizarBodega(actividadRepository.save(actividad));
@@ -124,7 +124,7 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
     public ActividadCultivo actualizarActividad(
             Long id, String tipo, String descripcion, LocalDate fecha, BigDecimal costo, UsoInsumo insumo) {
         ActividadCultivo actividad = buscarActividadPorId(id);
-        actividad.setCosto(costo);
+        actividad.asignarCosto(costo);
         validarInsumo(insumo);
         actividad.usarInsumo(insumo);
         return sincronizarBodega(actualizar(actividad, tipo, descripcion, fecha));
@@ -148,9 +148,7 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
                         nuevoTipo, nuevaFecha, actividad.getSiembraId())) {
             throw repetida(nuevoTipo.name(), nuevaFecha);
         }
-        actividad.setTipo(nuevoTipo);
-        actividad.setFecha(nuevaFecha);
-        actividad.setDescripcion(descripcion.trim());
+        actividad.corregir(nuevoTipo, nuevaFecha, descripcion);
         return actividadRepository.save(actividad);
     }
 

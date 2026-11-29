@@ -32,7 +32,7 @@ public class CampoQueryJdbc implements CampoQueryPort {
                   JOIN siembras s ON s.id = fu.siembra_id
                   JOIN lotes l ON l.id = s.lote_id
                   JOIN fincas f ON f.id = l.finca_id
-                  LEFT JOIN agricultural_inputs ai ON ai.id = fu.agricultural_input_id
+                  LEFT JOIN insumos_agricolas ai ON ai.id = fu.agricultural_input_id
                  WHERE 1 = 1""");
         List<Object> args = new ArrayList<>();
         if (agricultorId != null) {
@@ -102,12 +102,12 @@ public class CampoQueryJdbc implements CampoQueryPort {
                 sql.toString(),
                 (rs, i) -> new GastosGenerales.Parte(rs.getString(1), pesos(rs.getBigDecimal(2))),
                 args.toArray());
-        double total = partes.stream().mapToDouble(GastosGenerales.Parte::total).sum();
+        BigDecimal total = partes.stream().map(GastosGenerales.Parte::total).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new GastosGenerales(total, partes);
     }
 
-    private static double pesos(BigDecimal v) {
-        return v == null ? 0 : v.setScale(0, java.math.RoundingMode.HALF_UP).doubleValue();
+    private static BigDecimal pesos(BigDecimal v) {
+        return v == null ? BigDecimal.ZERO : v.setScale(0, java.math.RoundingMode.HALF_UP);
     }
 
     private static Double numero(Object o) {

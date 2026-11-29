@@ -14,11 +14,16 @@ public class WorkerMapper {
 
     public static Cargo toDomain(CargoEntity e) {
         if (e == null) return null;
-        Cargo c = new Cargo(e.getId(), e.getNombre(), e.getDescripcion(), e.getValorJornal(), e.isActivo());
-        c.setAgricultorId(e.getAgricultorId());
-        if (e.getModalidadPago() != null) c.setModalidadPago(e.getModalidadPago());
-        c.setValorKilo(e.getValorKilo());
-        return c;
+        return Cargo.reconstituir()
+                .id(e.getId())
+                .nombre(e.getNombre())
+                .descripcion(e.getDescripcion())
+                .valorJornal(e.getValorJornal())
+                .activo(e.isActivo())
+                .modalidadPago(e.getModalidadPago() != null ? e.getModalidadPago() : ModalidadPago.JORNAL)
+                .valorKilo(e.getValorKilo())
+                .agricultorId(e.getAgricultorId())
+                .build();
     }
 
     public static CargoEntity toEntity(Cargo d) {
@@ -39,10 +44,13 @@ public class WorkerMapper {
 
     public static Labor toDomain(LaborEntity e) {
         if (e == null) return null;
-        Labor a = new Labor(e.getId(), e.getNombre(), e.getDescripcion());
-        a.setActiva(e.isActiva());
-        a.setAgricultorId(e.getAgricultorId());
-        return a;
+        return Labor.reconstituir()
+                .id(e.getId())
+                .nombre(e.getNombre())
+                .descripcion(e.getDescripcion())
+                .activa(e.isActiva())
+                .agricultorId(e.getAgricultorId())
+                .build();
     }
 
     public static LaborEntity toEntity(Labor d) {
@@ -60,23 +68,23 @@ public class WorkerMapper {
 
     public static Trabajador toDomain(TrabajadorEntity e) {
         if (e == null) return null;
-        Trabajador t = new Trabajador(
-                e.getId(),
-                e.getNombre(),
-                e.getApellido(),
-                e.getCedula(),
-                e.getTelefono(),
-                e.getDireccion(),
-                e.getFechaIngreso(),
-                e.getTipoContrato(),
-                toDomain(e.getCargo()));
-        t.setEstado(e.getEstado());
-        t.setAgricultorId(e.getAgricultorId());
-        t.setUsuarioId(e.getUsuarioId());
-        t.setAccesoEstado(e.getAccesoEstado());
-        t.setAccesoNombre(e.getAccesoNombre());
-        t.setAccesoEmail(e.getAccesoEmail());
-        return t;
+        return Trabajador.reconstituir()
+                .id(e.getId())
+                .nombre(e.getNombre())
+                .apellido(e.getApellido())
+                .cedula(e.getCedula())
+                .telefono(e.getTelefono())
+                .direccion(e.getDireccion())
+                .fechaIngreso(e.getFechaIngreso())
+                .estado(e.getEstado())
+                .tipoContrato(e.getTipoContrato())
+                .cargo(toDomain(e.getCargo()))
+                .agricultorId(e.getAgricultorId())
+                .usuarioId(e.getUsuarioId())
+                .accesoEstado(e.getAccesoEstado())
+                .accesoNombre(e.getAccesoNombre())
+                .accesoEmail(e.getAccesoEmail())
+                .build();
     }
 
     public static TrabajadorEntity toEntity(Trabajador d) {
@@ -104,23 +112,22 @@ public class WorkerMapper {
 
     public static Jornal toDomain(JornalEntity e) {
         if (e == null) return null;
-        Jornal j = new Jornal(
-                e.getId(),
-                e.getFecha(),
-                toDomain(e.getTrabajador()),
-                e.getCultivoId(),
-                e.getNombreCultivo(),
-                e.getObservaciones());
-        j.setValorJornal(e.getValorJornal());
-        j.setLiquidado(e.isLiquidado());
-        j.setKilos(e.getKilos());
-        j.setValorKilo(e.getValorKilo());
-        j.setCosechaId(e.getCosechaId());
-        j.setKilosRecogidos(e.getKilosRecogidos());
-        List<Labor> actividades =
-                e.getActividades().stream().map(WorkerMapper::toDomain).collect(Collectors.toList());
-        j.setActividades(actividades);
-        return j;
+        return Jornal.reconstituir()
+                .id(e.getId())
+                .fecha(e.getFecha())
+                .trabajador(toDomain(e.getTrabajador()))
+                .cultivoId(e.getCultivoId())
+                .nombreCultivo(e.getNombreCultivo())
+                .actividades(
+                        e.getActividades().stream().map(WorkerMapper::toDomain).collect(Collectors.toList()))
+                .observaciones(e.getObservaciones())
+                .valorJornal(e.getValorJornal())
+                .liquidado(e.isLiquidado())
+                .kilos(e.getKilos())
+                .valorKilo(e.getValorKilo())
+                .cosechaId(e.getCosechaId())
+                .kilosRecogidos(e.getKilosRecogidos())
+                .build();
     }
 
     public static JornalEntity toEntity(Jornal d) {
@@ -148,13 +155,17 @@ public class WorkerMapper {
 
     public static Nomina toDomain(NominaEntity e) {
         if (e == null) return null;
-        List<Jornal> jornales =
-                e.getJornales().stream().map(WorkerMapper::toDomain).collect(Collectors.toList());
-        Nomina n =
-                new Nomina(e.getId(), toDomain(e.getTrabajador()), e.getPeriodoInicio(), e.getPeriodoFin(), jornales);
-        n.setEstado(e.getEstado());
-        n.setFechaGeneracion(e.getFechaGeneracion());
-        n.setObservaciones(e.getObservaciones());
+        Nomina n = Nomina.reconstituir()
+                .id(e.getId())
+                .trabajador(toDomain(e.getTrabajador()))
+                .periodoInicio(e.getPeriodoInicio())
+                .periodoFin(e.getPeriodoFin())
+                .jornales(e.getJornales().stream().map(WorkerMapper::toDomain).collect(Collectors.toList()))
+                .estado(e.getEstado())
+                .fechaGeneracion(e.getFechaGeneracion())
+                .observaciones(e.getObservaciones())
+                .build();
+        n.calcular(); // totales a partir de sus jornales, como siempre
         return n;
     }
 
@@ -180,12 +191,15 @@ public class WorkerMapper {
 
     public static Pago toDomain(PagoEntity e) {
         if (e == null) return null;
-        Pago p = new Pago(
-                e.getId(), toDomain(e.getNomina()),
-                e.getFechaPago(), e.getMonto(),
-                e.getMetodoPago(), e.getComprobante());
-        p.setObservaciones(e.getObservaciones());
-        return p;
+        return Pago.reconstituir()
+                .id(e.getId())
+                .nomina(toDomain(e.getNomina()))
+                .fechaPago(e.getFechaPago())
+                .monto(e.getMonto())
+                .metodoPago(e.getMetodoPago())
+                .comprobante(e.getComprobante())
+                .observaciones(e.getObservaciones())
+                .build();
     }
 
     public static PagoEntity toEntity(Pago d) {

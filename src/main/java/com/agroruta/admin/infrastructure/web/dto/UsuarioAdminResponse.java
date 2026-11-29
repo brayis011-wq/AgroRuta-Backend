@@ -11,7 +11,9 @@ public record UsuarioAdminResponse(
         String rol,
         boolean activo,
         String telefono,
-        LocalDateTime fechaCreacion) {
+        LocalDateTime fechaCreacion,
+        /** Confirmó su correo (si no, el administrador le puede reenviar el enlace) */
+        boolean emailVerificado) {
     public static UsuarioAdminResponse from(Usuario u) {
         return new UsuarioAdminResponse(
                 u.getId(),
@@ -20,6 +22,7 @@ public record UsuarioAdminResponse(
                 u.getRol().name(),
                 u.isActivo(),
                 u.getTelefono(),
-                u.getFechaCreacion());
+                u.getFechaCreacion(),
+                u.isEmailVerificado());
     }
 }

@@ -1,5 +1,6 @@
 package com.agroruta.crop.domain;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -10,21 +11,21 @@ import java.util.List;
  */
 public record CostosSiembra(
         Long siembraId,
-        double manoObra,
+        BigDecimal manoObra,
         int jornales,
-        double insumos,
-        double otros,
-        double costoTotal,
-        double ingresos,
+        BigDecimal insumos,
+        BigDecimal otros,
+        BigDecimal costoTotal,
+        BigDecimal ingresos,
         double kgTotal,
         /** Kilos de cosechas que tienen precio */
         double kgConPrecio,
         /** null si no hay precios */
-        Double precioPromedioKg,
+        BigDecimal precioPromedioKg,
         /** Ingresos − costos; null si no hay ningún precio de venta */
-        Double ganancia,
+        BigDecimal ganancia,
         /** Costo total ÷ kilos cosechados; null sin cosechas */
-        Double costoPorKg,
+        BigDecimal costoPorKg,
         List<CostoTrabajador> trabajadores,
         List<CostoMes> meses,
         int fumigacionesSinCosto,
@@ -33,8 +34,9 @@ public record CostosSiembra(
         String fuenteIngresos,
         /** Kilos vendidos de la siembra (de sus ventas) */
         double kgVendidos) {
-    public record CostoTrabajador(Long trabajadorId, String nombre, int jornales, double valor) {}
+    public record CostoTrabajador(Long trabajadorId, String nombre, int jornales, BigDecimal valor) {}
 
     /** mes: "2026-10" */
-    public record CostoMes(String mes, double manoObra, double insumos, double otros, double ingresos) {}
+    public record CostoMes(
+            String mes, BigDecimal manoObra, BigDecimal insumos, BigDecimal otros, BigDecimal ingresos) {}
 }

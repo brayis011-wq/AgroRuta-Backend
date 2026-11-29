@@ -3,6 +3,7 @@ package com.agroruta.worker.domain;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class LaborTest {
 
@@ -45,7 +46,7 @@ class LaborTest {
     void deberiaPermitirCambiarNombre() {
         Labor actividad = new Labor(1L, "Riego", "Riego de cultivos");
 
-        actividad.setNombre("Poda");
+        ReflectionTestUtils.setField(actividad, "nombre", "Poda");
 
         assertEquals("Poda", actividad.getNombre());
     }

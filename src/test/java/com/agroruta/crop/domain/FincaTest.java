@@ -8,14 +8,15 @@ class FincaTest {
 
     @Test
     void deberiaCrearFincaConConstructorCompleto() {
-        Finca finca = new Finca(1L, "Finca El Paraíso", "Cundinamarca", 50.0, 100L);
+        Finca finca = new Finca(
+                1L, "Finca El Paraíso", "Cundinamarca", 50.0, 100L, java.time.LocalDateTime.of(2026, 11, 28, 8, 0));
 
         assertEquals(1L, finca.getId());
         assertEquals("Finca El Paraíso", finca.getNombre());
         assertEquals("Cundinamarca", finca.getUbicacion());
         assertEquals(50.0, finca.getHectareas());
         assertEquals(100L, finca.getAgricultorId());
-        assertNotNull(finca.getFechaRegistro());
+        assertEquals(java.time.LocalDateTime.of(2026, 11, 28, 8, 0), finca.getFechaRegistro());
     }
 
     @Test
@@ -55,11 +56,11 @@ class FincaTest {
 
     @Test
     void deberiaModificarCamposConSetters() {
-        Finca finca = new Finca();
-
-        finca.setId(2L);
-        finca.setNombre("Finca Nueva");
-        finca.setHectareas(75.5);
+        Finca finca = Finca.reconstituir()
+                .id(2L)
+                .nombre("Finca Nueva")
+                .hectareas(75.5)
+                .build();
 
         assertEquals(2L, finca.getId());
         assertEquals("Finca Nueva", finca.getNombre());

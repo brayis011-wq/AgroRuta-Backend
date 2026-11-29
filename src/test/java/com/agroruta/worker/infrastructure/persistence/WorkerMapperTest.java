@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("WorkerMapper")
 class WorkerMapperTest {
@@ -92,7 +93,7 @@ class WorkerMapperTest {
     private Jornal jornalDomain() {
         // El constructor toma valorJornal del cargo del trabajador
         Jornal j = new Jornal(4L, LocalDate.of(2024, 6, 10), trabajadorDomain(), 10L, "Café", "Sin novedad");
-        j.setActividades(new ArrayList<>(List.of(actividadDomain())));
+        ReflectionTestUtils.setField(j, "actividades", new ArrayList<>(List.of(actividadDomain())));
         return j;
     }
 
@@ -119,7 +120,7 @@ class WorkerMapperTest {
                 LocalDate.of(2024, 6, 1),
                 LocalDate.of(2024, 6, 30),
                 new ArrayList<>(List.of(jornalDomain())));
-        n.setObservaciones("Primera quincena");
+        ReflectionTestUtils.setField(n, "observaciones", "Primera quincena");
         return n;
     }
 
@@ -143,7 +144,7 @@ class WorkerMapperTest {
                 new BigDecimal("85000.00"),
                 MetodoPago.TRANSFERENCIA,
                 "TRF-2024-001");
-        p.setObservaciones("Pago quincenal");
+        ReflectionTestUtils.setField(p, "observaciones", "Pago quincenal");
         return p;
     }
 

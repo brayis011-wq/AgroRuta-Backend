@@ -19,5 +19,7 @@ public enum Recurso {
     /** Venta a un comprador (cuentas por cobrar) */
     VENTA,
     /** Actividad que se repite en una siembra */
-    ACTIVIDAD_PROGRAMADA
+    ACTIVIDAD_PROGRAMADA,
+    /** Compra, uso o ajuste de la bodega de insumos del agricultor */
+    MOVIMIENTO_INVENTARIO
 }

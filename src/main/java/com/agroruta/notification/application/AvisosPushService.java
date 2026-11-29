@@ -12,6 +12,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.util.CifradoLocal;
 import java.net.URI;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import org.slf4j.Logger;
@@ -45,6 +46,7 @@ public class AvisosPushService implements AvisosPushUseCase {
     private final PushPort push;
     private final CifradoLocal cifrado;
     private final String contacto;
+    private final Clock reloj;
     private ClavesVapid claves;
 
     public AvisosPushService(
@@ -52,7 +54,9 @@ public class AvisosPushService implements AvisosPushUseCase {
             ClavesPushRepository clavesGuardadas,
             PushPort push,
             @Value("${jwt.secret}") String secreto,
-            @Value("${app.push.contacto:mailto:soporte@agroruta.app}") String contacto) {
+            @Value("${app.push.contacto:mailto:soporte@agroruta.app}") String contacto,
+            Clock reloj) {
+        this.reloj = reloj;
         this.suscripciones = suscripciones;
         this.clavesGuardadas = clavesGuardadas;
         this.push = push;
@@ -99,7 +103,7 @@ public class AvisosPushService implements AvisosPushUseCase {
             if (destinos.isEmpty()) return 0;
             ClavesVapid c = claves();
             byte[] json = aviso.json();
-            long expira = Instant.now().getEpochSecond() + VALIDEZ_FIRMA_SEGUNDOS;
+            long expira = Instant.now(reloj).getEpochSecond() + VALIDEZ_FIRMA_SEGUNDOS;
             for (SuscripcionPush s : destinos) {
                 try {
                     if (!endpointPermitido(s.endpoint())) {

@@ -105,18 +105,14 @@ public class FumigacionService implements FumigacionUseCase {
             String observaciones,
             RestriccionesFumigacion restricciones) {
         Fumigacion fumigacion = buscarFumigacionPorId(id);
-        if (fecha != null) fumigacion.setFecha(fecha);
-        if (producto != null && !producto.isBlank()) {
-            fumigacion.setProducto(producto.trim());
-            // si se escribió a mano, deja de apuntar al catálogo
-            fumigacion.setAgriculturalInputId(agriculturalInputId);
-        }
-        if (dosis != null) fumigacion.setDosis(dosis);
-        if (unidadMedida != null) {
-            fumigacion.setUnidadMedida(EnumParser.parse(UnidadMedida.class, unidadMedida, "unidad de medida"));
-        }
-        if (areaAplicada != null) fumigacion.setAreaAplicada(areaAplicada);
-        fumigacion.setObservaciones(observaciones);
+        fumigacion.corregir(
+                fecha,
+                producto,
+                agriculturalInputId,
+                dosis,
+                unidadMedida == null ? null : EnumParser.parse(UnidadMedida.class, unidadMedida, "unidad de medida"),
+                areaAplicada,
+                observaciones);
         // null = no se enviaron (se conservan las guardadas)
         validarCantidad(restricciones);
         if (restricciones != null) fumigacion.fijarRestricciones(restricciones);
@@ -155,7 +151,7 @@ public class FumigacionService implements FumigacionUseCase {
                 f.getUnidadCantidad().name(),
                 f.getFecha());
         if (f.getCosto() == null && costo.isPresent()) {
-            f.setCosto(costo.get());
+            f.asignarCosto(costo.get());
             return fumigacionRepository.save(f);
         }
         return f;

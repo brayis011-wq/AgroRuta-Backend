@@ -71,15 +71,16 @@ public class CosechaRepositoryImpl implements CosechaRepository {
     }
 
     private Cosecha toDomain(CosechaEntity entity) {
-        Cosecha cosecha = new Cosecha();
-        cosecha.setId(entity.getId());
-        cosecha.setFecha(entity.getFecha());
-        cosecha.setCantidadKg(entity.getCantidadKg());
-        cosecha.setCalidad(entity.getCalidad());
-        cosecha.setObservaciones(entity.getObservaciones());
-        cosecha.setPrecioKg(entity.getPrecioKg());
-        cosecha.setEnCarencia(entity.isEnCarencia());
-        cosecha.setSiembraId(entity.getSiembraId());
-        return cosecha;
+        return Cosecha.reconstituir()
+                .recolectores(java.util.List.of())
+                .id(entity.getId())
+                .fecha(entity.getFecha())
+                .cantidadKg(entity.getCantidadKg())
+                .calidad(entity.getCalidad())
+                .observaciones(entity.getObservaciones())
+                .precioKg(entity.getPrecioKg())
+                .enCarencia(entity.isEnCarencia())
+                .siembraId(entity.getSiembraId())
+                .build();
     }
 }

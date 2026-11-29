@@ -40,6 +40,9 @@ class PagoServiceTest {
     @Mock
     private org.springframework.context.ApplicationEventPublisher eventos;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private PagoService pagoService;
 

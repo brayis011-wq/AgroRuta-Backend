@@ -68,17 +68,17 @@ public class ActividadCultivoRepositoryImpl implements ActividadCultivoRepositor
     }
 
     private ActividadCultivo toDomain(ActividadCultivoEntity entity) {
-        ActividadCultivo actividad = new ActividadCultivo();
-        actividad.setId(entity.getId());
-        actividad.setTipo(entity.getTipo());
-        actividad.setDescripcion(entity.getDescripcion());
-        actividad.setCosto(entity.getCosto());
-        actividad.setProducto(entity.getProducto());
-        actividad.setAgriculturalInputId(entity.getAgriculturalInputId());
-        actividad.setCantidadUsada(entity.getCantidadUsada());
-        actividad.setUnidadCantidad(entity.getUnidadCantidad());
-        actividad.setFecha(entity.getFecha());
-        actividad.setSiembraId(entity.getSiembraId());
-        return actividad;
+        return ActividadCultivo.reconstituir()
+                .id(entity.getId())
+                .tipo(entity.getTipo())
+                .descripcion(entity.getDescripcion())
+                .costo(entity.getCosto())
+                .producto(entity.getProducto())
+                .agriculturalInputId(entity.getAgriculturalInputId())
+                .cantidadUsada(entity.getCantidadUsada())
+                .unidadCantidad(entity.getUnidadCantidad())
+                .fecha(entity.getFecha())
+                .siembraId(entity.getSiembraId())
+                .build();
     }
 }

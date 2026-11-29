@@ -10,6 +10,7 @@ import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.EnumParser;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,12 +30,15 @@ public class SiembraService implements SiembraUseCase {
     private final LoteUseCase loteUseCase;
     private final CatalogoCultivoRepository catalogo;
     private final EtapaSiembraRepository etapaRepository;
+    private final Clock reloj;
 
     public SiembraService(
             SiembraRepository siembraRepository,
             LoteUseCase loteUseCase,
             CatalogoCultivoRepository catalogo,
-            EtapaSiembraRepository etapaRepository) {
+            EtapaSiembraRepository etapaRepository,
+            Clock reloj) {
+        this.reloj = reloj;
         this.siembraRepository = siembraRepository;
         this.loteUseCase = loteUseCase;
         this.catalogo = catalogo;
@@ -100,13 +104,13 @@ public class SiembraService implements SiembraUseCase {
                         .filter(e -> e.getEtapa() == EstadoCultivo.GERMINACION)
                         .findFirst()
                         .ifPresent(e -> {
-                            e.setFecha(fechaSiembra);
+                            e.cambiarFecha(fechaSiembra);
                             etapaRepository.save(e);
                         });
             }
-            siembra.setFechaSiembra(fechaSiembra);
+            siembra.cambiarFechaSiembra(fechaSiembra);
         }
-        if (cantidadPlantas != null) siembra.setCantidadPlantas(cantidadPlantas);
+        if (cantidadPlantas != null) siembra.cambiarCantidadPlantas(cantidadPlantas);
         if (variedadId != null && !variedadId.equals(siembra.getVariedadId())) {
             siembra.cambiarVariedad(variedadDisponible(variedadId));
         }
@@ -120,7 +124,7 @@ public class SiembraService implements SiembraUseCase {
 
         LocalDate dia = validarFecha(siembra, fecha);
         siembra.avanzarEtapa();
-        if (!siembra.estaActiva()) siembra.setFechaFin(dia);
+        if (!siembra.estaActiva()) siembra.cerrarTemporadaEn(dia);
 
         Siembra guardada = siembraRepository.save(siembra);
         registrarEtapa(guardada, guardada.getEstadoCultivo(), dia);
@@ -188,8 +192,8 @@ public class SiembraService implements SiembraUseCase {
         Siembra siembra = buscarSiembraPorId(id);
         if (siembra.estaEliminada()) return;
         boolean estabaActiva = siembra.estaActiva();
-        LocalDate hoy = LocalDate.now();
-        siembra.eliminar(hoy, LocalDateTime.now());
+        LocalDate hoy = LocalDate.now(reloj);
+        siembra.eliminar(hoy, LocalDateTime.now(reloj));
         Siembra guardada = siembraRepository.save(siembra);
         if (estabaActiva) {
             registrarEtapa(guardada, EstadoCultivo.FINALIZADO, hoy);
@@ -211,8 +215,8 @@ public class SiembraService implements SiembraUseCase {
 
     /** La fecha de un cambio de etapa no puede ser futura ni anterior al cambio anterior. */
     private LocalDate validarFecha(Siembra siembra, LocalDate fecha) {
-        LocalDate dia = fecha != null ? fecha : LocalDate.now();
-        if (dia.isAfter(LocalDate.now())) {
+        LocalDate dia = fecha != null ? fecha : LocalDate.now(reloj);
+        if (dia.isAfter(LocalDate.now(reloj))) {
             throw new BusinessException("La fecha del cambio de etapa no puede ser futura.");
         }
         LocalDate anterior = etapaRepository

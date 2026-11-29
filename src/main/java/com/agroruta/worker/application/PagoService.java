@@ -16,6 +16,7 @@ import com.agroruta.worker.domain.Pago;
 import com.agroruta.worker.domain.PagosDelMes;
 import com.agroruta.worker.domain.ResumenPagos;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
@@ -30,12 +31,15 @@ public class PagoService implements PagoUseCase {
     private final NominaRepository nominaRepository;
     private final JornalRepository jornalRepository;
     private final ApplicationEventPublisher eventos;
+    private final Clock reloj;
 
     public PagoService(
             PagoRepository pagoRepository,
             NominaRepository nominaRepository,
             JornalRepository jornalRepository,
-            ApplicationEventPublisher eventos) {
+            ApplicationEventPublisher eventos,
+            Clock reloj) {
+        this.reloj = reloj;
         this.pagoRepository = pagoRepository;
         this.nominaRepository = nominaRepository;
         this.jornalRepository = jornalRepository;
@@ -79,8 +83,8 @@ public class PagoService implements PagoUseCase {
             nominaRepository.guardar(nomina);
         }
 
-        Pago pago = new Pago(null, nomina, LocalDate.now(), monto, metodoPago, comprobante);
-        pago.setObservaciones(observaciones);
+        Pago pago = new Pago(null, nomina, LocalDate.now(reloj), monto, metodoPago, comprobante);
+        pago.anotarObservaciones(observaciones);
 
         Pago guardado = pagoRepository.guardar(pago);
         if (guardado != null && guardado.getId() != null) {

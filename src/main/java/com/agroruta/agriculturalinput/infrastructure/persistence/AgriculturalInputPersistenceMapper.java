@@ -12,17 +12,17 @@ public class AgriculturalInputPersistenceMapper {
     private AgriculturalInputPersistenceMapper() {}
 
     public static AgriculturalInput toDomain(AgriculturalInputEntity entity) {
-        AgriculturalInput domain = AgriculturalInput.create(
-                entity.getNombre(),
-                entity.getTipo(),
-                entity.getUnidadSugerida(),
-                entity.getDosisSugerida(),
-                entity.getReentradaHoras(),
-                entity.getDiasCarencia());
-        domain.setId(entity.getId());
-        domain.setActivo(entity.isActivo());
-        domain.setCreadoEn(entity.getCreadoEn());
-        return domain;
+        return AgriculturalInput.reconstituir()
+                .id(entity.getId())
+                .nombre(entity.getNombre())
+                .tipo(entity.getTipo())
+                .unidadSugerida(entity.getUnidadSugerida())
+                .dosisSugerida(entity.getDosisSugerida())
+                .reentradaHoras(entity.getReentradaHoras())
+                .diasCarencia(entity.getDiasCarencia())
+                .activo(entity.isActivo())
+                .creadoEn(entity.getCreadoEn())
+                .build();
     }
 
     public static AgriculturalInputEntity toEntity(AgriculturalInput domain) {

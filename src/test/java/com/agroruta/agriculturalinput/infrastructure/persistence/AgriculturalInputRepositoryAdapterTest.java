@@ -18,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AgriculturalInputRepositoryAdapter - Pruebas Unitarias")
@@ -42,8 +43,8 @@ class AgriculturalInputRepositoryAdapterTest {
 
         domainBase =
                 AgriculturalInput.create("Glifosato", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 2.5, 48);
-        domainBase.setId(1L);
-        domainBase.setCreadoEn(fechaCreacion);
+        ReflectionTestUtils.setField(domainBase, "id", 1L);
+        ReflectionTestUtils.setField(domainBase, "creadoEn", fechaCreacion);
     }
 
     // ── Helper ────────────────────────────────────────────────────────────────
@@ -204,7 +205,7 @@ class AgriculturalInputRepositoryAdapterTest {
                     2L, "Clorpirifos", AgriculturalInputType.INSECTICIDA, MeasurementUnit.ML, 1.0, 24, false);
             AgriculturalInput domainInactivo = AgriculturalInput.create(
                     "Clorpirifos", AgriculturalInputType.INSECTICIDA, MeasurementUnit.ML, 1.0, 24);
-            domainInactivo.setId(2L);
+            ReflectionTestUtils.setField(domainInactivo, "id", 2L);
             domainInactivo.deactivate();
 
             when(jpaRepository.save(any(AgriculturalInputEntity.class))).thenReturn(entityInactiva);

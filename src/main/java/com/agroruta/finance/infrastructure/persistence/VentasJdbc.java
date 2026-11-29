@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -61,8 +62,10 @@ public class VentasJdbc implements VentasRepository {
             rs.getString("observaciones"));
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public VentasJdbc(JdbcTemplate jdbc) {
+    public VentasJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -88,7 +91,7 @@ public class VentasJdbc implements VentasRepository {
                     if (v.vence() == null) ps.setNull(9, Types.DATE);
                     else ps.setDate(9, Date.valueOf(v.vence()));
                     ps.setString(10, v.observaciones());
-                    ps.setTimestamp(11, Timestamp.valueOf(LocalDateTime.now()));
+                    ps.setTimestamp(11, Timestamp.valueOf(LocalDateTime.now(reloj)));
                     return ps;
                 },
                 clave);

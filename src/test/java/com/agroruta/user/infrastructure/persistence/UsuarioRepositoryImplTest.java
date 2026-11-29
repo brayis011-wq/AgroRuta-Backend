@@ -36,9 +36,16 @@ class UsuarioRepositoryImplTest {
     void setUp() {
         fechaCreacion = LocalDateTime.of(2024, 1, 15, 10, 0);
 
-        usuarioBase = new Usuario(1L, "Juan Pérez", "juan@agroruta.com", "password123", Rol.Agricultor);
-        usuarioBase.setFechaCreacion(fechaCreacion);
-        usuarioBase.setTelefono("3001234567");
+        usuarioBase = Usuario.reconstituir()
+                .id(1L)
+                .nombre("Juan Pérez")
+                .email("juan@agroruta.com")
+                .password("password123")
+                .rol(Rol.Agricultor)
+                .activo(true)
+                .fechaCreacion(fechaCreacion)
+                .telefono("3001234567")
+                .build();
 
         entityBase = new UsuarioEntity(
                 1L,

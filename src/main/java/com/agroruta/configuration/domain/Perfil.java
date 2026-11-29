@@ -1,13 +1,13 @@
 package com.agroruta.configuration.domain;
 
 import com.agroruta.user.domain.Rol;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@Builder(builderMethodName = "reconstituir")
 public class Perfil {
 
     private Long id;

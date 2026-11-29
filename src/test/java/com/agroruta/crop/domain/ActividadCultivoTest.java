@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 class ActividadCultivoTest {
 
@@ -36,11 +37,11 @@ class ActividadCultivoTest {
         ActividadCultivo actividad = new ActividadCultivo();
         LocalDate fecha = LocalDate.of(2026, 3, 10);
 
-        actividad.setId(2L);
-        actividad.setTipo(TipoActividad.PODA);
-        actividad.setDescripcion("Poda de formación");
-        actividad.setFecha(fecha);
-        actividad.setSiembraId(5L);
+        ReflectionTestUtils.setField(actividad, "id", 2L);
+        ReflectionTestUtils.setField(actividad, "tipo", TipoActividad.PODA);
+        ReflectionTestUtils.setField(actividad, "descripcion", "Poda de formación");
+        ReflectionTestUtils.setField(actividad, "fecha", fecha);
+        ReflectionTestUtils.setField(actividad, "siembraId", 5L);
 
         assertEquals(2L, actividad.getId());
         assertEquals(TipoActividad.PODA, actividad.getTipo());

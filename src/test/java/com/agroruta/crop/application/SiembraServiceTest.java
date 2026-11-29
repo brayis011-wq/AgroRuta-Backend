@@ -26,6 +26,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -52,6 +53,9 @@ class SiembraServiceTest {
     @Mock
     private ActividadCultivoRepository actividadRepository;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private SiembraService service;
 
@@ -70,7 +74,7 @@ class SiembraServiceTest {
 
     private Siembra siembraEn(EstadoCultivo estado) {
         Siembra s = new Siembra(1L, fecha, 500, Variedades.COLOMBIA, loteId);
-        s.setEstadoCultivo(estado);
+        ReflectionTestUtils.setField(s, "estadoCultivo", estado);
         when(siembraRepository.findById(1L)).thenReturn(Optional.of(s));
         return s;
     }
@@ -91,7 +95,7 @@ class SiembraServiceTest {
     void alSembrarElLoteQuedaEnCultivoYSeRegistraLaGerminacion() {
         when(siembraRepository.save(any())).thenAnswer(inv -> {
             Siembra s = inv.getArgument(0);
-            s.setId(7L);
+            ReflectionTestUtils.setField(s, "id", 7L);
             return s;
         });
 
@@ -267,7 +271,7 @@ class SiembraServiceTest {
     @Test
     void retrocederUnaFinalizadaLaReabreYOcupaElLote() {
         Siembra s = siembraEn(EstadoCultivo.FINALIZADO);
-        s.setFechaFin(fecha.plusDays(200));
+        ReflectionTestUtils.setField(s, "fechaFin", fecha.plusDays(200));
         when(siembraRepository.existsActivaByLoteId(loteId)).thenReturn(false);
 
         Siembra resultado = service.retrocederEtapa(1L);
@@ -369,7 +373,7 @@ class SiembraServiceTest {
     void eliminarUnaTemporadaTerminadaNoTocaElLoteNiSuFechaDeFin() {
         Siembra s = siembraEn(EstadoCultivo.FINALIZADO);
         LocalDate fin = fecha.plusDays(90);
-        s.setFechaFin(fin);
+        ReflectionTestUtils.setField(s, "fechaFin", fin);
         when(siembraRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         service.eliminarSiembra(1L);
@@ -383,7 +387,7 @@ class SiembraServiceTest {
     @Test
     void eliminarDosVecesNoHaceNada() {
         Siembra s = siembraEn(EstadoCultivo.FINALIZADO);
-        s.setEliminadoEn(java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
+        ReflectionTestUtils.setField(s, "eliminadoEn", java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
 
         service.eliminarSiembra(1L);
 

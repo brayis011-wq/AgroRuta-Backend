@@ -106,8 +106,8 @@ public class CosechaService implements CosechaUseCase {
         }
 
         Cosecha cosecha = new Cosecha(null, fecha, cantidadKg, calidadCosecha, observaciones, siembraId);
-        cosecha.setPrecioKg(precioKg);
-        cosecha.setEnCarencia(revisarCarencia(siembraId, fecha, confirmarCarencia));
+        cosecha.ponerPrecio(precioKg);
+        cosecha.marcarCarencia(revisarCarencia(siembraId, fecha, confirmarCarencia));
         revisarKilos(cantidadKg, recolectores);
         Cosecha guardada = cosechaRepository.save(cosecha);
         if (recolectores != null && !recolectores.isEmpty() && recolectoresPort != null) {
@@ -134,7 +134,8 @@ public class CosechaService implements CosechaUseCase {
 
     private Cosecha conRecolectores(Cosecha c) {
         if (recolectoresPort != null && c != null && c.getId() != null) {
-            c.setRecolectores(recolectoresPort.deCosechas(List.of(c.getId())).getOrDefault(c.getId(), List.of()));
+            c.adjuntarRecolectores(
+                    recolectoresPort.deCosechas(List.of(c.getId())).getOrDefault(c.getId(), List.of()));
         }
         return c;
     }
@@ -143,7 +144,7 @@ public class CosechaService implements CosechaUseCase {
         if (recolectoresPort == null || lista.isEmpty()) return lista;
         var mapa =
                 recolectoresPort.deCosechas(lista.stream().map(Cosecha::getId).toList());
-        lista.forEach(c -> c.setRecolectores(mapa.getOrDefault(c.getId(), List.of())));
+        lista.forEach(c -> c.adjuntarRecolectores(mapa.getOrDefault(c.getId(), List.of())));
         return lista;
     }
 
@@ -173,7 +174,7 @@ public class CosechaService implements CosechaUseCase {
             boolean confirmarCarencia,
             List<Recolector> recolectores) {
         Cosecha cosecha = buscarCosechaPorId(id);
-        cosecha.setPrecioKg(precioKg);
+        cosecha.ponerPrecio(precioKg);
         LocalDate antes = cosecha.getFecha();
         List<Recolector> lista = recolectores;
         if (lista == null
@@ -223,14 +224,11 @@ public class CosechaService implements CosechaUseCase {
         // Si solo se corrigen los kilos o el precio de una cosecha que ya estaba confirmada, no se vuelve a preguntar
         if (cambiaFecha || !cosecha.isEnCarencia()) {
             LocalDate fechaFinal = fecha != null ? fecha : cosecha.getFecha();
-            cosecha.setEnCarencia(revisarCarencia(cosecha.getSiembraId(), fechaFinal, confirmarCarencia));
+            cosecha.marcarCarencia(revisarCarencia(cosecha.getSiembraId(), fechaFinal, confirmarCarencia));
         }
         if (cantidadKg != null && cosecha.getCantidadKg() != null)
             revisarVendido(cosecha.getSiembraId(), cantidadKg - cosecha.getCantidadKg());
-        if (fecha != null) cosecha.setFecha(fecha);
-        if (cantidadKg != null) cosecha.setCantidadKg(cantidadKg);
-        cosecha.setCalidad(calidadFinal);
-        cosecha.setObservaciones(observaciones);
+        cosecha.corregir(fecha, cantidadKg, calidadFinal, observaciones);
         return cosechaRepository.save(cosecha);
     }
 

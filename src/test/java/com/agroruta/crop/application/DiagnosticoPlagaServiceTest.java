@@ -71,12 +71,13 @@ class DiagnosticoPlagaServiceTest {
         service = new DiagnosticoPlagaService(repositorio, ia, siembras, 3, 100, reloj);
         lenient().when(ia.disponible()).thenReturn(true);
 
-        Siembra siembra = new Siembra();
-        siembra.setId(SIEMBRA);
-        siembra.setTipoCultivo("Café");
-        siembra.setVariedad("Castillo");
-        siembra.setEstadoCultivo(EstadoCultivo.CRECIMIENTO);
-        siembra.setFechaSiembra(HOY.minusDays(40));
+        Siembra siembra = Siembra.reconstituir()
+                .id(SIEMBRA)
+                .tipoCultivo("Café")
+                .variedad("Castillo")
+                .estadoCultivo(EstadoCultivo.CRECIMIENTO)
+                .fechaSiembra(HOY.minusDays(40))
+                .build();
         lenient().when(siembras.findById(SIEMBRA)).thenReturn(Optional.of(siembra));
         lenient()
                 .when(repositorio.guardar(any(), any(), any(), any(), any(), any()))
@@ -191,8 +192,8 @@ class DiagnosticoPlagaServiceTest {
 
     @Test
     void laSiembraEliminadaNoRecibeDiagnosticos() {
-        Siembra eliminada = new Siembra();
-        eliminada.setEliminadoEn(LocalDateTime.now());
+        Siembra eliminada =
+                Siembra.reconstituir().eliminadoEn(LocalDateTime.now()).build();
         when(siembras.findById(SIEMBRA)).thenReturn(Optional.of(eliminada));
         assertThrows(
                 ResourceNotFoundException.class,

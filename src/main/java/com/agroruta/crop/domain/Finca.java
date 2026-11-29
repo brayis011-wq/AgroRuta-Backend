@@ -2,13 +2,16 @@ package com.agroruta.crop.domain;
 
 import com.agroruta.shared.exception.DatoInvalidoException;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Finca {
 
     private Long id;
@@ -34,12 +37,17 @@ public class Finca {
     }
 
     public Finca(Long id, String nombre, String ubicacion, Double hectareas, Long agricultorId) {
+        this(id, nombre, ubicacion, hectareas, agricultorId, null);
+    }
+
+    public Finca(
+            Long id, String nombre, String ubicacion, Double hectareas, Long agricultorId, LocalDateTime registradaEn) {
         this.id = id;
         this.nombre = nombre;
         this.ubicacion = ubicacion;
         this.hectareas = hectareas;
         this.agricultorId = agricultorId;
-        this.fechaRegistro = LocalDateTime.now();
+        this.fechaRegistro = registradaEn;
     }
 
     public void actualizarCentroide(Double centroideLat, Double centroideLng) {

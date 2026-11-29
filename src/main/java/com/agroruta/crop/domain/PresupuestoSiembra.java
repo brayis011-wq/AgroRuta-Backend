@@ -16,6 +16,7 @@ public record PresupuestoSiembra(
     public static final int CERCA = 90;
 
     public static final int SUPERADO = 100;
+    private static final BigDecimal CIEN = BigDecimal.valueOf(100);
 
     public enum Estado {
         BIEN,
@@ -30,11 +31,11 @@ public record PresupuestoSiembra(
     /** Presupuesto frente a lo gastado (los costos de la siembra) */
     public record Comparacion(
             PresupuestoSiembra presupuesto,
-            double gastadoManoObra,
-            double gastadoInsumos,
-            double gastadoOtros,
-            double gastadoTotal,
-            double total,
+            BigDecimal gastadoManoObra,
+            BigDecimal gastadoInsumos,
+            BigDecimal gastadoOtros,
+            BigDecimal gastadoTotal,
+            BigDecimal total,
             Double porcentaje,
             Estado estado,
             boolean manoObraSuperada,
@@ -42,13 +43,13 @@ public record PresupuestoSiembra(
             boolean otrosSuperados) {}
 
     public Comparacion comparar(CostosSiembra c) {
-        double mo = c == null ? 0 : c.manoObra(), in = c == null ? 0 : c.insumos(), ot = c == null ? 0 : c.otros();
-        double gastado = mo + in + ot;
-        double t = total().doubleValue();
-        Double pct = t > 0
-                ? BigDecimal.valueOf(gastado / t * 100)
-                        .setScale(1, RoundingMode.HALF_UP)
-                        .doubleValue()
+        BigDecimal mo = c == null ? BigDecimal.ZERO : cero(c.manoObra());
+        BigDecimal in = c == null ? BigDecimal.ZERO : cero(c.insumos());
+        BigDecimal ot = c == null ? BigDecimal.ZERO : cero(c.otros());
+        BigDecimal gastado = mo.add(in).add(ot);
+        BigDecimal t = total();
+        Double pct = t.signum() > 0
+                ? gastado.multiply(CIEN).divide(t, 1, RoundingMode.HALF_UP).doubleValue()
                 : null;
         Estado e = pct == null
                 ? Estado.BIEN
@@ -75,8 +76,8 @@ public record PresupuestoSiembra(
         return 0;
     }
 
-    private static boolean superado(BigDecimal parte, double gastado) {
-        return parte != null && parte.signum() > 0 && gastado > parte.doubleValue();
+    private static boolean superado(BigDecimal parte, BigDecimal gastado) {
+        return parte != null && parte.signum() > 0 && gastado.compareTo(parte) > 0;
     }
 
     private static BigDecimal cero(BigDecimal v) {

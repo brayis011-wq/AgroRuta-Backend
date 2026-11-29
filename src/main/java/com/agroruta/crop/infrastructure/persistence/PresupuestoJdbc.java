@@ -3,6 +3,7 @@ package com.agroruta.crop.infrastructure.persistence;
 import com.agroruta.crop.application.ports.out.PresupuestoRepository;
 import com.agroruta.crop.domain.PresupuestoSiembra;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -21,8 +22,10 @@ public class PresupuestoJdbc implements PresupuestoRepository {
             rs.getInt("avisado"));
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public PresupuestoJdbc(JdbcTemplate jdbc) {
+    public PresupuestoJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -39,7 +42,7 @@ public class PresupuestoJdbc implements PresupuestoRepository {
 
     @Override
     public void guardar(PresupuestoSiembra p) {
-        Timestamp ahora = Timestamp.valueOf(LocalDateTime.now());
+        Timestamp ahora = Timestamp.valueOf(LocalDateTime.now(reloj));
         int cambiadas = jdbc.update(
                 "UPDATE presupuestos_siembra SET mano_obra = ?, insumos = ?, otros = ?, avisado = 0, "
                         + "actualizado_en = ? WHERE siembra_id = ?",

@@ -20,7 +20,7 @@ public class PagoEntity {
     @Column(name = "fecha_pago", nullable = false)
     private LocalDate fechaPago;
 
-    @Column(nullable = false, precision = 12, scale = 2)
+    @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal monto;
 
     @Enumerated(EnumType.STRING)

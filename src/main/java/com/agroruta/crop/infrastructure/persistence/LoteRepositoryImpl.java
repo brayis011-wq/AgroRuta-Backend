@@ -64,16 +64,16 @@ public class LoteRepositoryImpl implements LoteRepository {
     }
 
     private Lote toDomain(LoteEntity entity) {
-        Lote lote = new Lote();
-        lote.setId(entity.getId());
-        lote.setNombre(entity.getNombre());
-        lote.setArea(entity.getArea());
-        lote.setEstado(entity.getEstado());
-        lote.setFincaId(entity.getFincaId());
-        lote.setCoordenadas(entity.getCoordenadas());
-        lote.setCentroideLat(entity.getCentroideLat());
-        lote.setCentroideLng(entity.getCentroideLng());
-        lote.setEliminadoEn(entity.getEliminadoEn());
-        return lote;
+        return Lote.reconstituir()
+                .id(entity.getId())
+                .nombre(entity.getNombre())
+                .area(entity.getArea())
+                .estado(entity.getEstado())
+                .fincaId(entity.getFincaId())
+                .coordenadas(entity.getCoordenadas())
+                .centroideLat(entity.getCentroideLat())
+                .centroideLng(entity.getCentroideLng())
+                .eliminadoEn(entity.getEliminadoEn())
+                .build();
     }
 }

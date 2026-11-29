@@ -27,6 +27,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ComprobantePagoService")
@@ -57,14 +58,15 @@ class ComprobantePagoServiceTest {
                 pdfPort,
                 "c2VjcmV0by1kZS1wcnVlYmEtcGFyYS1sb3MtdGVzdHM=",
                 "https://app.ejemplo.test/");
-        trabajador = new Trabajador();
-        trabajador.setId(4L);
-        trabajador.setNombre("Juan");
-        trabajador.setApellido("Pérez");
-        trabajador.setCedula("1052334120");
-        trabajador.setAgricultorId(9L);
-        trabajador.setUsuarioId(77L);
-        trabajador.setAccesoEstado(EstadoAccesoPortal.APROBADO);
+        trabajador = Trabajador.reconstituir()
+                .id(4L)
+                .nombre("Juan")
+                .apellido("Pérez")
+                .cedula("1052334120")
+                .agricultorId(9L)
+                .usuarioId(77L)
+                .accesoEstado(EstadoAccesoPortal.APROBADO)
+                .build();
         Nomina nomina = new Nomina(3L, trabajador, LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 15), List.of());
         pago = new Pago(
                 12L, nomina, LocalDate.of(2026, 10, 16), new BigDecimal("450000.00"), MetodoPago.EFECTIVO, "REC-1");
@@ -107,7 +109,7 @@ class ComprobantePagoServiceTest {
     @DisplayName("el código cambia si cambia el valor del pago")
     void elCodigoDependeDelValor() {
         String original = service.codigo(pago);
-        pago.setMonto(new BigDecimal("950000"));
+        ReflectionTestUtils.setField(pago, "monto", new BigDecimal("950000"));
         assertNotEquals(original, service.codigo(pago));
     }
 
@@ -115,7 +117,7 @@ class ComprobantePagoServiceTest {
     @DisplayName("el código no depende de los ceros decimales del valor")
     void elCodigoIgnoraCerosDecimales() {
         String original = service.codigo(pago);
-        pago.setMonto(new BigDecimal("450000"));
+        ReflectionTestUtils.setField(pago, "monto", new BigDecimal("450000"));
         assertEquals(original, service.codigo(pago));
     }
 
@@ -140,10 +142,11 @@ class ComprobantePagoServiceTest {
     @Test
     @DisplayName("el trabajador no puede descargar el comprobante de otro trabajador")
     void trabajadorNoVeElDeOtro() {
-        Trabajador otro = new Trabajador();
-        otro.setId(5L);
-        otro.setUsuarioId(88L);
-        otro.setAccesoEstado(EstadoAccesoPortal.APROBADO);
+        Trabajador otro = Trabajador.reconstituir()
+                .id(5L)
+                .usuarioId(88L)
+                .accesoEstado(EstadoAccesoPortal.APROBADO)
+                .build();
         when(trabajadorRepository.buscarPorUsuarioId(88L)).thenReturn(Optional.of(otro));
         when(pagoRepository.buscarPorId(12L)).thenReturn(Optional.of(pago));
 
@@ -154,7 +157,7 @@ class ComprobantePagoServiceTest {
     @Test
     @DisplayName("sin acceso aprobado no hay comprobante")
     void sinAccesoAprobado() {
-        trabajador.setAccesoEstado(EstadoAccesoPortal.PENDIENTE);
+        ReflectionTestUtils.setField(trabajador, "accesoEstado", EstadoAccesoPortal.PENDIENTE);
         when(trabajadorRepository.buscarPorUsuarioId(77L)).thenReturn(Optional.of(trabajador));
 
         assertThrows(BusinessException.class, () -> service.pdfDelTrabajador(77L, 12L));

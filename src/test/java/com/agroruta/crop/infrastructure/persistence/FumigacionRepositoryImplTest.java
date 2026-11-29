@@ -15,6 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class FumigacionRepositoryImplTest {
@@ -51,14 +52,15 @@ class FumigacionRepositoryImplTest {
         entityGuardada.setObservaciones(OBSERVACIONES);
         entityGuardada.setSiembraId(SIEMBRA_ID);
 
-        dominioEntrada = new Fumigacion();
-        dominioEntrada.setFecha(FECHA);
-        dominioEntrada.setProducto(PRODUCTO);
-        dominioEntrada.setDosis(DOSIS);
-        dominioEntrada.setUnidadMedida(UNIDAD);
-        dominioEntrada.setAreaAplicada(AREA_APLICADA);
-        dominioEntrada.setObservaciones(OBSERVACIONES);
-        dominioEntrada.setSiembraId(SIEMBRA_ID);
+        dominioEntrada = Fumigacion.reconstituir()
+                .fecha(FECHA)
+                .producto(PRODUCTO)
+                .dosis(DOSIS)
+                .unidadMedida(UNIDAD)
+                .areaAplicada(AREA_APLICADA)
+                .observaciones(OBSERVACIONES)
+                .siembraId(SIEMBRA_ID)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────
@@ -98,7 +100,7 @@ class FumigacionRepositoryImplTest {
 
     @Test
     void saveDeberiaPreservarIdCuandoSeActualizaUnaFumigacion() {
-        dominioEntrada.setId(ID);
+        ReflectionTestUtils.setField(dominioEntrada, "id", ID);
         when(jpaRepository.save(any(FumigacionEntity.class))).thenReturn(entityGuardada);
 
         Fumigacion resultado = repository.save(dominioEntrada);
@@ -109,7 +111,7 @@ class FumigacionRepositoryImplTest {
 
     @Test
     void deberiaGuardarFumigacionConObservacionesNulas() {
-        dominioEntrada.setObservaciones(null);
+        ReflectionTestUtils.setField(dominioEntrada, "observaciones", null);
         entityGuardada.setObservaciones(null);
         when(jpaRepository.save(any(FumigacionEntity.class))).thenReturn(entityGuardada);
 
@@ -250,8 +252,8 @@ class FumigacionRepositoryImplTest {
 
     @Test
     void deberiaGuardarFumigacionConDosisYAreaEnCero() {
-        dominioEntrada.setDosis(0.0);
-        dominioEntrada.setAreaAplicada(0.0);
+        ReflectionTestUtils.setField(dominioEntrada, "dosis", 0.0);
+        ReflectionTestUtils.setField(dominioEntrada, "areaAplicada", 0.0);
         entityGuardada.setDosis(0.0);
         entityGuardada.setAreaAplicada(0.0);
         when(jpaRepository.save(any(FumigacionEntity.class))).thenReturn(entityGuardada);

@@ -30,7 +30,6 @@ public class WeatherService implements WeatherUseCase {
 
     public WeatherService(WeatherApiPort weatherApiPort, Clock reloj) {
         this.weatherApiPort = weatherApiPort;
-        if (reloj == null) reloj = Clock.systemUTC(); // las pruebas con @InjectMocks no traen reloj
         this.actualPorCiudad = new CopiaBreve<>(VIGENCIA_ACTUAL, MAX_GUARDADOS, reloj);
         this.actualPorLugar = new CopiaBreve<>(VIGENCIA_ACTUAL, MAX_GUARDADOS, reloj);
         this.pronosticos = new CopiaBreve<>(VIGENCIA_PRONOSTICO, MAX_GUARDADOS, reloj);

@@ -7,6 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -39,8 +40,10 @@ public class ActividadProgramadaJdbc implements ActividadProgramadaRepository {
     };
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public ActividadProgramadaJdbc(JdbcTemplate jdbc) {
+    public ActividadProgramadaJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -72,7 +75,7 @@ public class ActividadProgramadaJdbc implements ActividadProgramadaRepository {
                     ps.setDate(5, Date.valueOf(p.desde()));
                     if (p.hasta() == null) ps.setNull(6, Types.DATE);
                     else ps.setDate(6, Date.valueOf(p.hasta()));
-                    ps.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now()));
+                    ps.setTimestamp(7, Timestamp.valueOf(LocalDateTime.now(reloj)));
                     return ps;
                 },
                 clave);
@@ -110,7 +113,7 @@ public class ActividadProgramadaJdbc implements ActividadProgramadaRepository {
                 "SELECT CASE WHEN tipo = 'ABONADO' THEN 'FERTILIZACION' ELSE tipo END, fecha FROM actividades_cultivo WHERE siembra_id = ? "
                         + "UNION ALL "
                         + "SELECT CASE WHEN ai.tipo LIKE 'FERTILIZANTE%' THEN 'FERTILIZACION' ELSE 'FUMIGACION' END, f.fecha "
-                        + "FROM fumigaciones f LEFT JOIN agricultural_inputs ai ON ai.id = f.agricultural_input_id "
+                        + "FROM fumigaciones f LEFT JOIN insumos_agricolas ai ON ai.id = f.agricultural_input_id "
                         + "WHERE f.siembra_id = ?",
                 rs -> {
                     res.computeIfAbsent(rs.getString(1), k -> new ArrayList<>())

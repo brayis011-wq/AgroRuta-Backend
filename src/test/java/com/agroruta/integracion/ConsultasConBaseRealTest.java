@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.agroruta.crop.infrastructure.persistence.JpaCosechaRepository;
 import com.agroruta.shared.security.ConsultaPropiedad;
 import com.agroruta.shared.security.Recurso;
 import com.agroruta.worker.application.ports.out.JornalRepository;
@@ -39,7 +38,13 @@ class ConsultasConBaseRealTest extends ConBaseReal {
     private ConsultaPropiedad consultaPropiedad;
 
     @Autowired
-    private JpaCosechaRepository cosechas;
+    private com.agroruta.crop.infrastructure.persistence.JpaCosechaRepository cosechas;
+
+    @Autowired
+    private com.agroruta.report.application.ports.out.CropQueryPort cultivosDelReporte;
+
+    @Autowired
+    private com.agroruta.report.infrastructure.adapter.PagosReporteJdbc pagosDelReporte;
 
     @Autowired
     private JpaPagoRepository pagos;
@@ -63,7 +68,7 @@ class ConsultasConBaseRealTest extends ConBaseReal {
         beto = usuario("beto");
 
         long finca = insertar(
-                "INSERT INTO fincas (agricultor_id, fecha_registro, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'El Triunfo', 'Subia')",
+                "INSERT INTO fincas (agricultor_id, creado_en, hectareas, nombre, ubicacion) VALUES (?, ?, 3, 'El Triunfo', 'Subia')",
                 ana,
                 LocalDateTime.now());
         long lote = insertar(
@@ -130,6 +135,15 @@ class ConsultasConBaseRealTest extends ConBaseReal {
                         siembra,
                         DIA,
                         LocalDateTime.now()));
+        long insumo = jdbc.queryForObject("SELECT MIN(id) FROM insumos_agricolas", Long.class);
+        ids.put(
+                Recurso.MOVIMIENTO_INVENTARIO,
+                insertar(
+                        "INSERT INTO movimientos_inventario (agricultor_id, agricultural_input_id, tipo, cantidad, fecha, creado_en) VALUES (?, ?, 'COMPRA', 1000, ?, ?)",
+                        ana,
+                        insumo,
+                        DIA,
+                        LocalDateTime.now()));
     }
 
     // ── propiedad ───────────────────────────────────────────────────────────
@@ -148,20 +162,60 @@ class ConsultasConBaseRealTest extends ConBaseReal {
     // ── reportes ────────────────────────────────────────────────────────────
 
     @Test
-    void totalesPorSiembraSumaKilosYCuentaCosechas() {
+    void elReporteDeCultivosSumaKilosYCuentaCosechas() {
         cosecha(DIA, "SEGUNDA", 7.5);
         cosecha(DIA.plusDays(1), "PRIMERA", 5);
 
-        List<Object[]> deAna = cosechas.totalesPorSiembra(ana);
+        List<com.agroruta.report.domain.CropDetail> deAna = cultivosDelReporte.getCropDetailsByAgricultor(ana);
 
         assertEquals(1, deAna.size());
-        assertEquals(siembra, ((Number) deAna.get(0)[0]).longValue());
-        assertEquals(25.0, ((Number) deAna.get(0)[1]).doubleValue(), 0.0001);
-        assertEquals(3L, ((Number) deAna.get(0)[2]).longValue());
-        assertTrue(cosechas.totalesPorSiembra(beto).isEmpty(), "Beto no tiene siembras");
+        var detalle = deAna.get(0);
+        assertEquals(siembra, detalle.siembraId());
+        assertEquals(25.0, detalle.totalKgCosechado(), 0.0001);
+        assertEquals(3, detalle.totalCosechas());
+        assertEquals("Bola roja", detalle.variedad(), "sin cultivo anotado sale solo la variedad");
+        assertFalse(detalle.eliminada());
+        assertTrue(cultivosDelReporte.getCropDetailsByAgricultor(beto).isEmpty(), "Beto no tiene siembras");
         assertTrue(
-                cosechas.totalesPorSiembra(null).stream().anyMatch(f -> ((Number) f[0]).longValue() == siembra),
+                cultivosDelReporte.getAllCropDetails().stream().anyMatch(d -> d.siembraId() == siembra),
                 "sin agricultor (Administrador) salen todas");
+    }
+
+    @Test
+    void elReporteDeCultivosMarcaLasSiembrasDeUnLoteEliminado() {
+        jdbc.update(
+                "UPDATE lotes SET eliminado_en = ? WHERE id = (SELECT lote_id FROM siembras WHERE id = ?)",
+                LocalDateTime.now(),
+                siembra);
+
+        var detalle = cultivosDelReporte.getCropDetailsByAgricultor(ana).get(0);
+
+        assertTrue(detalle.eliminada(), "sigue en el reporte, marcada como eliminada");
+        assertEquals(1, detalle.totalCosechas(), "con su historial de cosechas");
+    }
+
+    @Test
+    void elReporteDeNominaSumaYDetallaLosPagos() {
+        pago(nomina("PAGADA"), DIA.plusDays(2), "50000.50");
+        pago(nomina("PAGADA"), DIA.minusMonths(1), "30000.00");
+
+        assertEquals(0, new BigDecimal("180000.50").compareTo(pagosDelReporte.sumMontoByAgricultorId(ana)));
+        assertEquals(null, pagosDelReporte.sumMontoByAgricultorId(beto));
+        assertEquals(
+                0, new BigDecimal("150000.50").compareTo(pagosDelReporte.sumMontoEnPeriodo(ana, DIA, DIA.plusDays(5))));
+        var porTrabajador = pagosDelReporte.findDetailPerWorkerEnPeriodo(ana, null, null);
+        assertEquals(1, porTrabajador.size());
+        assertEquals(trabajador, porTrabajador.get(0).workerId());
+        assertEquals(3, porTrabajador.get(0).totalPagos(), "el pago de los datos de partida y los dos nuevos");
+        assertEquals("Luis Herrera", porTrabajador.get(0).workerName());
+        assertEquals("LH", porTrabajador.get(0).workerInitials());
+        assertEquals(6, porTrabajador.get(0).totalJornales(), "tres nóminas de dos jornales");
+        assertEquals(
+                2,
+                pagosDelReporte
+                        .totalesPorMesEntre(ana, DIA.minusMonths(1).withDayOfMonth(1), DIA.plusDays(5))
+                        .size());
+        assertTrue(pagosDelReporte.findDetailPerWorker().stream().anyMatch(d -> d.workerId() == trabajador));
     }
 
     @Test
@@ -192,15 +246,23 @@ class ConsultasConBaseRealTest extends ConBaseReal {
 
         assertEquals(
                 0,
-                new BigDecimal("150000.50").compareTo(pagos.sumMontoEnPeriodo(ana, desde, hasta)),
+                new BigDecimal("150000.50").compareTo(pagosDelReporte.sumMontoEnPeriodo(ana, desde, hasta)),
                 "el pago del montaje y el de este mes");
-        assertEquals(0, new BigDecimal("180000.50").compareTo(pagos.sumMontoEnPeriodo(ana, DIA.minusMonths(2), hasta)));
         assertEquals(
-                2, pagos.findDetailPerWorkerEnPeriodo(ana, desde, hasta).get(0).totalPagos());
-        assertEquals(1, pagos.totalesPorMesEntre(ana, desde, hasta).size(), "solo el mes del periodo");
-        assertTrue(pagos.findDetailPerWorkerEnPeriodo(beto, desde, hasta).isEmpty(), "Beto no ha pagado nada");
+                0,
+                new BigDecimal("180000.50")
+                        .compareTo(pagosDelReporte.sumMontoEnPeriodo(ana, DIA.minusMonths(2), hasta)));
+        assertEquals(
+                2,
+                pagosDelReporte
+                        .findDetailPerWorkerEnPeriodo(ana, desde, hasta)
+                        .get(0)
+                        .totalPagos());
+        assertEquals(1, pagosDelReporte.totalesPorMesEntre(ana, desde, hasta).size(), "solo el mes del periodo");
         assertTrue(
-                pagos.findDetailPerWorkerEnPeriodo(null, desde, hasta).size() >= 1,
+                pagosDelReporte.findDetailPerWorkerEnPeriodo(beto, desde, hasta).isEmpty(), "Beto no ha pagado nada");
+        assertTrue(
+                pagosDelReporte.findDetailPerWorkerEnPeriodo(null, desde, hasta).size() >= 1,
                 "sin agricultor (Administrador) salen todos");
     }
 
@@ -209,7 +271,7 @@ class ConsultasConBaseRealTest extends ConBaseReal {
         jdbc.update(
                 "UPDATE trabajadores SET nombre = 'luis eduardo', apellido = 'herrera díaz' WHERE id = ?", trabajador);
 
-        var detalle = pagos.findDetailPerWorkerByAgricultorId(ana);
+        var detalle = pagosDelReporte.findDetailPerWorkerByAgricultorId(ana);
 
         assertEquals(1, detalle.size());
         assertEquals("LH", detalle.get(0).workerInitials());
@@ -316,7 +378,7 @@ class ConsultasConBaseRealTest extends ConBaseReal {
 
     private long usuario(String nombre) {
         return insertar(
-                "INSERT INTO usuarios (activo, email, fecha_creacion, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Agricultor')",
+                "INSERT INTO usuarios (activo, email, creado_en, nombre, password, rol) VALUES (1, ?, ?, ?, 'sin-clave', 'Agricultor')",
                 nombre + "-" + System.nanoTime() + "@agroruta.test",
                 LocalDateTime.now(),
                 nombre);

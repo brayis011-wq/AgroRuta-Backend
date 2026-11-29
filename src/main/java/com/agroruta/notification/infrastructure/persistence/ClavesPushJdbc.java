@@ -2,6 +2,7 @@ package com.agroruta.notification.infrastructure.persistence;
 
 import com.agroruta.notification.application.ports.out.ClavesPushRepository;
 import java.sql.Timestamp;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,8 +16,10 @@ public class ClavesPushJdbc implements ClavesPushRepository {
     private static final int ID = 1;
 
     private final JdbcTemplate jdbc;
+    private final Clock reloj;
 
-    public ClavesPushJdbc(JdbcTemplate jdbc) {
+    public ClavesPushJdbc(JdbcTemplate jdbc, Clock reloj) {
+        this.reloj = reloj;
         this.jdbc = jdbc;
     }
 
@@ -36,10 +39,10 @@ public class ClavesPushJdbc implements ClavesPushRepository {
     public void guardar(String publica, String privadaCifrada) {
         jdbc.update("DELETE FROM claves_push WHERE id = ?", ID);
         jdbc.update(
-                "INSERT INTO claves_push (id, publica, privada, creada_en) VALUES (?, ?, ?, ?)",
+                "INSERT INTO claves_push (id, publica, privada, creado_en) VALUES (?, ?, ?, ?)",
                 ID,
                 publica,
                 privadaCifrada,
-                Timestamp.from(Instant.now()));
+                Timestamp.from(Instant.now(reloj)));
     }
 }

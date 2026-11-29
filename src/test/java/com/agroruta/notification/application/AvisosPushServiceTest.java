@@ -102,7 +102,13 @@ class AvisosPushServiceTest {
     private final Envios envios = new Envios();
 
     private AvisosPushService servicio(String secreto) {
-        return new AvisosPushService(suscripciones, claves, envios, secreto, "mailto:soporte@agroruta.test");
+        return new AvisosPushService(
+                suscripciones,
+                claves,
+                envios,
+                secreto,
+                "mailto:soporte@agroruta.test",
+                com.agroruta.shared.prueba.RelojDePrueba.colombia());
     }
 
     private final AvisosPushService service = servicio("secreto-de-prueba-suficientemente-largo");

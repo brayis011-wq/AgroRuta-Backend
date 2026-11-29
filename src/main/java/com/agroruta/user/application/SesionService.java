@@ -77,6 +77,7 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
         sesiones.borrarVencidas(usuarioId, ahora);
         String token = nuevoToken();
         sesiones.guardar(Sesion.nueva(usuarioId, hash(token), ahora, duracion, dispositivo.actual()));
+        anotarActividad(usuarioId, ahora);
         return token;
     }
 
@@ -107,6 +108,7 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
         sesiones.guardar(sesion);
         String nuevo = nuevoToken();
         sesiones.guardar(sesion.siguiente(hash(nuevo), ahora, duracion));
+        anotarActividad(usuario.getId(), ahora);
         return new Renovacion(usuario, nuevo);
     }
 
@@ -119,6 +121,18 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
             s.revocar(ahora);
             sesiones.guardar(s);
         });
+    }
+
+    /** Días de uso de la aplicación; null en pruebas antiguas */
+    private com.agroruta.user.application.ports.out.ActividadRepository actividad;
+
+    @Autowired(required = false)
+    void setActividad(com.agroruta.user.application.ports.out.ActividadRepository actividad) {
+        this.actividad = actividad;
+    }
+
+    private void anotarActividad(Long usuarioId, LocalDateTime ahora) {
+        if (actividad != null && usuarioId != null) actividad.anotar(usuarioId, ahora.toLocalDate());
     }
 
     // ── Sesiones abiertas ────────────────────────────────────────────────────
@@ -208,6 +222,30 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
 
     private java.time.Instant instante(LocalDateTime t) {
         return t == null ? null : t.atZone(reloj.getZone()).toInstant();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<com.agroruta.user.domain.SesionAbierta> deUsuario(Long usuarioId) {
+        LocalDateTime ahora = LocalDateTime.now(reloj);
+        java.util.Map<String, Sesion> porFamilia = new java.util.LinkedHashMap<>();
+        for (Sesion s : sesiones.buscarAbiertas(usuarioId, ahora)) {
+            porFamilia.merge(familiaDe(s), s, (a, b) -> a.getCreadoEn().isBefore(b.getCreadoEn()) ? b : a);
+        }
+        return porFamilia.values().stream()
+                .map(s -> new com.agroruta.user.domain.SesionAbierta(
+                        s.getId(), s.getDispositivo(), instante(s.getIniciadaEn()), instante(s.getCreadoEn()), false))
+                .sorted(java.util.Comparator.comparing(
+                        com.agroruta.user.domain.SesionAbierta::ultimoUso, java.util.Comparator.reverseOrder()))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public int cerrarTodas(Long usuarioId) {
+        int abiertas = deUsuario(usuarioId).size();
+        sesiones.revocarTodas(usuarioId, LocalDateTime.now(reloj));
+        return abiertas;
     }
 
     /** Cambió la contraseña (desde el perfil o con el enlace del correo): se cierran todas las sesiones. */

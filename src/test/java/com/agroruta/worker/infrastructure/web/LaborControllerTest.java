@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("LaborController - Pruebas Unitarias")
@@ -248,7 +249,7 @@ class LaborControllerTest {
         @DisplayName("Lo que crea el agricultor queda a su nombre")
         void agricultorCreaASuNombre() {
             Labor propia = new Labor(9L, "Deshoje", "");
-            propia.setAgricultorId(7L);
+            ReflectionTestUtils.setField(propia, "agricultorId", 7L);
             when(laborUseCase.crearActividad("Deshoje", "", 7L)).thenReturn(propia);
 
             ResponseEntity<LaborResponse> r =

@@ -2,6 +2,7 @@ package com.agroruta.user.application;
 
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
+import com.agroruta.user.application.ports.in.IntentosLoginUseCase;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -16,7 +17,7 @@ import org.springframework.stereotype.Component;
  * servidor se reinicia, los contadores vuelven a cero), suficiente para una sola instancia.
  */
 @Component
-public class IntentosLogin {
+public class IntentosLogin implements IntentosLoginUseCase {
 
     static final int MAX_FALLOS = 10;
     static final Duration BLOQUEO = Duration.ofMinutes(15);
@@ -66,6 +67,18 @@ public class IntentosLogin {
     /** Inicio de sesión correcto: se olvidan los fallos. */
     public void limpiar(String email) {
         registros.remove(clave(email));
+    }
+
+    /** Los correos que siguen bloqueados ahora mismo (para que el administrador los desbloquee) */
+    @Override
+    public java.util.List<com.agroruta.user.domain.BloqueoLogin> bloqueados() {
+        Instant ahora = reloj.instant();
+        return registros.entrySet().stream()
+                .filter(e -> e.getValue().bloqueadoHasta != null && ahora.isBefore(e.getValue().bloqueadoHasta))
+                .map(e -> new com.agroruta.user.domain.BloqueoLogin(
+                        e.getKey(), e.getValue().fallos, e.getValue().bloqueadoHasta))
+                .sorted(java.util.Comparator.comparing(com.agroruta.user.domain.BloqueoLogin::hasta))
+                .toList();
     }
 
     private static String clave(String email) {

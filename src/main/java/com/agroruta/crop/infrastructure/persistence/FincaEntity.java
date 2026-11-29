@@ -25,7 +25,7 @@ public class FincaEntity {
     @Column(nullable = false)
     private Long agricultorId;
 
-    @Column(nullable = false)
+    @Column(name = "creado_en", nullable = false)
     private LocalDateTime fechaRegistro;
 
     private Double centroideLat;

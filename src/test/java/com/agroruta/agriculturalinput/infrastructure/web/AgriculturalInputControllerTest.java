@@ -21,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AgriculturalInputController - Pruebas Unitarias")
@@ -57,7 +58,7 @@ class AgriculturalInputControllerTest {
     void setUp() {
         inputBase =
                 AgriculturalInput.create("Glifosato", AgriculturalInputType.HERBICIDA, MeasurementUnit.LITROS, 2.5, 48);
-        inputBase.setId(1L);
+        ReflectionTestUtils.setField(inputBase, "id", 1L);
 
         requestBase = new AgriculturalInputRequest("Glifosato", "HERBICIDA", "LITROS", 2.5, 48, null);
     }

@@ -12,6 +12,7 @@ import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.Nomina;
 import com.agroruta.worker.domain.ResumenNominas;
 import com.agroruta.worker.domain.Trabajador;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -24,11 +25,14 @@ public class NominaService implements NominaUseCase {
     private final NominaRepository nominaRepository;
     private final JornalRepository jornalRepository;
     private final TrabajadorRepository trabajadorRepository;
+    private final Clock reloj;
 
     public NominaService(
             NominaRepository nominaRepository,
             JornalRepository jornalRepository,
-            TrabajadorRepository trabajadorRepository) {
+            TrabajadorRepository trabajadorRepository,
+            Clock reloj) {
+        this.reloj = reloj;
         this.nominaRepository = nominaRepository;
         this.jornalRepository = jornalRepository;
         this.trabajadorRepository = trabajadorRepository;
@@ -49,7 +53,8 @@ public class NominaService implements NominaUseCase {
                     + " en el período indicado.");
         }
 
-        Nomina nomina = new Nomina(null, trabajador, periodoInicio, periodoFin, jornalesDisponibles);
+        Nomina nomina =
+                new Nomina(null, trabajador, periodoInicio, periodoFin, jornalesDisponibles, LocalDate.now(reloj));
         return nominaRepository.guardar(nomina);
     }
 
@@ -66,7 +71,8 @@ public class NominaService implements NominaUseCase {
             List<Jornal> disponibles =
                     jornalRepository.buscarDisponiblesParaNomina(t.getId(), periodoInicio, periodoFin);
             if (disponibles.isEmpty()) continue;
-            creadas.add(nominaRepository.guardar(new Nomina(null, t, periodoInicio, periodoFin, disponibles)));
+            creadas.add(nominaRepository.guardar(
+                    new Nomina(null, t, periodoInicio, periodoFin, disponibles, LocalDate.now(reloj))));
         }
         if (creadas.isEmpty()) {
             throw new EstadoInvalidoException("Nadie del equipo tiene jornales sin nómina en ese periodo.");

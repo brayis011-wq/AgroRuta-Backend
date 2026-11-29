@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * El dominio nunca conoce esta clase.
  */
 @Entity
-@Table(name = "agricultural_inputs")
+@Table(name = "insumos_agricolas")
 public class AgriculturalInputEntity {
 
     @Id

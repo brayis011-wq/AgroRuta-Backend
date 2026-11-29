@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("NominaRepositoryImpl - Pruebas Unitarias")
@@ -49,8 +50,8 @@ class NominaRepositoryImplTest {
                 TipoContrato.JORNAL,
                 cargo);
         nominaBase = new Nomina(1L, trabajador, INICIO, FIN, List.of());
-        nominaBase.setEstado(EstadoNomina.PENDIENTE);
-        nominaBase.setObservaciones("Nómina enero");
+        ReflectionTestUtils.setField(nominaBase, "estado", EstadoNomina.PENDIENTE);
+        ReflectionTestUtils.setField(nominaBase, "observaciones", "Nómina enero");
 
         // ── entidad JPA ───────────────────────────────────────────────────
         CargoEntity cargoEntity = new CargoEntity();
@@ -122,7 +123,7 @@ class NominaRepositoryImplTest {
             entityAprobada.setJornales(List.of());
 
             Nomina nominaAprobada = new Nomina(2L, nominaBase.getTrabajador(), INICIO, FIN, List.of());
-            nominaAprobada.setEstado(EstadoNomina.APROBADA);
+            ReflectionTestUtils.setField(nominaAprobada, "estado", EstadoNomina.APROBADA);
 
             when(jpa.save(any(NominaEntity.class))).thenReturn(entityAprobada);
 

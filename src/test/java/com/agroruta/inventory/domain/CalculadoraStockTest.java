@@ -19,15 +19,15 @@ class CalculadoraStockTest {
 
     private MovimientoInventario compra(double g, Double costo) {
         return MovimientoInventario.compra(
-                9L, 1L, g, costo == null ? null : BigDecimal.valueOf(costo), dia, null, null);
+                9L, 1L, g, costo == null ? null : BigDecimal.valueOf(costo), dia, null, null, null);
     }
 
     @Test
     void lasComprasSumanLosUsosRestanYLosAjustesLlevanSuSigno() {
         List<MovimientoInventario> m = List.of(
                 compra(2000, 40000.0),
-                MovimientoInventario.uso(9L, 1L, 500, dia.plusDays(1), 7L),
-                MovimientoInventario.ajuste(9L, 1L, -100, dia.plusDays(2), "se regó"));
+                MovimientoInventario.uso(9L, 1L, 500, dia.plusDays(1), 7L, null),
+                MovimientoInventario.ajuste(9L, 1L, -100, dia.plusDays(2), "se regó", null));
 
         assertEquals(1400, CalculadoraStock.cantidad(m));
     }
@@ -61,7 +61,7 @@ class CalculadoraStockTest {
     void calcularArmaElResumenConValorYUltimoMovimiento() {
         StockInsumo s = CalculadoraStock.calcular(
                 mancozeb,
-                List.of(compra(2000, 40000.0), MovimientoInventario.uso(9L, 1L, 500, dia.plusDays(3), 7L)),
+                List.of(compra(2000, 40000.0), MovimientoInventario.uso(9L, 1L, 500, dia.plusDays(3), 7L, null)),
                 1000.0);
 
         assertEquals(1500, s.cantidad());

@@ -7,9 +7,10 @@ import com.agroruta.shared.util.Pagina;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.user.infrastructure.security.CustomUserDetails;
-import com.agroruta.worker.application.ports.in.JornalUseCase;
+import com.agroruta.worker.application.ports.in.ConsultarJornalesUseCase;
 import com.agroruta.worker.application.ports.in.NominaUseCase;
 import com.agroruta.worker.application.ports.in.PagoUseCase;
+import com.agroruta.worker.application.ports.in.RegistrarJornalUseCase;
 import com.agroruta.worker.domain.*;
 import com.agroruta.worker.domain.PagosDelMes;
 import com.agroruta.worker.infrastructure.web.dto.JornalResponse;
@@ -28,7 +29,7 @@ class PaginacionControllersTest {
 
     private final NominaUseCase nominas = mock(NominaUseCase.class);
     private final PagoUseCase pagos = mock(PagoUseCase.class);
-    private final JornalUseCase jornales = mock(JornalUseCase.class);
+    private final ConsultarJornalesUseCase jornales = mock(ConsultarJornalesUseCase.class);
 
     private Nomina nomina;
     private Jornal jornal;
@@ -89,7 +90,9 @@ class PaginacionControllersTest {
         assertThat(new NominaController(nominas)
                         .resumen(null, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(resumen);
+                .isEqualTo(resumen.stream()
+                        .map(com.agroruta.worker.infrastructure.web.dto.ResumenNominasResponse::de)
+                        .toList());
     }
 
     @Test
@@ -114,7 +117,7 @@ class PaginacionControllersTest {
         assertThat(new PagoController(pagos)
                         .resumen(null, 5L, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(resumen);
+                .isEqualTo(com.agroruta.worker.infrastructure.web.dto.ResumenPagosResponse.de(resumen));
     }
 
     @Test
@@ -128,7 +131,9 @@ class PaginacionControllersTest {
         assertThat(new PagoController(pagos)
                         .porMes(desde, auth(7L, Rol.Agricultor))
                         .getBody())
-                .isEqualTo(meses);
+                .isEqualTo(meses.stream()
+                        .map(com.agroruta.worker.infrastructure.web.dto.PagosDelMesResponse::de)
+                        .toList());
     }
 
     @Test
@@ -150,11 +155,12 @@ class PaginacionControllersTest {
         ResumenJornales resumen = new ResumenJornales(1, new BigDecimal("80000"), 1, new BigDecimal("80000"), ini, ini);
         when(jornales.resumenPorTrabajador(1L, ini, fin)).thenReturn(resumen);
 
-        JornalController c = new JornalController(jornales);
+        JornalController c = new JornalController(mock(RegistrarJornalUseCase.class), jornales);
         Pagina<JornalResponse> r = c.paginaPorTrabajador(1L, ini, fin, 1, null).getBody();
 
         assertThat(r.contenido()).hasSize(1);
-        assertThat(c.resumenPorTrabajador(1L, ini, fin).getBody()).isEqualTo(resumen);
+        assertThat(c.resumenPorTrabajador(1L, ini, fin).getBody())
+                .isEqualTo(com.agroruta.worker.infrastructure.web.dto.ResumenJornalesResponse.de(resumen));
     }
 
     @Test

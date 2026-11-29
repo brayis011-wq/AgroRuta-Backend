@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 class SiembraRepositoryImplTest {
@@ -48,12 +49,13 @@ class SiembraRepositoryImplTest {
         entityGuardada.setEstadoCultivo(ESTADO);
         entityGuardada.setLoteId(LOTE_ID);
 
-        dominioEntrada = new Siembra();
-        dominioEntrada.setFechaSiembra(FECHA_SIEMBRA);
-        dominioEntrada.setCantidadPlantas(CANTIDAD_PLANTAS);
-        dominioEntrada.setVariedad(VARIEDAD);
-        dominioEntrada.setEstadoCultivo(ESTADO);
-        dominioEntrada.setLoteId(LOTE_ID);
+        dominioEntrada = Siembra.reconstituir()
+                .fechaSiembra(FECHA_SIEMBRA)
+                .cantidadPlantas(CANTIDAD_PLANTAS)
+                .variedad(VARIEDAD)
+                .estadoCultivo(ESTADO)
+                .loteId(LOTE_ID)
+                .build();
     }
 
     // ── save ─────────────────────────────────────────────────────
@@ -89,7 +91,7 @@ class SiembraRepositoryImplTest {
 
     @Test
     void saveDeberiaPreservarIdCuandoSeActualizaUnaSiembra() {
-        dominioEntrada.setId(ID);
+        ReflectionTestUtils.setField(dominioEntrada, "id", ID);
         when(jpaRepository.save(any(SiembraEntity.class))).thenReturn(entityGuardada);
 
         Siembra resultado = repository.save(dominioEntrada);
@@ -298,12 +300,13 @@ class SiembraRepositoryImplTest {
     @Test
     void saveConservaLaFechaDeEliminacion() {
         LocalDateTime cuando = LocalDateTime.of(2026, 11, 7, 10, 30);
-        Siembra siembra = new Siembra();
-        siembra.setFechaSiembra(java.time.LocalDate.of(2026, 9, 1));
-        siembra.setCantidadPlantas(100);
-        siembra.setVariedad("Castillo");
-        siembra.setEstadoCultivo(EstadoCultivo.FINALIZADO);
-        siembra.setLoteId(3L);
+        Siembra siembra = Siembra.reconstituir()
+                .fechaSiembra(java.time.LocalDate.of(2026, 9, 1))
+                .cantidadPlantas(100)
+                .variedad("Castillo")
+                .estadoCultivo(EstadoCultivo.FINALIZADO)
+                .loteId(3L)
+                .build();
         siembra.eliminar(java.time.LocalDate.of(2026, 11, 7), cuando);
         when(jpaRepository.save(any(SiembraEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 

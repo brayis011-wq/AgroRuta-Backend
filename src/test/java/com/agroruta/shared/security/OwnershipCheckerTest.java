@@ -81,6 +81,7 @@ class OwnershipCheckerTest {
         assertThat(ownership.gastoPropio(7L, dueno)).isTrue();
         assertThat(ownership.ventaPropia(7L, dueno)).isTrue();
         assertThat(ownership.programadaPropia(7L, dueno)).isTrue();
+        assertThat(ownership.movimientoPropio(7L, dueno)).isTrue();
 
         assertThat(ownership.fincaPropia(7L, otro)).isFalse();
         assertThat(ownership.lotePropio(7L, otro)).isFalse();
@@ -97,6 +98,7 @@ class OwnershipCheckerTest {
         assertThat(ownership.gastoPropio(7L, otro)).isFalse();
         assertThat(ownership.ventaPropia(7L, otro)).isFalse();
         assertThat(ownership.programadaPropia(7L, otro)).isFalse();
+        assertThat(ownership.movimientoPropio(7L, otro)).isFalse();
 
         for (Recurso recurso : Recurso.values()) {
             verify(consulta).esDueno(recurso, 7L, 1L);

@@ -16,6 +16,7 @@ import com.agroruta.worker.application.ports.out.NominaRepository;
 import com.agroruta.worker.application.ports.out.PagoRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.*;
+import com.agroruta.worker.domain.CultivoInfo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Planilla semanal, nóminas del equipo y pagos juntos")
@@ -58,6 +60,7 @@ class PlanillaYLotesTest {
     ApplicationEventPublisher eventos;
 
     JornalService jornalService;
+    ConsultaJornalesService consulta;
     NominaService nominaService;
     PagoService pagoService;
     Trabajador ana;
@@ -65,9 +68,14 @@ class PlanillaYLotesTest {
 
     @BeforeEach
     void setUp() {
-        jornalService = new JornalService(jornales, trabajadores, labores, cultivos);
-        nominaService = new NominaService(nominas, jornales, trabajadores);
-        pagoService = new PagoService(pagos, nominas, jornales, eventos);
+        jornalService = new JornalService(
+                jornales, trabajadores, labores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        consulta = new ConsultaJornalesService(
+                jornales, trabajadores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        nominaService =
+                new NominaService(nominas, jornales, trabajadores, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+        pagoService =
+                new PagoService(pagos, nominas, jornales, eventos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
         ana = trabajador(1L, "Ana");
         beto = trabajador(2L, "Beto");
     }
@@ -83,7 +91,7 @@ class PlanillaYLotesTest {
                 LUNES.minusYears(1),
                 TipoContrato.JORNAL,
                 new Cargo(1L, "Oficios", null, new BigDecimal("60000"), true));
-        t.setAgricultorId(AGRICULTOR);
+        ReflectionTestUtils.setField(t, "agricultorId", AGRICULTOR);
         return t;
     }
 
@@ -98,7 +106,7 @@ class PlanillaYLotesTest {
         when(trabajadores.listarActivosPorAgricultor(AGRICULTOR)).thenReturn(List.of(beto, ana));
         when(jornales.estadosDeNomina(anyCollection())).thenReturn(java.util.Map.of(10L, EstadoNomina.APROBADA));
 
-        PlanillaSemanal p = jornalService.planilla(AGRICULTOR, LUNES, LUNES.plusDays(6));
+        PlanillaSemanal p = consulta.planilla(AGRICULTOR, LUNES, LUNES.plusDays(6));
 
         assertThat(p.trabajadores()).extracting(Trabajador::getNombre).containsExactly("Ana", "Beto");
         assertThat(p.jornales()).hasSize(2);
@@ -107,7 +115,7 @@ class PlanillaYLotesTest {
 
     @Test
     void laPlanillaNoPasaDeDosSemanas() {
-        assertThatThrownBy(() -> jornalService.planilla(AGRICULTOR, LUNES, LUNES.plusDays(30)))
+        assertThatThrownBy(() -> consulta.planilla(AGRICULTOR, LUNES, LUNES.plusDays(30)))
                 .isInstanceOf(com.agroruta.shared.exception.DatoInvalidoException.class);
     }
 
@@ -124,7 +132,7 @@ class PlanillaYLotesTest {
         verify(jornales, never()).guardar(any());
 
         Trabajador ajeno = trabajador(3L, "Otro");
-        ajeno.setAgricultorId(99L);
+        ReflectionTestUtils.setField(ajeno, "agricultorId", 99L);
         when(trabajadores.buscarPorId(3L)).thenReturn(Optional.of(ajeno));
         assertThatThrownBy(() -> jornalService.registrarVarios(
                         AGRICULTOR, 5L, List.of(3L), List.of(new PlanillaSemanal.Entrada(3L, LUNES, null))))
@@ -181,12 +189,12 @@ class PlanillaYLotesTest {
         when(trabajadores.buscarPorId(1L)).thenReturn(Optional.of(ana));
         when(jornales.buscarPorTrabajadorYPeriodo(any(), any(), any())).thenReturn(List.of());
         when(cultivos.buscar(5L))
-                .thenReturn(Optional.of(new CultivoPort.CultivoInfo(
+                .thenReturn(Optional.of(new CultivoInfo(
                         5L, AGRICULTOR, 7L, "La Esperanza", 2L, "Lote 1", "Café", "Castillo", "COSECHA")));
         when(labores.buscarPorId(3L)).thenReturn(Optional.of(new Labor(3L, "Recolección", null)));
         when(jornales.guardar(any())).thenAnswer(i -> {
             Jornal j = i.getArgument(0);
-            j.setId(16L);
+            ReflectionTestUtils.setField(j, "id", 16L);
             return j;
         });
         when(nominas.buscarPorTrabajadorYEstado(1L, EstadoNomina.PENDIENTE)).thenReturn(List.of(n));
@@ -240,7 +248,7 @@ class PlanillaYLotesTest {
         when(pagos.buscarPorNomina(20L)).thenReturn(Optional.empty());
         when(pagos.guardar(any())).thenAnswer(i -> {
             Pago p = i.getArgument(0);
-            p.setId(30L);
+            ReflectionTestUtils.setField(p, "id", 30L);
             return p;
         });
 
@@ -256,7 +264,7 @@ class PlanillaYLotesTest {
     @Test
     void noSePuedenPagarNominasDeOtroAgricultor() {
         Trabajador ajeno = trabajador(3L, "Otro");
-        ajeno.setAgricultorId(99L);
+        ReflectionTestUtils.setField(ajeno, "agricultorId", 99L);
         when(nominas.buscarPorId(21L)).thenReturn(Optional.of(new Nomina(21L, ajeno, LUNES, LUNES, new ArrayList<>())));
         assertThatThrownBy(() -> pagoService.pagarVarias(AGRICULTOR, List.of(21L), MetodoPago.EFECTIVO, null, true))
                 .isInstanceOf(ResourceNotFoundException.class);

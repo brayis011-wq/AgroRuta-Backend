@@ -27,6 +27,9 @@ class FincaServiceTest {
     @Mock
     private LoteRepository loteRepository;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private FincaService service;
 

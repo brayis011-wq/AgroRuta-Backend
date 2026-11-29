@@ -49,7 +49,11 @@ class ConsejosClimaServiceTest {
     @BeforeEach
     void preparar() {
         Clock seisAm = Clock.fixed(HOY.atTime(6, 0).atZone(ZONA).toInstant(), ZONA);
-        service = new ConsejosClimaService(fincas, alertas, clima, seisAm);
+        service = new ConsejosClimaService(
+                new com.agroruta.notification.infrastructure.adapter.DestinatariosAdapter(null, null, null, fincas),
+                alertas,
+                clima,
+                seisAm);
         finca = mock(Finca.class);
         lenient().when(finca.getId()).thenReturn(3L);
         lenient().when(finca.getNombre()).thenReturn("La Esperanza");

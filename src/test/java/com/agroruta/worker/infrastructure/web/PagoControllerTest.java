@@ -29,6 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PagoController - Pruebas Unitarias")
@@ -69,7 +70,7 @@ class PagoControllerTest {
         nominaBase = new Nomina(1L, trabajadorBase, INICIO, FIN, List.of(jornal));
 
         pagoBase = new Pago(1L, nominaBase, FECHA_PAGO, new BigDecimal("80000"), MetodoPago.TRANSFERENCIA, "COMP-001");
-        pagoBase.setObservaciones("Pago mensual");
+        ReflectionTestUtils.setField(pagoBase, "observaciones", "Pago mensual");
     }
 
     private Authentication auth(Long id, Rol rol) {

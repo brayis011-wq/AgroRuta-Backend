@@ -1,12 +1,15 @@
 package com.agroruta.worker.domain;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Labor {
 
     private Long id;
@@ -39,5 +42,22 @@ public class Labor {
 
     public void activar() {
         this.activa = true;
+    }
+
+    /** El agricultor dueño (sale de la sesión, nunca de lo que envía el cliente). No se pasa a otro dueño. */
+    public void asignarAgricultor(Long dueno) {
+        if (this.agricultorId != null && !this.agricultorId.equals(dueno)) {
+            throw new com.agroruta.shared.exception.EstadoInvalidoException("Ya pertenece a otro agricultor.");
+        }
+        this.agricultorId = dueno;
+    }
+
+    /** Nuevo nombre (ya limpio y revisado que no se repita) y descripción */
+    public void renombrar(String nuevoNombre, String nuevaDescripcion) {
+        if (nuevoNombre == null || nuevoNombre.isBlank()) {
+            throw new com.agroruta.shared.exception.DatoInvalidoException("El nombre de la labor es obligatorio.");
+        }
+        this.nombre = nuevoNombre;
+        this.descripcion = nuevaDescripcion;
     }
 }

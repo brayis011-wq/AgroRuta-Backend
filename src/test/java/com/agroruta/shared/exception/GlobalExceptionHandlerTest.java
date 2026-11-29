@@ -34,6 +34,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 @DisplayName("GlobalExceptionHandler")
 class GlobalExceptionHandlerTest {
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private GlobalExceptionHandler handler;
 

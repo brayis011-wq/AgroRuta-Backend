@@ -138,6 +138,14 @@ final class FormatoReporte {
         return FormatoReporte.pesos(BigDecimal.valueOf(v).setScale(0, RoundingMode.HALF_UP));
     }
 
+    static String pesosDe(BigDecimal v) {
+        return FormatoReporte.pesos(v == null ? BigDecimal.ZERO : v.setScale(0, RoundingMode.HALF_UP));
+    }
+
+    static String pesosConSigno(BigDecimal v) {
+        return v != null && v.signum() < 0 ? "-" + pesosDe(v.negate()) : pesosDe(v);
+    }
+
     /** "-$300.000" para una pérdida (la fuente del PDF no tiene el signo menos tipográfico) */
     static String pesosConSigno(double v) {
         return v < 0 ? "-" + pesosDe(-v) : pesosDe(v);

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("JornalRepositoryImpl - Pruebas Unitarias")
@@ -50,9 +51,9 @@ class JornalRepositoryImplTest {
                 TipoContrato.JORNAL,
                 cargo);
         jornalBase = new Jornal(1L, FECHA, trabajador, 10L, "Maíz", "Sin observaciones");
-        jornalBase.setValorJornal(new BigDecimal("80000"));
-        jornalBase.setLiquidado(false);
-        jornalBase.setActividades(List.of());
+        ReflectionTestUtils.setField(jornalBase, "valorJornal", new BigDecimal("80000"));
+        ReflectionTestUtils.setField(jornalBase, "liquidado", false);
+        ReflectionTestUtils.setField(jornalBase, "actividades", List.of());
 
         // ── entidad JPA ───────────────────────────────────────────────────
         CargoEntity cargoEntity = new CargoEntity();
@@ -126,9 +127,9 @@ class JornalRepositoryImplTest {
             entityLiquidado.setActividades(List.of());
 
             Jornal jornalLiquidado = new Jornal(2L, FECHA, jornalBase.getTrabajador(), 10L, "Maíz", "Liquidado");
-            jornalLiquidado.setValorJornal(new BigDecimal("80000"));
-            jornalLiquidado.setLiquidado(true);
-            jornalLiquidado.setActividades(List.of());
+            ReflectionTestUtils.setField(jornalLiquidado, "valorJornal", new BigDecimal("80000"));
+            ReflectionTestUtils.setField(jornalLiquidado, "liquidado", true);
+            ReflectionTestUtils.setField(jornalLiquidado, "actividades", List.of());
 
             when(jpa.save(any(JornalEntity.class))).thenReturn(entityLiquidado);
 

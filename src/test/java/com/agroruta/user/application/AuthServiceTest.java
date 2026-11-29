@@ -59,6 +59,9 @@ class AuthServiceTest {
     @Mock
     private com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor;
 
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
+
     @InjectMocks
     private AuthService authService;
 
@@ -397,7 +400,7 @@ class AuthServiceTest {
     @Test
     void loginConCorreoSinConfirmarDeberiaRechazarseDespuesDeLaContrasena() {
         DatosLogin request = new DatosLogin(EMAIL, PASSWORD, null, null);
-        usuarioGuardado.setEmailVerificado(false);
+        usuarioGuardado.pedirConfirmacionDeCorreo();
         when(buscarUsuarioUseCase.buscarPorEmail(EMAIL)).thenReturn(usuarioGuardado);
         when(verificacion.activa()).thenReturn(true);
 

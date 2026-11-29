@@ -1,7 +1,8 @@
 package com.agroruta.crop.infrastructure.web;
 
-import com.agroruta.crop.application.LluviaService;
-import com.agroruta.crop.domain.Lluvia;
+import com.agroruta.crop.application.ports.in.LluviaUseCase;
+import com.agroruta.crop.infrastructure.web.dto.LluviaResponse;
+import com.agroruta.crop.infrastructure.web.dto.ResumenLluviaResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
@@ -18,9 +19,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/farms/{fincaId}/rain")
 public class LluviaController {
 
-    private final LluviaService lluvias;
+    private final LluviaUseCase lluvias;
 
-    public LluviaController(LluviaService lluvias) {
+    public LluviaController(LluviaUseCase lluvias) {
         this.lluvias = lluvias;
     }
 
@@ -33,21 +34,21 @@ public class LluviaController {
     /** ?desde=2026-11-01&hasta=2026-11-21 (por defecto, los últimos 30 días) */
     @GetMapping
     @PreAuthorize("@ownership.fincaPropia(#fincaId, authentication)")
-    public ResponseEntity<Lluvia.Resumen> listar(
+    public ResponseEntity<ResumenLluviaResponse> listar(
             @PathVariable Long fincaId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
-        return ResponseEntity.ok(lluvias.deFinca(fincaId, desde, hasta));
+        return ResponseEntity.ok(ResumenLluviaResponse.de(lluvias.deFinca(fincaId, desde, hasta)));
     }
 
     /** Anota (o corrige) la lluvia de un día; 0 = ese día no llovió */
     @PutMapping("/{fecha}")
     @PreAuthorize("@ownership.fincaPropia(#fincaId, authentication)")
-    public ResponseEntity<Lluvia> anotar(
+    public ResponseEntity<LluviaResponse> anotar(
             @PathVariable Long fincaId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
             @Valid @RequestBody LluviaRequest req) {
-        return ResponseEntity.ok(lluvias.anotar(fincaId, fecha, req.milimetros()));
+        return ResponseEntity.ok(LluviaResponse.de(lluvias.anotar(fincaId, fecha, req.milimetros())));
     }
 
     @DeleteMapping("/{fecha}")

@@ -1,5 +1,6 @@
 package com.agroruta.worker.application.ports.out;
 
+import com.agroruta.worker.domain.CultivoInfo;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,25 +15,4 @@ public interface CultivoPort {
 
     /** Cultivos que siguen activos (no finalizados) en las fincas del agricultor. */
     List<CultivoInfo> activosDelAgricultor(Long agricultorId);
-
-    record CultivoInfo(
-            Long id,
-            Long agricultorId,
-            Long fincaId,
-            String fincaNombre,
-            Long loteId,
-            String loteNombre,
-            String tipoCultivo,
-            String variedad,
-            String estado) {
-
-        public boolean finalizado() {
-            return "FINALIZADO".equals(estado);
-        }
-
-        /** Nombre que se guarda en el jornal, p. ej. "Lote 2 · La Esperanza". */
-        public String nombre() {
-            return loteNombre + " · " + fincaNombre;
-        }
-    }
 }

@@ -4,10 +4,13 @@ import com.agroruta.report.application.ports.in.GenerarReporteFinancieroUseCase;
 import com.agroruta.report.application.ports.in.GenerateCropReportUseCase;
 import com.agroruta.report.application.ports.in.GeneratePayrollReportUseCase;
 import com.agroruta.report.domain.CropReport;
+import com.agroruta.report.domain.CuadernoCampo;
 import com.agroruta.report.domain.PayrollReport;
 import com.agroruta.report.domain.Periodo;
 import com.agroruta.report.domain.ReporteFinanciero;
 import com.agroruta.report.infrastructure.pdf.PdfReportService;
+import com.agroruta.report.infrastructure.web.dto.CropReportResponse;
+import com.agroruta.report.infrastructure.web.dto.PayrollReportResponse;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.security.CurrentUser;
 import java.time.LocalDate;
@@ -39,7 +42,7 @@ public class ReportController {
     private final GenerateCropReportUseCase generateCropReport;
     private final PdfReportService pdfReportService;
     private final GenerarReporteFinancieroUseCase generarReporteFinanciero;
-    private final com.agroruta.report.application.ports.out.CampoQueryPort campo;
+    private final com.agroruta.report.application.ports.in.CampoUseCase campo;
 
     @GetMapping(value = "/payroll", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> payrollReport(
@@ -132,11 +135,9 @@ public class ReportController {
             Authentication authentication) {
         Periodo periodo = Periodo.de(desde, hasta);
         Long dueno = CurrentUser.esAdmin(authentication) ? null : CurrentUser.id(authentication);
+        CuadernoCampo cuaderno = campo.cuaderno(dueno, fincaId, periodo);
         byte[] pdf = pdfReportService.generateFieldBookPdf(
-                campo.aplicaciones(dueno, fincaId, periodo),
-                periodo,
-                campo.nombreFinca(fincaId),
-                CurrentUser.nombre(authentication));
+                cuaderno.aplicaciones(), periodo, cuaderno.nombreFinca(), CurrentUser.nombre(authentication));
         return adjunto(pdf, "cuaderno-de-campo.pdf");
     }
 
@@ -150,19 +151,19 @@ public class ReportController {
     }
 
     @GetMapping(value = "/payroll/preview", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PayrollReport> payrollPreview(
+    public ResponseEntity<PayrollReportResponse> payrollPreview(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(payroll(authentication, Periodo.de(desde, hasta)));
+        return ResponseEntity.ok(PayrollReportResponse.de(payroll(authentication, Periodo.de(desde, hasta))));
     }
 
     @GetMapping(value = "/crops/preview", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CropReport> cropPreview(
+    public ResponseEntity<CropReportResponse> cropPreview(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             Authentication authentication) {
-        return ResponseEntity.ok(crops(authentication, Periodo.de(desde, hasta)));
+        return ResponseEntity.ok(CropReportResponse.de(crops(authentication, Periodo.de(desde, hasta))));
     }
 
     /** Administrador: todo. Resto: solo lo de su propio usuario. */

@@ -21,6 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Pruebas unitarias - CargoService")
@@ -146,7 +147,7 @@ class CargoServiceTest {
     @Test
     @DisplayName("actualizarCargo valida el nombre contra los cargos del dueño del cargo")
     void actualizarCargo_validaNombreContraElDuenoDelCargo() {
-        cargoBase.setAgricultorId(7L);
+        ReflectionTestUtils.setField(cargoBase, "agricultorId", 7L);
         when(cargoRepository.buscarPorId(1L)).thenReturn(Optional.of(cargoBase));
         when(cargoRepository.existsByNombreAndAgricultorIdAndIdNot("Supervisor", 7L, 1L))
                 .thenReturn(false);

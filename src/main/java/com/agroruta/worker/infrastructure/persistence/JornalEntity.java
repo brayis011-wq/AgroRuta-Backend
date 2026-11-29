@@ -41,7 +41,7 @@ public class JornalEntity {
     @Column(length = 500)
     private String observaciones;
 
-    @Column(name = "valor_jornal", nullable = false, precision = 10, scale = 2)
+    @Column(name = "valor_jornal", nullable = false, precision = 14, scale = 2)
     private BigDecimal valorJornal;
 
     @Column(nullable = false)
@@ -50,7 +50,7 @@ public class JornalEntity {
     @Column(precision = 10, scale = 2)
     private BigDecimal kilos;
 
-    @Column(name = "valor_kilo", precision = 10, scale = 2)
+    @Column(name = "valor_kilo", precision = 14, scale = 2)
     private BigDecimal valorKilo;
 
     /** La cosecha de la que salió este jornal (recolector); null si se anotó aparte */

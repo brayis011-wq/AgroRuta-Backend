@@ -11,6 +11,7 @@ import com.agroruta.crop.domain.Siembra;
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.ZonaHoraria;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -30,8 +31,11 @@ public class ActividadProgramadaService implements ActividadProgramadaUseCase {
 
     private final ActividadProgramadaRepository repositorio;
     private final SiembraRepository siembras;
+    private final Clock reloj;
 
-    public ActividadProgramadaService(ActividadProgramadaRepository repositorio, SiembraRepository siembras) {
+    public ActividadProgramadaService(
+            ActividadProgramadaRepository repositorio, SiembraRepository siembras, Clock reloj) {
+        this.reloj = reloj;
         this.repositorio = repositorio;
         this.siembras = siembras;
     }
@@ -64,7 +68,7 @@ public class ActividadProgramadaService implements ActividadProgramadaUseCase {
     @Override
     @Transactional(readOnly = true)
     public List<ConEstado> deSiembra(Long siembraId) {
-        return conEstado(siembraId, LocalDate.now(ZONA));
+        return conEstado(siembraId, LocalDate.now(reloj));
     }
 
     List<ConEstado> conEstado(Long siembraId, LocalDate hoy) {

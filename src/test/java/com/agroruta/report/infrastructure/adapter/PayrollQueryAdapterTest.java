@@ -8,7 +8,6 @@ import com.agroruta.report.domain.MonthlyPayment;
 import com.agroruta.worker.application.ports.out.NominaRepository;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.ResumenNominas;
-import com.agroruta.worker.infrastructure.persistence.JpaPagoRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -25,10 +24,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class PayrollQueryAdapterTest {
 
     @Mock
-    private JpaPagoRepository jpaPagoRepository;
+    private PagosReporteJdbc jpaPagoRepository;
 
     @Mock
     private NominaRepository nominaRepository;
+
+    @org.mockito.Spy
+    java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();
 
     @InjectMocks
     private PayrollQueryAdapter adapter;
@@ -83,8 +85,6 @@ class PayrollQueryAdapterTest {
         adapter.getMonthlyPayments(null, desde);
 
         verify(jpaPagoRepository).totalesPorMes(null, desde);
-        verify(jpaPagoRepository, never()).findAll();
-        verify(jpaPagoRepository, never()).findByAgricultorId(any());
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.agroruta.crop.application;
 
 import com.agroruta.crop.application.ports.in.DiagnosticoPlagaUseCase;
+import com.agroruta.crop.application.ports.in.LimitesDiagnosticoUseCase;
+import com.agroruta.crop.application.ports.out.AjustesDiagnosticoRepository;
 import com.agroruta.crop.application.ports.out.DiagnosticoIaPort;
 import com.agroruta.crop.application.ports.out.DiagnosticoPlagaRepository;
 import com.agroruta.crop.application.ports.out.SiembraRepository;
@@ -9,6 +11,8 @@ import com.agroruta.crop.domain.ConfianzaDiagnostico;
 import com.agroruta.crop.domain.ContextoCultivo;
 import com.agroruta.crop.domain.DiagnosticoPlaga;
 import com.agroruta.crop.domain.DiagnosticosSiembra;
+import com.agroruta.crop.domain.EstadoDiagnostico;
+import com.agroruta.crop.domain.LimitesDiagnostico;
 import com.agroruta.crop.domain.Siembra;
 import com.agroruta.crop.domain.TipoProblema;
 import com.agroruta.shared.exception.BusinessException;
@@ -30,7 +34,7 @@ import org.springframework.stereotype.Service;
  * metadatos antes de analizarla; en la bitácora queda una copia pequeña junto al resultado.
  */
 @Service
-public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase {
+public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase, LimitesDiagnosticoUseCase {
 
     static final int LIMITE_LISTA = 30;
     private static final int MAX_NOTA = 300;
@@ -38,8 +42,9 @@ public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase {
     private final DiagnosticoPlagaRepository repositorio;
     private final DiagnosticoIaPort ia;
     private final SiembraRepository siembras;
-    private final int maxPorDia;
-    private final int maxTotalDia;
+    /** Los del servidor (variables de entorno): rigen si el administrador no los cambió */
+    private final LimitesDiagnostico delServidor;
+
     private final Clock reloj;
 
     public DiagnosticoPlagaService(
@@ -52,15 +57,42 @@ public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase {
         this.repositorio = repositorio;
         this.ia = ia;
         this.siembras = siembras;
-        this.maxPorDia = maxPorDia;
-        this.maxTotalDia = maxTotalDia;
+        this.delServidor = new LimitesDiagnostico(Math.min(maxPorDia, maxTotalDia), maxTotalDia);
         this.reloj = reloj;
+    }
+
+    /** Los que guardó el administrador; null en pruebas antiguas */
+    private AjustesDiagnosticoRepository ajustes;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setAjustes(AjustesDiagnosticoRepository ajustes) {
+        this.ajustes = ajustes;
+    }
+
+    private LimitesDiagnostico limites() {
+        return ajustes == null ? delServidor : ajustes.guardados().orElse(delServidor);
+    }
+
+    @Override
+    public EstadoDiagnostico estadoDiagnostico() {
+        boolean propios = ajustes != null && ajustes.guardados().isPresent();
+        return new EstadoDiagnostico(ia.disponible(), limites(), repositorio.usoTotal(LocalDate.now(reloj)), propios);
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public EstadoDiagnostico cambiarLimites(int porPersona, int totalDia) {
+        LimitesDiagnostico nuevos = new LimitesDiagnostico(porPersona, totalDia);
+        if (ajustes == null) throw new IllegalStateException("Sin dónde guardar los límites");
+        ajustes.guardar(nuevos);
+        return estadoDiagnostico();
     }
 
     @Override
     public DiagnosticosSiembra deSiembra(Long siembraId, Long usuarioId) {
-        int restantes =
-                usuarioId == null ? 0 : Math.max(0, maxPorDia - repositorio.usoDe(usuarioId, LocalDate.now(reloj)));
+        int restantes = usuarioId == null
+                ? 0
+                : Math.max(0, limites().porPersona() - repositorio.usoDe(usuarioId, LocalDate.now(reloj)));
         return new DiagnosticosSiembra(ia.disponible(), restantes, repositorio.deSiembra(siembraId, LIMITE_LISTA));
     }
 
@@ -77,6 +109,9 @@ public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase {
         String notaLimpia = limpiar(nota, MAX_NOTA);
 
         LocalDate hoy = LocalDate.now(reloj);
+        LimitesDiagnostico limites = limites();
+        int maxPorDia = limites.porPersona();
+        int maxTotalDia = limites.totalDia();
         if (repositorio.usoDe(usuarioId, hoy) >= maxPorDia) {
             throw new BusinessException(
                     ErrorCode.TOO_MANY_ATTEMPTS,

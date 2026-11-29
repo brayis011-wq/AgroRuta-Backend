@@ -92,12 +92,12 @@ class ProgramacionYLluviaTest {
     private static CostosSiembra costos(double manoObra, double insumos, double otros) {
         return new CostosSiembra(
                 1L,
-                manoObra,
+                java.math.BigDecimal.valueOf(manoObra),
                 0,
-                insumos,
-                otros,
-                manoObra + insumos + otros,
-                0,
+                java.math.BigDecimal.valueOf(insumos),
+                java.math.BigDecimal.valueOf(otros),
+                java.math.BigDecimal.valueOf(manoObra + insumos + otros),
+                java.math.BigDecimal.ZERO,
                 0,
                 0,
                 null,

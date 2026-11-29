@@ -7,7 +7,7 @@ import static org.mockito.Mockito.*;
 
 import com.agroruta.shared.exception.SesionInvalidaException;
 import com.agroruta.shared.security.CookieSesion;
-import com.agroruta.user.application.AuthService;
+import com.agroruta.user.application.ports.in.AuthUseCase;
 import com.agroruta.user.application.ports.in.DatosLogin;
 import com.agroruta.user.application.ports.in.DatosRegistro;
 import com.agroruta.user.application.ports.in.SesionIniciada;
@@ -32,7 +32,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 class AuthControllerTest {
 
     @Mock
-    private AuthService authService;
+    private AuthUseCase authService;
 
     @Mock
     private SesionUseCase sesiones;

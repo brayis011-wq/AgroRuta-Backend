@@ -36,6 +36,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.test.util.ReflectionTestUtils;
 
 @DisplayName("AvisosCorreoListener")
 class AvisosCorreoListenerTest {
@@ -54,10 +55,15 @@ class AvisosCorreoListenerTest {
     @BeforeEach
     void setUp() {
         listener = new AvisosCorreoListener(
-                usuarios, trabajadores, pagos, preferencias, new MensajesCorreo("https://agroruta.app"), correo);
+                new com.agroruta.notification.infrastructure.adapter.DestinatariosAdapter(
+                        usuarios, trabajadores, pagos, null),
+                preferencias,
+                new MensajesCorreo("https://agroruta.app"),
+                correo,
+                com.agroruta.shared.prueba.RelojDePrueba.colombia());
         pedro = new Trabajador(
                 20L, "Pedro", "Gómez", "1052", null, null, LocalDate.of(2026, 1, 1), TipoContrato.JORNAL, null);
-        pedro.setAgricultorId(1L);
+        ReflectionTestUtils.setField(pedro, "agricultorId", 1L);
         pedro.solicitarAcceso(5L, "Pedro Gómez", "pedro@x.com");
         when(trabajadores.buscarPorId(20L)).thenReturn(Optional.of(pedro));
         when(usuarios.findById(1L)).thenReturn(Optional.of(agricultor));

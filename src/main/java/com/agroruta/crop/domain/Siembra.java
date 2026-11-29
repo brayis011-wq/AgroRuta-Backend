@@ -3,17 +3,20 @@ package com.agroruta.crop.domain;
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 /**
  * Una temporada de cultivo en un lote. Un lote puede tener muchas siembras en el tiempo,
  * pero solo una activa (no finalizada) a la vez.
  */
 @Getter
-@Setter
 @NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@Builder(builderMethodName = "reconstituir")
 public class Siembra {
 
     private Long id;
@@ -105,5 +108,20 @@ public class Siembra {
     public String nombreCompleto() {
         if (tipoCultivo == null || tipoCultivo.isBlank()) return variedad;
         return tipoCultivo + " · " + variedad;
+    }
+
+    /** Corrige el día en que se sembró */
+    public void cambiarFechaSiembra(LocalDate nuevaFecha) {
+        this.fechaSiembra = nuevaFecha;
+    }
+
+    public void cambiarCantidadPlantas(Integer nuevaCantidad) {
+        this.cantidadPlantas = nuevaCantidad;
+    }
+
+    /** Día en que terminó la temporada: solo tiene sentido si ya está finalizada */
+    public void cerrarTemporadaEn(LocalDate dia) {
+        if (estaActiva()) throw new EstadoInvalidoException("La temporada sigue en curso.");
+        this.fechaFin = dia;
     }
 }
