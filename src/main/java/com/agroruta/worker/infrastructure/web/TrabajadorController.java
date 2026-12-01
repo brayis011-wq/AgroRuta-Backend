@@ -32,7 +32,7 @@ public class TrabajadorController {
         return ResponseEntity.ok(lista.stream().map(TrabajadorResponse::from).toList());
     }
 
-    // ✅ /todos ANTES de /{id} para que Spring no lo confunda con un Long
+    // /todos ANTES de /{id} para que Spring no lo confunda con un Long
     @GetMapping("/all")
     public ResponseEntity<List<TrabajadorResponse>> listarTodos(Authentication authentication) {
         List<Trabajador> lista = CurrentUser.esAdmin(authentication)

@@ -1,11 +1,17 @@
 package com.agroruta.worker.application.ports.out;
 
 import com.agroruta.shared.util.Pagina;
+import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
+import com.agroruta.worker.domain.RendimientoTrabajador;
 import com.agroruta.worker.domain.ResumenJornales;
+import com.agroruta.worker.domain.ResumenJornalesInicio;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 public interface JornalRepository {
 
@@ -25,26 +31,28 @@ public interface JornalRepository {
 
     List<Jornal> buscarNoLiquidadosPorTrabajadorYPeriodo(Long trabajadorId, LocalDate inicio, LocalDate fin);
 
-    // ✅ NUEVO: excluye jornales que ya están en alguna nómina
+    /** Jornales sin liquidar del periodo que no están en ninguna nómina */
     List<Jornal> buscarDisponiblesParaNomina(Long trabajadorId, LocalDate inicio, LocalDate fin);
+
+    /** Lo mismo para varios trabajadores en una sola consulta (nómina de todo el equipo) */
+    List<Jornal> buscarDisponiblesParaNominaDe(Collection<Long> trabajadorIds, LocalDate inicio, LocalDate fin);
 
     void eliminar(Long id);
 
     /** Kilos y pagos por trabajador entre dos fechas (solo jornales con kilos). agricultorId null: todos */
-    List<com.agroruta.worker.domain.RendimientoTrabajador> rendimiento(
-            Long agricultorId, LocalDate inicio, LocalDate fin);
+    List<RendimientoTrabajador> rendimiento(Long agricultorId, LocalDate inicio, LocalDate fin);
 
     /** Los jornales de los recolectores de esas cosechas */
-    List<Jornal> buscarPorCosechas(java.util.Collection<Long> cosechaIds);
+    List<Jornal> buscarPorCosechas(Collection<Long> cosechaIds);
 
     /** Jornales de todos los trabajadores del agricultor entre dos fechas; agricultorId null: los de todos */
     List<Jornal> buscarDelEquipo(Long agricultorId, LocalDate inicio, LocalDate fin);
 
     /** De los jornales dados, los que ya están en alguna nómina */
-    java.util.Set<Long> idsEnNomina(java.util.Collection<Long> ids);
+    Set<Long> idsEnNomina(Collection<Long> ids);
 
     /** De los jornales dados que están en una nómina, el estado de esa nómina */
-    java.util.Map<Long, com.agroruta.worker.domain.EstadoNomina> estadosDeNomina(java.util.Collection<Long> ids);
+    Map<Long, EstadoNomina> estadosDeNomina(Collection<Long> ids);
 
     /** Jornales del trabajador, más recientes primero. inicio y fin son opcionales. */
     Pagina<Jornal> paginaPorTrabajador(Long trabajadorId, LocalDate inicio, LocalDate fin, int pagina, int tamano);
@@ -63,5 +71,5 @@ public interface JornalRepository {
      * Jornales de este mes (hasta hoy) y del mes anterior, y quiénes tienen jornal hoy, de los trabajadores
      * activos del agricultor. Con agricultorId null (Administrador) cuenta los de todos.
      */
-    com.agroruta.worker.domain.ResumenJornalesInicio resumenInicio(Long agricultorId, LocalDate hoy);
+    ResumenJornalesInicio resumenInicio(Long agricultorId, LocalDate hoy);
 }

@@ -1,23 +1,31 @@
 package com.agroruta.notification.application;
 
 import com.agroruta.crop.application.ports.in.AlertasCultivoUseCase;
+import com.agroruta.crop.application.ports.in.PresupuestoUseCase;
 import com.agroruta.crop.domain.AlertaCultivo;
 import com.agroruta.crop.domain.Finca;
 import com.agroruta.inventory.application.ports.in.StockBajoUseCase;
 import com.agroruta.inventory.domain.StockInsumo;
 import com.agroruta.notification.application.MensajesCorreo.ClimaFinca;
 import com.agroruta.notification.application.ports.in.AlertasDiariasUseCase;
+import com.agroruta.notification.application.ports.in.AvisosPushUseCase;
+import com.agroruta.notification.application.ports.in.BandejaAvisosUseCase;
+import com.agroruta.notification.application.ports.in.ConsejosClimaUseCase;
 import com.agroruta.notification.application.ports.in.PreferenciasCorreoUseCase;
 import com.agroruta.notification.application.ports.out.CorreoPort;
 import com.agroruta.notification.application.ports.out.DestinatariosPort;
+import com.agroruta.notification.domain.AvisoBandeja;
+import com.agroruta.notification.domain.AvisoPush;
 import com.agroruta.user.domain.Rol;
 import com.agroruta.user.domain.Usuario;
 import com.agroruta.weather.application.ports.in.WeatherUseCase;
+import com.agroruta.weather.domain.ConsejoClima;
 import com.agroruta.weather.domain.Pronostico;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,9 +52,9 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     private final StockBajoUseCase stockBajo;
     private final Clock reloj;
     /** null en pruebas antiguas: el resumen sale sin los consejos por horas */
-    private final com.agroruta.notification.application.ports.in.ConsejosClimaUseCase consejosClima;
+    private final ConsejosClimaUseCase consejosClima;
     /** null si no hay avisos push (pruebas): el resumen solo sale por correo */
-    private com.agroruta.notification.application.ports.in.AvisosPushUseCase push;
+    private AvisosPushUseCase push;
     /** Último día que se mandó, para que un reintento de la tarea no duplique correos */
     private final AtomicReference<LocalDate> ultimoEnvio = new AtomicReference<>();
 
@@ -72,7 +80,7 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
             CorreoPort correo,
             StockBajoUseCase stockBajo,
             Clock reloj,
-            com.agroruta.notification.application.ports.in.ConsejosClimaUseCase consejosClima) {
+            ConsejosClimaUseCase consejosClima) {
         this.consejosClima = consejosClima;
         this.destinatarios = destinatarios;
         this.preferencias = preferencias;
@@ -85,23 +93,23 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     }
 
     @Autowired(required = false)
-    void setPush(com.agroruta.notification.application.ports.in.AvisosPushUseCase push) {
+    void setPush(AvisosPushUseCase push) {
         this.push = push;
     }
 
     /** Avisos de presupuesto por temporada (null en pruebas antiguas) */
-    private com.agroruta.crop.application.ports.in.PresupuestoUseCase presupuestos;
+    private PresupuestoUseCase presupuestos;
 
     @Autowired(required = false)
-    void setPresupuestos(com.agroruta.crop.application.ports.in.PresupuestoUseCase presupuestos) {
+    void setPresupuestos(PresupuestoUseCase presupuestos) {
         this.presupuestos = presupuestos;
     }
 
     /** Bandeja de la app: el resumen queda en la campana aunque no tenga correo ni push */
-    private com.agroruta.notification.application.ports.in.BandejaAvisosUseCase bandeja;
+    private BandejaAvisosUseCase bandeja;
 
     @Autowired(required = false)
-    void setBandeja(com.agroruta.notification.application.ports.in.BandejaAvisosUseCase bandeja) {
+    void setBandeja(BandejaAvisosUseCase bandeja) {
         this.bandeja = bandeja;
     }
 
@@ -142,23 +150,20 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
         }
         List<ClimaFinca> tiempo = climaDe(u.getId(), alertas.stream().anyMatch(AlertaCultivo::esFumigacionPendiente));
         List<StockInsumo> stock = stockDe(u.getId());
-        List<com.agroruta.weather.domain.ConsejoClima> consejos = consejosDe(u.getId());
+        List<ConsejoClima> consejos = consejosDe(u.getId());
         if (alertas.isEmpty() && tiempo.isEmpty() && stock.isEmpty() && consejos.isEmpty()) return false;
         String corto = resumenCorto(alertas, tiempo, stock, consejos, hoy);
         if (porPush) {
-            push.enviar(
-                    u.getId(),
-                    new com.agroruta.notification.domain.AvisoPush(
-                            "Tu finca hoy", corto, "/dashboard", "resumen-" + hoy));
+            push.enviar(u.getId(), new AvisoPush("Tu finca hoy", corto, "/dashboard", "resumen-" + hoy));
         }
         if (bandeja != null) {
             // Los conteos dejan armar el texto en inglés; el resumen en español va como cuerpo
-            bandeja.avisar(new com.agroruta.notification.domain.AvisoBandeja.Nuevo(
+            bandeja.avisar(new AvisoBandeja.Nuevo(
                     u.getId(),
-                    com.agroruta.notification.domain.AvisoBandeja.Tipo.RESUMEN_DIA,
+                    AvisoBandeja.Tipo.RESUMEN_DIA,
                     "Tu finca hoy",
                     corto,
-                    java.util.Map.of(
+                    Map.of(
                             "fecha",
                             hoy.toString(),
                             "alertas",
@@ -182,12 +187,12 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
             List<AlertaCultivo> alertas,
             List<ClimaFinca> tiempo,
             List<StockInsumo> stock,
-            List<com.agroruta.weather.domain.ConsejoClima> consejos,
+            List<ConsejoClima> consejos,
             LocalDate hoy) {
         List<String> partes = new ArrayList<>();
         // Primero lo que cambia el plan del día: no fumigar, helada, lluvia fuerte
         consejos.stream()
-                .filter(c -> c.nivel() == com.agroruta.weather.domain.ConsejoClima.Nivel.ALERTA)
+                .filter(c -> c.nivel() == ConsejoClima.Nivel.ALERTA)
                 .findFirst()
                 .or(() -> consejos.stream().findFirst())
                 .ifPresent(c -> {
@@ -209,7 +214,7 @@ public class AlertasDiariasService implements AlertasDiariasUseCase {
     }
 
     /** "No fumigues hoy: llueve a las 3"; si falla, el resumen sale igual sin esa parte */
-    private List<com.agroruta.weather.domain.ConsejoClima> consejosDe(Long agricultorId) {
+    private List<ConsejoClima> consejosDe(Long agricultorId) {
         if (consejosClima == null) return List.of();
         try {
             // Un "todo bien para fumigar" no justifica un correo por sí solo, pero sí acompaña a los demás avisos

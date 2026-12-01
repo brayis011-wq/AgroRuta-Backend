@@ -2,14 +2,23 @@ package com.agroruta.worker.infrastructure.persistence;
 
 import com.agroruta.shared.util.Pagina;
 import com.agroruta.worker.application.ports.out.JornalRepository;
+import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.EstadoTrabajador;
 import com.agroruta.worker.domain.Jornal;
+import com.agroruta.worker.domain.RendimientoTrabajador;
 import com.agroruta.worker.domain.ResumenJornales;
 import com.agroruta.worker.domain.ResumenJornalesInicio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -79,7 +88,13 @@ class JornalRepositoryImpl implements JornalRepository {
 
     @Override
     public List<Jornal> buscarDisponiblesParaNomina(Long trabajadorId, LocalDate inicio, LocalDate fin) {
-        return jpa.findDisponiblesParaNomina(trabajadorId, inicio, fin).stream()
+        return buscarDisponiblesParaNominaDe(List.of(trabajadorId), inicio, fin);
+    }
+
+    @Override
+    public List<Jornal> buscarDisponiblesParaNominaDe(Collection<Long> trabajadorIds, LocalDate inicio, LocalDate fin) {
+        if (trabajadorIds.isEmpty()) return List.of();
+        return jpa.findDisponiblesParaNomina(trabajadorIds, inicio, fin).stream()
                 .map(WorkerMapper::toDomain)
                 .collect(Collectors.toList());
     }
@@ -90,10 +105,9 @@ class JornalRepositoryImpl implements JornalRepository {
     }
 
     @Override
-    public List<com.agroruta.worker.domain.RendimientoTrabajador> rendimiento(
-            Long agricultorId, LocalDate inicio, LocalDate fin) {
+    public List<RendimientoTrabajador> rendimiento(Long agricultorId, LocalDate inicio, LocalDate fin) {
         return jpa.rendimiento(agricultorId, inicio, fin).stream()
-                .map(f -> new com.agroruta.worker.domain.RendimientoTrabajador(
+                .map(f -> new RendimientoTrabajador(
                         (Long) f[0],
                         ((f[1] == null ? "" : f[1]) + " " + (f[2] == null ? "" : f[2])).trim(),
                         (String) f[3],
@@ -104,8 +118,7 @@ class JornalRepositoryImpl implements JornalRepository {
                         entero(f[8]),
                         decimal(f[9]),
                         decimal(f[10])))
-                .sorted(java.util.Comparator.comparing(
-                        com.agroruta.worker.domain.RendimientoTrabajador::nombre, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(RendimientoTrabajador::nombre, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
 
@@ -114,7 +127,7 @@ class JornalRepositoryImpl implements JornalRepository {
     }
 
     @Override
-    public List<Jornal> buscarPorCosechas(java.util.Collection<Long> cosechaIds) {
+    public List<Jornal> buscarPorCosechas(Collection<Long> cosechaIds) {
         if (cosechaIds == null || cosechaIds.isEmpty()) return List.of();
         return jpa.findByCosechaIdIn(cosechaIds).stream()
                 .map(WorkerMapper::toDomain)
@@ -129,19 +142,17 @@ class JornalRepositoryImpl implements JornalRepository {
     }
 
     @Override
-    public java.util.Map<Long, com.agroruta.worker.domain.EstadoNomina> estadosDeNomina(
-            java.util.Collection<Long> ids) {
-        java.util.Map<Long, com.agroruta.worker.domain.EstadoNomina> res = new java.util.HashMap<>();
+    public Map<Long, EstadoNomina> estadosDeNomina(Collection<Long> ids) {
+        Map<Long, EstadoNomina> res = new HashMap<>();
         if (ids == null || ids.isEmpty()) return res;
-        for (Object[] f : jpa.estadosDeNomina(ids))
-            res.put((Long) f[0], (com.agroruta.worker.domain.EstadoNomina) f[1]);
+        for (Object[] f : jpa.estadosDeNomina(ids)) res.put((Long) f[0], (EstadoNomina) f[1]);
         return res;
     }
 
     @Override
-    public java.util.Set<Long> idsEnNomina(java.util.Collection<Long> ids) {
-        if (ids == null || ids.isEmpty()) return java.util.Set.of();
-        return new java.util.HashSet<>(jpa.idsEnNomina(ids));
+    public Set<Long> idsEnNomina(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return Set.of();
+        return new HashSet<>(jpa.idsEnNomina(ids));
     }
 
     @Override
@@ -196,7 +207,7 @@ class JornalRepositoryImpl implements JornalRepository {
                 jpa.trabajadoresConJornal(agricultorId, EstadoTrabajador.ACTIVO, hoy));
     }
 
-    private static <E, D> Pagina<D> aPagina(Page<E> p, java.util.function.Function<E, D> f) {
+    private static <E, D> Pagina<D> aPagina(Page<E> p, Function<E, D> f) {
         return new Pagina<>(
                 p.getContent().stream().map(f).toList(),
                 p.getNumber(),

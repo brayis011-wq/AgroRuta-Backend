@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 @ExtendWith(MockitoExtension.class)
@@ -115,6 +116,21 @@ class OpenWeatherAdapterTest {
                     assertThrows(ExternalApiException.class, () -> adapter.fetchWeatherByCity("Bogotá"));
 
             assertTrue(ex.getMessage().contains("Error al consultar OpenWeatherMap"));
+        }
+
+        @Test
+        @DisplayName("El error no guarda la causa: su mensaje trae la URL con la clave y terminaría en el log")
+        void elErrorNoLlevaLaClave() {
+            when(restTemplate.getForObject(anyString(), eq(Map.class)))
+                    .thenThrow(new ResourceAccessException(
+                            "I/O error on GET request for https://api.openweathermap.org/x?appid=test-api-key"));
+
+            ExternalApiException ex =
+                    assertThrows(ExternalApiException.class, () -> adapter.fetchWeatherByCity("Bogotá"));
+
+            assertNull(ex.getCause());
+            assertFalse(ex.getMessage().contains("test-api-key"));
+            assertTrue(ex.getMessage().contains("ResourceAccessException"));
         }
     }
 

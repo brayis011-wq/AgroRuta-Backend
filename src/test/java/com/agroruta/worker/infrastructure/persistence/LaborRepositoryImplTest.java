@@ -86,66 +86,6 @@ class LaborRepositoryImplTest {
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  existsByNombre
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("existsByNombre()")
-    class ExistsByNombre {
-
-        @Test
-        @DisplayName("Debe retornar true cuando el nombre ya está registrado")
-        void debeRetornarTrueSiNombreExiste() {
-            when(jpa.existsByNombre("Fumigación")).thenReturn(true);
-
-            boolean resultado = repository.existsByNombre("Fumigación");
-
-            assertTrue(resultado);
-            verify(jpa, times(1)).existsByNombre("Fumigación");
-        }
-
-        @Test
-        @DisplayName("Debe retornar false cuando el nombre no está registrado")
-        void debeRetornarFalseSiNombreNoExiste() {
-            when(jpa.existsByNombre("Poda")).thenReturn(false);
-
-            boolean resultado = repository.existsByNombre("Poda");
-
-            assertFalse(resultado);
-            verify(jpa, times(1)).existsByNombre("Poda");
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
-    //  existsByNombreAndIdNot
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("existsByNombreAndIdNot()")
-    class ExistsByNombreAndIdNot {
-
-        @Test
-        @DisplayName("Debe retornar true cuando otro registro usa el mismo nombre")
-        void debeRetornarTrueSiHayConflictoDeNombre() {
-            when(jpa.existsByNombreAndIdNot("Fumigación", 2L)).thenReturn(true);
-
-            boolean resultado = repository.existsByNombreAndIdNot("Fumigación", 2L);
-
-            assertTrue(resultado);
-            verify(jpa, times(1)).existsByNombreAndIdNot("Fumigación", 2L);
-        }
-
-        @Test
-        @DisplayName("Debe retornar false cuando el propio registro tiene ese nombre (sin conflicto)")
-        void debeRetornarFalseSiElMismoRegistroTieneElNombre() {
-            when(jpa.existsByNombreAndIdNot("Fumigación", 1L)).thenReturn(false);
-
-            boolean resultado = repository.existsByNombreAndIdNot("Fumigación", 1L);
-
-            assertFalse(resultado);
-            verify(jpa, times(1)).existsByNombreAndIdNot("Fumigación", 1L);
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
     //  buscarPorId
     // ══════════════════════════════════════════════════════════════════════
     @Nested
@@ -175,46 +115,6 @@ class LaborRepositoryImplTest {
 
             assertTrue(resultado.isEmpty());
             verify(jpa, times(1)).findById(99L);
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
-    //  listarTodas
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("listarTodas()")
-    class ListarTodas {
-
-        @Test
-        @DisplayName("Debe retornar todas las actividades mapeadas al dominio")
-        void debeRetornarTodasLasActividades() {
-            LaborEntity otraEntity = new LaborEntity();
-            otraEntity.setId(2L);
-            otraEntity.setNombre("Riego");
-            otraEntity.setDescripcion("Riego por aspersión");
-            otraEntity.setActiva(false);
-
-            when(jpa.findAll()).thenReturn(List.of(entityBase, otraEntity));
-
-            List<Labor> resultado = repository.listarTodas();
-
-            assertEquals(2, resultado.size());
-            assertEquals("Fumigación", resultado.get(0).getNombre());
-            assertEquals("Riego", resultado.get(1).getNombre());
-            assertTrue(resultado.get(0).isActiva());
-            assertFalse(resultado.get(1).isActiva());
-            verify(jpa, times(1)).findAll();
-        }
-
-        @Test
-        @DisplayName("Debe retornar lista vacía si no hay actividades registradas")
-        void debeRetornarListaVaciaSiNoHayActividades() {
-            when(jpa.findAll()).thenReturn(List.of());
-
-            List<Labor> resultado = repository.listarTodas();
-
-            assertTrue(resultado.isEmpty());
-            verify(jpa, times(1)).findAll();
         }
     }
 

@@ -1,8 +1,10 @@
 package com.agroruta.finance.application.ports.in;
 
+import com.agroruta.finance.domain.EstadoPrecios;
 import com.agroruta.finance.domain.PrecioCultivo;
 import com.agroruta.finance.domain.PrecioReferencia;
 import com.agroruta.finance.domain.PreferenciaPrecio;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -32,8 +34,8 @@ public interface PreciosReferenciaUseCase {
      * Guarda los precios de una respuesta del DANE descargada en otro lado (un PC en Colombia la sube,
      * porque el DANE no deja conectar desde Render) y devuelve cómo quedaron.
      */
-    com.agroruta.finance.domain.EstadoPrecios cargarRespuesta(java.io.InputStream xml);
+    EstadoPrecios cargarRespuesta(InputStream xml);
 
     /** Si hay precios, de qué semana, si se están trayendo y el último error (y los pide si hace falta) */
-    com.agroruta.finance.domain.EstadoPrecios estado();
+    EstadoPrecios estado();
 }

@@ -31,7 +31,7 @@ public interface NominaUseCase {
 
     void eliminarNomina(Long nominaId);
 
-    Nomina reactivarNomina(Long nominaId); // ✅ NUEVO
+    Nomina reactivarNomina(Long nominaId);
 
     Nomina buscarPorId(Long id);
 

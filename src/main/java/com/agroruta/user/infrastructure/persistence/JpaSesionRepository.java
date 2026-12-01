@@ -1,6 +1,7 @@
 package com.agroruta.user.infrastructure.persistence;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -17,8 +18,7 @@ public interface JpaSesionRepository extends JpaRepository<SesionEntity, Long> {
 
     @Query("SELECT s FROM SesionEntity s WHERE s.usuarioId = :usuarioId AND s.revocadoEn IS NULL "
             + "AND s.rotadoEn IS NULL AND s.expiraEn > :ahora ORDER BY s.creadoEn DESC")
-    java.util.List<SesionEntity> buscarAbiertas(
-            @Param("usuarioId") Long usuarioId, @Param("ahora") LocalDateTime ahora);
+    List<SesionEntity> buscarAbiertas(@Param("usuarioId") Long usuarioId, @Param("ahora") LocalDateTime ahora);
 
     @Modifying
     @Query("UPDATE SesionEntity s SET s.revocadoEn = :ahora WHERE s.usuarioId = :usuarioId "

@@ -3,9 +3,12 @@ package com.agroruta.user.application;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.user.application.ports.in.IntentosLoginUseCase;
+import com.agroruta.user.domain.BloqueoLogin;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -71,13 +74,12 @@ public class IntentosLogin implements IntentosLoginUseCase {
 
     /** Los correos que siguen bloqueados ahora mismo (para que el administrador los desbloquee) */
     @Override
-    public java.util.List<com.agroruta.user.domain.BloqueoLogin> bloqueados() {
+    public List<BloqueoLogin> bloqueados() {
         Instant ahora = reloj.instant();
         return registros.entrySet().stream()
                 .filter(e -> e.getValue().bloqueadoHasta != null && ahora.isBefore(e.getValue().bloqueadoHasta))
-                .map(e -> new com.agroruta.user.domain.BloqueoLogin(
-                        e.getKey(), e.getValue().fallos, e.getValue().bloqueadoHasta))
-                .sorted(java.util.Comparator.comparing(com.agroruta.user.domain.BloqueoLogin::hasta))
+                .map(e -> new BloqueoLogin(e.getKey(), e.getValue().fallos, e.getValue().bloqueadoHasta))
+                .sorted(Comparator.comparing(BloqueoLogin::hasta))
                 .toList();
     }
 

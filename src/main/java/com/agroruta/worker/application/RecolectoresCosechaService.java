@@ -12,8 +12,17 @@ import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.Labor;
+import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +55,7 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
     public List<Jornal> guardarRecolectores(
             Long cosechaId, Long cultivoId, LocalDate fecha, List<Recoleccion> recolectores) {
         List<Recoleccion> lista = recolectores == null ? List.of() : recolectores;
-        java.util.Map<Long, Recoleccion> porTrabajador = new java.util.LinkedHashMap<>();
+        Map<Long, Recoleccion> porTrabajador = new LinkedHashMap<>();
         for (Recoleccion r : lista) {
             if (r == null || r.trabajadorId() == null)
                 throw new DatoInvalidoException("Elige quién recogió en cada fila.");
@@ -55,9 +64,9 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
             }
         }
         List<Jornal> actuales = jornalRepository.buscarPorCosechas(List.of(cosechaId));
-        java.util.Map<Long, EstadoNomina> estados = jornalRepository.estadosDeNomina(
+        Map<Long, EstadoNomina> estados = jornalRepository.estadosDeNomina(
                 actuales.stream().map(Jornal::getId).toList());
-        java.util.Map<Long, Jornal> actualPorTrabajador = new java.util.HashMap<>();
+        Map<Long, Jornal> actualPorTrabajador = new HashMap<>();
         actuales.forEach(j -> actualPorTrabajador.put(j.getTrabajador().getId(), j));
 
         // Lo que ya está en una nómina aprobada o pagada no se toca: debe venir igual
@@ -69,12 +78,12 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
                 throw new EstadoInvalidoException(
                         "El jornal de " + j.getTrabajador().getNombreCompleto()
                                 + " en esta cosecha ya está en una nómina "
-                                + (estado == null ? "pagada" : estado.name().toLowerCase(java.util.Locale.ROOT))
+                                + (estado == null ? "pagada" : estado.name().toLowerCase(Locale.ROOT))
                                 + ": para cambiarlo, primero anula esa nómina.");
             }
         }
 
-        List<Jornal> resultado = new java.util.ArrayList<>();
+        List<Jornal> resultado = new ArrayList<>();
         for (Jornal j : actuales) {
             EstadoNomina estado = estados.get(j.getId());
             if (fijo(j, estado)) {
@@ -155,7 +164,7 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
         return r.valorDia() == null || iguales(j.getValorJornal(), r.valorDia());
     }
 
-    private static boolean iguales(java.math.BigDecimal a, java.math.BigDecimal b) {
+    private static boolean iguales(BigDecimal a, BigDecimal b) {
         return a != null && b != null && a.compareTo(b) == 0;
     }
 
@@ -165,15 +174,14 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
                 cultivoPort.buscar(cultivoId).map(CultivoInfo::agricultorId).orElse(null);
         return laborRepository.listarActivasPara(agricultorId).stream()
                 .filter(l -> {
-                    String n = java.text.Normalizer.normalize(
-                                    l.getNombre() == null ? "" : l.getNombre(), java.text.Normalizer.Form.NFD)
+                    String n = Normalizer.normalize(l.getNombre() == null ? "" : l.getNombre(), Normalizer.Form.NFD)
                             .replaceAll("\\p{M}", "")
                             .trim()
-                            .toLowerCase(java.util.Locale.ROOT);
+                            .toLowerCase(Locale.ROOT);
                     return n.equals("recoleccion") || n.equals("cosecha");
                 })
-                .sorted(java.util.Comparator.comparing((Labor l) ->
-                        !l.getNombre().toLowerCase(java.util.Locale.ROOT).startsWith("recole")))
+                .sorted(Comparator.comparing(
+                        (Labor l) -> !l.getNombre().toLowerCase(Locale.ROOT).startsWith("recole")))
                 .map(Labor::getId)
                 .limit(1)
                 .toList();
@@ -181,22 +189,20 @@ public class RecolectoresCosechaService implements RecolectoresCosechaUseCase {
 
     @Transactional(readOnly = true)
     @Override
-    public List<Jornal> jornalesDeCosechas(java.util.Collection<Long> cosechaIds) {
+    public List<Jornal> jornalesDeCosechas(Collection<Long> cosechaIds) {
         return jornalRepository.buscarPorCosechas(cosechaIds);
     }
 
     @Transactional(readOnly = true)
     @Override
-    public java.util.Map<Long, EstadoNomina> estadosDeNomina(java.util.Collection<Long> jornalIds) {
-        return jornalIds == null || jornalIds.isEmpty()
-                ? java.util.Map.of()
-                : jornalRepository.estadosDeNomina(jornalIds);
+    public Map<Long, EstadoNomina> estadosDeNomina(Collection<Long> jornalIds) {
+        return jornalIds == null || jornalIds.isEmpty() ? Map.of() : jornalRepository.estadosDeNomina(jornalIds);
     }
 
     @Override
     public void quitarRecolectores(Long cosechaId) {
         List<Jornal> actuales = jornalRepository.buscarPorCosechas(List.of(cosechaId));
-        java.util.Map<Long, EstadoNomina> estados = jornalRepository.estadosDeNomina(
+        Map<Long, EstadoNomina> estados = jornalRepository.estadosDeNomina(
                 actuales.stream().map(Jornal::getId).toList());
         for (Jornal j : actuales) {
             if (fijo(j, estados.get(j.getId()))) {

@@ -21,10 +21,20 @@ on:
     - cron: '17 7 * * *'   # todos los días 2:17 a. m. hora de Colombia
   workflow_dispatch:        # también se puede correr a mano desde la pestaña Actions
 
+# Solo sube artifacts: no necesita permisos sobre el repositorio
+permissions: {}
+
 jobs:
   copia:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Los secretos entran como variables de entorno y no pegados dentro del script
+    # (recomendación de GitHub: un valor con comillas o $() no puede cambiar el comando)
+    env:
+      DB_HOST: ${{ secrets.BACKUP_DB_HOST }}
+      DB_PORT: ${{ secrets.BACKUP_DB_PORT }}
+      DB_USER: ${{ secrets.BACKUP_DB_USER }}
+      DB_NAME: ${{ secrets.BACKUP_DB_NAME }}
     steps:
       - name: Instalar cliente de MySQL
         run: sudo apt-get update -qq && sudo apt-get install -y -qq mysql-client gnupg
@@ -37,11 +47,11 @@ jobs:
           FECHA=$(date -u +%F)
           echo "FECHA=$FECHA" >> "$GITHUB_ENV"
           # Mismas opciones que usa la app (compatibles con TiDB)
-          mysqldump --host="${{ secrets.BACKUP_DB_HOST }}" --port="${{ secrets.BACKUP_DB_PORT }}" \
-            --user="${{ secrets.BACKUP_DB_USER }}" --ssl-mode=REQUIRED \
+          mysqldump --host="$DB_HOST" --port="$DB_PORT" \
+            --user="$DB_USER" --ssl-mode=REQUIRED \
             --no-tablespaces --column-statistics=0 --set-gtid-purged=OFF \
             --skip-triggers --skip-add-locks --skip-lock-tables \
-            "${{ secrets.BACKUP_DB_NAME }}" | gzip -9 > "agroruta-$FECHA.sql.gz"
+            "$DB_NAME" | gzip -9 > "agroruta-$FECHA.sql.gz"
           # Una copia vacía o casi vacía es un error, no una copia
           test "$(stat -c%s "agroruta-$FECHA.sql.gz")" -gt 1024
 
@@ -50,11 +60,11 @@ jobs:
           MYSQL_PWD: ${{ secrets.BACKUP_DB_PASSWORD }}
         run: |
           set -euo pipefail
-          mysqldump --host="${{ secrets.BACKUP_DB_HOST }}" --port="${{ secrets.BACKUP_DB_PORT }}" \
-            --user="${{ secrets.BACKUP_DB_USER }}" --ssl-mode=REQUIRED \
+          mysqldump --host="$DB_HOST" --port="$DB_PORT" \
+            --user="$DB_USER" --ssl-mode=REQUIRED \
             --no-data --skip-comments --no-tablespaces --column-statistics=0 --set-gtid-purged=OFF \
             --skip-triggers --skip-add-locks --skip-lock-tables \
-            "${{ secrets.BACKUP_DB_NAME }}" \
+            "$DB_NAME" \
             | sed -E 's/ AUTO_INCREMENT=[0-9]+//' > "esquema-$FECHA.sql"
           grep -q "CREATE TABLE" "esquema-$FECHA.sql"
 

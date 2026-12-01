@@ -5,16 +5,19 @@ import com.agroruta.crop.application.ports.in.SiembraUseCase;
 import com.agroruta.crop.application.ports.out.CosechaRepository;
 import com.agroruta.crop.application.ports.out.FumigacionRepository;
 import com.agroruta.crop.application.ports.out.RecolectoresPort;
+import com.agroruta.crop.application.ports.out.VentasSiembraPort;
 import com.agroruta.crop.domain.*;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.EnumParser;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,22 +31,22 @@ public class CosechaService implements CosechaUseCase {
     private final CosechaRepository cosechaRepository;
     private final SiembraUseCase siembraUseCase;
     private final FumigacionRepository fumigacionRepository;
+    /** Ventas de la siembra: lo vendido sale de lo cosechado */
+    private final VentasSiembraPort ventasPort;
+    /** Recolectores de la cosecha (jornales del equipo) */
+    private final RecolectoresPort recolectoresPort;
 
     public CosechaService(
             CosechaRepository cosechaRepository,
             SiembraUseCase siembraUseCase,
-            FumigacionRepository fumigacionRepository) {
+            FumigacionRepository fumigacionRepository,
+            VentasSiembraPort ventasPort,
+            RecolectoresPort recolectoresPort) {
         this.cosechaRepository = cosechaRepository;
         this.siembraUseCase = siembraUseCase;
         this.fumigacionRepository = fumigacionRepository;
-    }
-
-    // ── Ventas de la siembra (lo vendido sale de lo cosechado); null en pruebas que no las usan ──
-    private com.agroruta.crop.application.ports.out.VentasSiembraPort ventasPort;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setVentasPort(com.agroruta.crop.application.ports.out.VentasSiembraPort ventasPort) {
         this.ventasPort = ventasPort;
+        this.recolectoresPort = recolectoresPort;
     }
 
     /**
@@ -51,10 +54,10 @@ public class CosechaService implements CosechaUseCase {
      * (se quedarían ventas sin de dónde salir). Subirla siempre se puede.
      */
     private void revisarVendido(Long siembraId, double cambio) {
-        if (ventasPort == null || cambio >= 0) return;
+        if (cambio >= 0) return;
         double vendido = ventasPort.ventasDeSiembra(siembraId).stream()
-                .map(com.agroruta.crop.application.ports.out.VentasSiembraPort.VentaDeSiembra::kg)
-                .filter(java.util.Objects::nonNull)
+                .map(VentasSiembraPort.VentaDeSiembra::kg)
+                .filter(Objects::nonNull)
                 .mapToDouble(BigDecimal::doubleValue)
                 .sum();
         Double total = cosechaRepository.totalKgBySiembraId(siembraId);
@@ -70,17 +73,9 @@ public class CosechaService implements CosechaUseCase {
 
     private static String kilos(double kg) {
         return BigDecimal.valueOf(kg)
-                .setScale(2, java.math.RoundingMode.HALF_UP)
+                .setScale(2, RoundingMode.HALF_UP)
                 .stripTrailingZeros()
                 .toPlainString();
-    }
-
-    // ── Recolectores (jornales del equipo); null en pruebas que no los usan ──
-    private RecolectoresPort recolectoresPort;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setRecolectoresPort(RecolectoresPort recolectoresPort) {
-        this.recolectoresPort = recolectoresPort;
     }
 
     @Override
@@ -110,7 +105,7 @@ public class CosechaService implements CosechaUseCase {
         cosecha.marcarCarencia(revisarCarencia(siembraId, fecha, confirmarCarencia));
         revisarKilos(cantidadKg, recolectores);
         Cosecha guardada = cosechaRepository.save(cosecha);
-        if (recolectores != null && !recolectores.isEmpty() && recolectoresPort != null) {
+        if (recolectores != null && !recolectores.isEmpty()) {
             recolectoresPort.guardar(guardada.getId(), siembraId, guardada.getFecha(), recolectores);
         }
         return conRecolectores(guardada);
@@ -133,7 +128,7 @@ public class CosechaService implements CosechaUseCase {
     }
 
     private Cosecha conRecolectores(Cosecha c) {
-        if (recolectoresPort != null && c != null && c.getId() != null) {
+        if (c != null && c.getId() != null) {
             c.adjuntarRecolectores(
                     recolectoresPort.deCosechas(List.of(c.getId())).getOrDefault(c.getId(), List.of()));
         }
@@ -141,7 +136,7 @@ public class CosechaService implements CosechaUseCase {
     }
 
     private List<Cosecha> conRecolectores(List<Cosecha> lista) {
-        if (recolectoresPort == null || lista.isEmpty()) return lista;
+        if (lista.isEmpty()) return lista;
         var mapa =
                 recolectoresPort.deCosechas(lista.stream().map(Cosecha::getId).toList());
         lista.forEach(c -> c.adjuntarRecolectores(mapa.getOrDefault(c.getId(), List.of())));
@@ -193,7 +188,7 @@ public class CosechaService implements CosechaUseCase {
         }
         revisarKilos(cantidadKg != null ? cantidadKg : cosecha.getCantidadKg(), lista);
         Cosecha guardada = aplicarCambios(cosecha, fecha, cantidadKg, calidad, observaciones, confirmarCarencia);
-        if (lista != null && recolectoresPort != null) {
+        if (lista != null) {
             recolectoresPort.guardar(guardada.getId(), guardada.getSiembraId(), guardada.getFecha(), lista);
         }
         return conRecolectores(guardada);
@@ -255,7 +250,7 @@ public class CosechaService implements CosechaUseCase {
     public void eliminarCosecha(Long id) {
         Cosecha cosecha = buscarCosechaPorId(id);
         revisarVendido(cosecha.getSiembraId(), -(cosecha.getCantidadKg() == null ? 0 : cosecha.getCantidadKg()));
-        if (recolectoresPort != null) recolectoresPort.quitar(id);
+        recolectoresPort.quitar(id);
         cosechaRepository.deleteById(id);
     }
 

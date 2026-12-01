@@ -22,23 +22,8 @@ class LaborRepositoryImpl implements LaborRepository {
     }
 
     @Override
-    public boolean existsByNombre(String nombre) {
-        return jpa.existsByNombre(nombre);
-    }
-
-    @Override
-    public boolean existsByNombreAndIdNot(String nombre, Long id) {
-        return jpa.existsByNombreAndIdNot(nombre, id);
-    }
-
-    @Override
     public Optional<Labor> buscarPorId(Long id) {
         return jpa.findById(id).map(WorkerMapper::toDomain);
-    }
-
-    @Override
-    public List<Labor> listarTodas() {
-        return jpa.findAll().stream().map(WorkerMapper::toDomain).collect(Collectors.toList());
     }
 
     @Override

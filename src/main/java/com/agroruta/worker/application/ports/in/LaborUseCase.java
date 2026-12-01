@@ -21,6 +21,4 @@ public interface LaborUseCase {
 
     /** Activas que puede usar el agricultor: las comunes y las suyas. */
     List<Labor> listarActivasPara(Long agricultorId);
-
-    List<Labor> listarTodas();
 }

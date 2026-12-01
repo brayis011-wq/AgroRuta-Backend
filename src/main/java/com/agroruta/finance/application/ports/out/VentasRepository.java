@@ -1,6 +1,8 @@
 package com.agroruta.finance.application.ports.out;
 
+import com.agroruta.finance.domain.KilosEnBodega;
 import com.agroruta.finance.domain.Venta;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -24,7 +26,7 @@ public interface VentasRepository {
     void eliminarAbono(Long ventaId, Long abonoId);
 
     /** Lo cobrado (suma de abonos) entre dos fechas */
-    java.math.BigDecimal cobradoEntre(Long agricultorId, LocalDate desde, LocalDate hasta);
+    BigDecimal cobradoEntre(Long agricultorId, LocalDate desde, LocalDate hasta);
 
     /** Nombres de compradores ya usados, para sugerirlos */
     List<String> compradores(Long agricultorId);
@@ -33,8 +35,8 @@ public interface VentasRepository {
     List<Venta> listarPorSiembra(Long siembraId);
 
     /** Por siembra con cosechas: kilos recogidos y vendidos. agricultorId null: todas */
-    List<com.agroruta.finance.domain.KilosEnBodega> kilosEnBodega(Long agricultorId);
+    List<KilosEnBodega> kilosEnBodega(Long agricultorId);
 
     /** La bodega de una siembra; vacío si no tiene cosechas */
-    java.util.Optional<com.agroruta.finance.domain.KilosEnBodega> kilosDeSiembra(Long siembraId);
+    Optional<KilosEnBodega> kilosDeSiembra(Long siembraId);
 }

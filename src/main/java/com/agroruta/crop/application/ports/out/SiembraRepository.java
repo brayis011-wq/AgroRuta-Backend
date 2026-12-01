@@ -2,6 +2,7 @@ package com.agroruta.crop.application.ports.out;
 
 import com.agroruta.crop.domain.EstadoCultivo;
 import com.agroruta.crop.domain.Siembra;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,9 @@ public interface SiembraRepository {
     Optional<Siembra> findActivaByLoteId(Long loteId);
     /** Las temporadas vigentes del lote, la más reciente primero */
     List<Siembra> findHistorialByLoteId(Long loteId);
+
+    /** Historial de varios lotes en una sola consulta (por lote, la más reciente primero) */
+    List<Siembra> findHistorialByLoteIds(Collection<Long> loteIds);
 
     boolean existsActivaByLoteId(Long loteId);
 

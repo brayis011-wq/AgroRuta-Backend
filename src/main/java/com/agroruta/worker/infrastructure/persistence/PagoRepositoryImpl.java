@@ -11,6 +11,7 @@ import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -72,7 +73,7 @@ class PagoRepositoryImpl implements PagoRepository {
                 WorkerMapper::toDomain);
     }
 
-    private static <E, D> Pagina<D> aPagina(Page<E> p, java.util.function.Function<E, D> f) {
+    private static <E, D> Pagina<D> aPagina(Page<E> p, Function<E, D> f) {
         return new Pagina<>(
                 p.getContent().stream().map(f).toList(),
                 p.getNumber(),

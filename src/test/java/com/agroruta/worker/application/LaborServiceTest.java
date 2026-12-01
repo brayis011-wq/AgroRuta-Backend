@@ -197,31 +197,6 @@ class LaborServiceTest {
 
     // ── listarTodas ───────────────────────────────────────────────────────
 
-    @Test
-    @DisplayName("listarTodas debe retornar todas las actividades sin importar estado")
-    void listarTodas_debeRetornarTodasLasActividades() {
-        Labor inactiva = new Labor(3L, "Fumigación", "Desc 3");
-        inactiva.desactivar();
-
-        List<Labor> todas = List.of(actividadBase, inactiva);
-        when(laborRepository.listarTodas()).thenReturn(todas);
-
-        List<Labor> resultado = laborService.listarTodas();
-
-        assertEquals(2, resultado.size());
-        verify(laborRepository).listarTodas();
-    }
-
-    @Test
-    @DisplayName("listarTodas debe retornar lista vacía cuando no hay actividades")
-    void listarTodas_sinActividades_debeRetornarListaVacia() {
-        when(laborRepository.listarTodas()).thenReturn(List.of());
-
-        List<Labor> resultado = laborService.listarTodas();
-
-        assertTrue(resultado.isEmpty());
-    }
-
     // ── labores por agricultor ────────────────────────────────────────────
 
     @Test

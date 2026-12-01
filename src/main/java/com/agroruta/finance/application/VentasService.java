@@ -2,12 +2,16 @@ package com.agroruta.finance.application;
 
 import com.agroruta.finance.application.ports.in.VentasUseCase;
 import com.agroruta.finance.application.ports.out.VentasRepository;
+import com.agroruta.finance.domain.KilosEnBodega;
 import com.agroruta.finance.domain.ResumenVentas;
 import com.agroruta.finance.domain.Venta;
 import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -107,8 +111,7 @@ public class VentasService implements VentasUseCase {
     }
 
     private static String kilos(BigDecimal kg) {
-        return new java.text.DecimalFormat(
-                        "#,##0.##", java.text.DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-CO")))
+        return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.forLanguageTag("es-CO")))
                 .format(kg);
     }
 
@@ -214,12 +217,12 @@ public class VentasService implements VentasUseCase {
 
     @Transactional(readOnly = true)
     @Override
-    public List<com.agroruta.finance.domain.KilosEnBodega> kilosEnBodega(Long agricultorId) {
+    public List<KilosEnBodega> kilosEnBodega(Long agricultorId) {
         return repositorio.kilosEnBodega(agricultorId);
     }
 
     private static String pesos(BigDecimal v) {
-        java.text.NumberFormat f = java.text.NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"));
+        NumberFormat f = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("es-CO"));
         f.setMaximumFractionDigits(0);
         return f.format(v);
     }

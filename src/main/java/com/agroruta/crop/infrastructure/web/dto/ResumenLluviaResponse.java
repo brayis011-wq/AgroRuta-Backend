@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.Lluvia;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -12,7 +13,7 @@ public record ResumenLluviaResponse(
         Long diasSinLluvia,
         List<LluviaResponse> dias) {
 
-    public static ResumenLluviaResponse de(com.agroruta.crop.domain.Lluvia.Resumen d) {
+    public static ResumenLluviaResponse de(Lluvia.Resumen d) {
         return new ResumenLluviaResponse(
                 d.ultimos7(),
                 d.ultimos30(),
@@ -27,7 +28,7 @@ public record ResumenLluviaResponse(
 
     public record LluviaResponse(LocalDate fecha, BigDecimal milimetros) {
 
-        public static LluviaResponse de(com.agroruta.crop.domain.Lluvia d) {
+        public static LluviaResponse de(Lluvia d) {
             return new LluviaResponse(d.fecha(), d.milimetros());
         }
     }

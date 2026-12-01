@@ -1,6 +1,7 @@
 package com.agroruta.crop.application.ports.in;
 
 import com.agroruta.crop.domain.Cosecha;
+import com.agroruta.crop.domain.Recolector;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -35,7 +36,7 @@ public interface CosechaUseCase {
             Long siembraId,
             BigDecimal precioKg,
             boolean confirmarCarencia,
-            java.util.List<com.agroruta.crop.domain.Recolector> recolectores);
+            List<Recolector> recolectores);
 
     default Cosecha registrarCosecha(
             LocalDate fecha,
@@ -82,7 +83,7 @@ public interface CosechaUseCase {
             String observaciones,
             BigDecimal precioKg,
             boolean confirmarCarencia,
-            java.util.List<com.agroruta.crop.domain.Recolector> recolectores);
+            List<Recolector> recolectores);
 
     default Cosecha actualizarCosecha(
             Long id, LocalDate fecha, Double cantidadKg, String calidad, String observaciones, BigDecimal precioKg) {

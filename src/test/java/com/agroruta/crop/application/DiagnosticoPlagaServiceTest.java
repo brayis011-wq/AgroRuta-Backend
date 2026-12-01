@@ -8,10 +8,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.agroruta.crop.application.ports.out.AjustesDiagnosticoRepository;
 import com.agroruta.crop.application.ports.out.DiagnosticoIaPort;
 import com.agroruta.crop.application.ports.out.DiagnosticoPlagaRepository;
 import com.agroruta.crop.application.ports.out.SiembraRepository;
@@ -68,7 +70,8 @@ class DiagnosticoPlagaServiceTest {
     @BeforeEach
     void preparar() {
         Clock reloj = Clock.fixed(Instant.parse("2026-11-11T15:00:00Z"), ZONA);
-        service = new DiagnosticoPlagaService(repositorio, ia, siembras, 3, 100, reloj);
+        service = new DiagnosticoPlagaService(
+                repositorio, ia, siembras, mock(AjustesDiagnosticoRepository.class), 3, 100, reloj);
         lenient().when(ia.disponible()).thenReturn(true);
 
         Siembra siembra = Siembra.reconstituir()

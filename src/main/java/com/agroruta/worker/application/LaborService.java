@@ -77,11 +77,6 @@ public class LaborService implements LaborUseCase {
     }
 
     @Transactional(readOnly = true)
-    public List<Labor> listarTodas() {
-        return laborRepository.listarTodas();
-    }
-
-    @Transactional(readOnly = true)
     @Override
     public List<Labor> listarActivasPara(Long agricultorId) {
         return laborRepository.listarActivasPara(agricultorId);

@@ -110,7 +110,7 @@ public class NominaController {
         return ResponseEntity.noContent().build();
     }
 
-    // ✅ NUEVO — vuelve la nómina a estado BORRADOR
+    // Vuelve la nómina a estado BORRADOR
     @PatchMapping("/{id}/reactivate")
     @PreAuthorize("@ownership.nominaPropia(#id, authentication)")
     public ResponseEntity<NominaResponse> reactivar(@PathVariable Long id) {

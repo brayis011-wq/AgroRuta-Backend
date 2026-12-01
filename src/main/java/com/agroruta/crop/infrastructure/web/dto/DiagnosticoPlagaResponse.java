@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.DiagnosticoPlaga;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public record DiagnosticoPlagaResponse(
         List<String> otrasPosibilidades,
         String advertencia) {
 
-    public static DiagnosticoPlagaResponse de(com.agroruta.crop.domain.DiagnosticoPlaga d) {
+    public static DiagnosticoPlagaResponse de(DiagnosticoPlaga d) {
         return new DiagnosticoPlagaResponse(
                 d.id(),
                 d.siembraId(),

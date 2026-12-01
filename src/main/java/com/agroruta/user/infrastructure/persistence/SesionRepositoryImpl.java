@@ -3,6 +3,7 @@ package com.agroruta.user.infrastructure.persistence;
 import com.agroruta.user.application.ports.out.SesionRepository;
 import com.agroruta.user.domain.Sesion;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -42,7 +43,7 @@ public class SesionRepositoryImpl implements SesionRepository {
     }
 
     @Override
-    public java.util.List<Sesion> buscarAbiertas(Long usuarioId, LocalDateTime ahora) {
+    public List<Sesion> buscarAbiertas(Long usuarioId, LocalDateTime ahora) {
         return jpa.buscarAbiertas(usuarioId, ahora).stream()
                 .map(SesionRepositoryImpl::aDominio)
                 .toList();

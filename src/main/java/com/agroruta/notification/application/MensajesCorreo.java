@@ -5,6 +5,7 @@ import com.agroruta.inventory.domain.StockInsumo;
 import com.agroruta.inventory.domain.UnidadBase;
 import com.agroruta.notification.domain.Correo;
 import com.agroruta.notification.domain.PlantillaCorreo;
+import com.agroruta.weather.domain.ConsejoClima;
 import com.agroruta.weather.domain.Pronostico;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -12,9 +13,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -204,7 +207,7 @@ public class MensajesCorreo {
             List<AlertaCultivo> alertas,
             List<ClimaFinca> clima,
             List<StockInsumo> stock,
-            List<com.agroruta.weather.domain.ConsejoClima> consejos) {
+            List<ConsejoClima> consejos) {
         List<String[]> fumigar = new ArrayList<>(),
                 labores = new ArrayList<>(),
                 restricciones = new ArrayList<>(),
@@ -268,8 +271,8 @@ public class MensajesCorreo {
             }
         }
         // Con consejos por horas de una finca, sobra el aviso general de esa misma finca
-        java.util.Set<String> conConsejo = new java.util.HashSet<>();
-        for (com.agroruta.weather.domain.ConsejoClima c : consejos) {
+        Set<String> conConsejo = new HashSet<>();
+        for (ConsejoClima c : consejos) {
             String texto = consejo(c, hoy);
             if (texto == null) continue;
             conConsejo.add(c.finca());
@@ -369,7 +372,7 @@ public class MensajesCorreo {
     }
 
     /** Texto de un consejo de clima; null si no vale la pena decirlo en el correo */
-    static String consejo(com.agroruta.weather.domain.ConsejoClima c, LocalDate hoy) {
+    static String consejo(ConsejoClima c, LocalDate hoy) {
         String dia = c.dia() != null && c.dia().isAfter(hoy) ? "mañana" : "hoy";
         String porque = "VIENTO".equals(c.motivo()) ? "viento fuerte" : "lluvia";
         String desde = c.problemaDesde() == null ? "" : " desde las " + hora(c.problemaDesde());
@@ -396,7 +399,7 @@ public class MensajesCorreo {
     }
 
     /** "3 p. m.", "10:30 a. m." (a mano: el formato de Java usa espacios especiales) */
-    static String hora(java.time.LocalDateTime t) {
+    static String hora(LocalDateTime t) {
         int h = t.getHour() % 12 == 0 ? 12 : t.getHour() % 12;
         String minutos = t.getMinute() == 0 ? "" : String.format(":%02d", t.getMinute());
         return h + minutos + (t.getHour() < 12 ? " a. m." : " p. m.");

@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.Recolector;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -9,6 +10,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public record CosechaRequest(
         @NotNull(message = "La fecha es obligatoria")
@@ -34,7 +36,7 @@ public record CosechaRequest(
 
         /** Quién la recogió y cómo se le paga; null = no se tocan (al editar) */
         @jakarta.validation.Valid @Size(max = 60, message = "Son demasiados recolectores para una cosecha")
-        java.util.List<RecolectorRequest> recolectores,
+        List<RecolectorRequest> recolectores,
 
         @NotNull(message = "La siembra es obligatoria") @Positive(message = "La siembra no es válida")
         Long siembraId) {
@@ -69,12 +71,12 @@ public record CosechaRequest(
             @DecimalMax(value = "99999999.99", message = "El valor es demasiado grande")
             BigDecimal valorDia) {
 
-        public com.agroruta.crop.domain.Recolector aDominio() {
-            return new com.agroruta.crop.domain.Recolector(trabajadorId, modalidad, kilos, valorKilo, valorDia);
+        public Recolector aDominio() {
+            return new Recolector(trabajadorId, modalidad, kilos, valorKilo, valorDia);
         }
     }
 
-    public java.util.List<com.agroruta.crop.domain.Recolector> recolectoresDominio() {
+    public List<Recolector> recolectoresDominio() {
         return recolectores == null
                 ? null
                 : recolectores.stream().map(RecolectorRequest::aDominio).toList();

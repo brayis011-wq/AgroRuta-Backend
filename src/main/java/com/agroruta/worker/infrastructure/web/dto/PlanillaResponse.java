@@ -1,5 +1,6 @@
 package com.agroruta.worker.infrastructure.web.dto;
 
+import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.ModalidadPago;
 import com.agroruta.worker.domain.PlanillaSemanal;
 import com.agroruta.worker.domain.Trabajador;
@@ -31,7 +32,7 @@ public record PlanillaResponse(LocalDate inicio, LocalDate fin, List<Fila> traba
             boolean liquidado,
             boolean enNomina,
             /** PENDIENTE (se puede corregir), APROBADA, PAGADA, ANULADA o null */
-            com.agroruta.worker.domain.EstadoNomina nominaEstado) {}
+            EstadoNomina nominaEstado) {}
 
     public static PlanillaResponse from(PlanillaSemanal p) {
         List<Fila> filas = p.trabajadores().stream().map(PlanillaResponse::fila).toList();

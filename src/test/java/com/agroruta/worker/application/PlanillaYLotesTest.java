@@ -69,7 +69,12 @@ class PlanillaYLotesTest {
     @BeforeEach
     void setUp() {
         jornalService = new JornalService(
-                jornales, trabajadores, labores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
+                jornales,
+                trabajadores,
+                labores,
+                cultivos,
+                nominas,
+                com.agroruta.shared.prueba.RelojDePrueba.colombia());
         consulta = new ConsultaJornalesService(
                 jornales, trabajadores, cultivos, com.agroruta.shared.prueba.RelojDePrueba.colombia());
         nominaService =
@@ -154,7 +159,6 @@ class PlanillaYLotesTest {
 
     @Test
     void quitarUnJornalDeLaPlanillaCorrigeSuNominaPendiente() {
-        jornalService.setNominaRepository(nominas);
         Jornal a = jornal(12L, ana, LUNES), b = jornal(13L, ana, LUNES.plusDays(1));
         Nomina n = new Nomina(30L, ana, LUNES, LUNES.plusDays(14), new ArrayList<>(List.of(a, b)));
         when(jornales.buscarPorId(12L)).thenReturn(Optional.of(a));
@@ -171,7 +175,6 @@ class PlanillaYLotesTest {
 
     @Test
     void siEraElUnicoJornalSeEliminaLaNominaPendiente() {
-        jornalService.setNominaRepository(nominas);
         Jornal a = jornal(14L, ana, LUNES);
         when(jornales.buscarPorId(14L)).thenReturn(Optional.of(a));
         when(jornales.estadosDeNomina(List.of(14L))).thenReturn(java.util.Map.of(14L, EstadoNomina.PENDIENTE));
@@ -184,7 +187,6 @@ class PlanillaYLotesTest {
 
     @Test
     void unJornalNuevoEntraEnLaNominaPendienteQueCubreEseDia() {
-        jornalService.setNominaRepository(nominas);
         Nomina n = new Nomina(32L, ana, LUNES, LUNES.plusDays(14), new ArrayList<>(List.of(jornal(15L, ana, LUNES))));
         when(trabajadores.buscarPorId(1L)).thenReturn(Optional.of(ana));
         when(jornales.buscarPorTrabajadorYPeriodo(any(), any(), any())).thenReturn(List.of());
@@ -219,9 +221,8 @@ class PlanillaYLotesTest {
     void laQuincenaDelEquipoSaltaAQuienNoTieneJornales() {
         LocalDate fin = LUNES.plusDays(14);
         when(trabajadores.listarTodosPorAgricultor(AGRICULTOR)).thenReturn(List.of(ana, beto));
-        when(jornales.buscarDisponiblesParaNomina(1L, LUNES, fin))
+        when(jornales.buscarDisponiblesParaNominaDe(List.of(1L, 2L), LUNES, fin))
                 .thenReturn(new ArrayList<>(List.of(jornal(1L, ana, LUNES))));
-        when(jornales.buscarDisponiblesParaNomina(2L, LUNES, fin)).thenReturn(List.of());
         when(nominas.guardar(any())).thenAnswer(i -> i.getArgument(0));
 
         List<Nomina> creadas = nominaService.generarParaTodos(AGRICULTOR, LUNES, fin);
@@ -235,7 +236,7 @@ class PlanillaYLotesTest {
     @Test
     void sinJornalesEnElEquipoAvisa() {
         when(trabajadores.listarTodosPorAgricultor(AGRICULTOR)).thenReturn(List.of(ana));
-        when(jornales.buscarDisponiblesParaNomina(any(), any(), any())).thenReturn(List.of());
+        when(jornales.buscarDisponiblesParaNominaDe(any(), any(), any())).thenReturn(List.of());
         assertThatThrownBy(() -> nominaService.generarParaTodos(AGRICULTOR, LUNES, LUNES.plusDays(14)))
                 .isInstanceOf(EstadoInvalidoException.class);
     }

@@ -1,6 +1,7 @@
 package com.agroruta.crop.infrastructure.persistence;
 
 import com.agroruta.crop.domain.EstadoCultivo;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,6 +18,8 @@ public interface JpaSiembraRepository extends JpaRepository<SiembraEntity, Long>
             Long loteId, EstadoCultivo estadoCultivo);
 
     List<SiembraEntity> findByLoteIdAndEliminadoEnIsNullOrderByFechaSiembraDescIdDesc(Long loteId);
+
+    List<SiembraEntity> findByLoteIdInAndEliminadoEnIsNullOrderByFechaSiembraDescIdDesc(Collection<Long> ids);
 
     boolean existsByLoteIdAndEstadoCultivoNotAndEliminadoEnIsNull(Long loteId, EstadoCultivo estadoCultivo);
 

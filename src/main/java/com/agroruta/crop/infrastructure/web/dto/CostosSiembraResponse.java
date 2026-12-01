@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.CostosSiembra;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -24,7 +25,7 @@ public record CostosSiembraResponse(
         String fuenteIngresos,
         double kgVendidos) {
 
-    public static CostosSiembraResponse de(com.agroruta.crop.domain.CostosSiembra d) {
+    public static CostosSiembraResponse de(CostosSiembra d) {
         return new CostosSiembraResponse(
                 d.siembraId(),
                 d.manoObra(),
@@ -56,7 +57,7 @@ public record CostosSiembraResponse(
 
     public record CostoTrabajadorResponse(Long trabajadorId, String nombre, int jornales, BigDecimal valor) {
 
-        public static CostoTrabajadorResponse de(com.agroruta.crop.domain.CostosSiembra.CostoTrabajador d) {
+        public static CostoTrabajadorResponse de(CostosSiembra.CostoTrabajador d) {
             return new CostoTrabajadorResponse(d.trabajadorId(), d.nombre(), d.jornales(), d.valor());
         }
     }
@@ -64,7 +65,7 @@ public record CostosSiembraResponse(
     public record CostoMesResponse(
             String mes, BigDecimal manoObra, BigDecimal insumos, BigDecimal otros, BigDecimal ingresos) {
 
-        public static CostoMesResponse de(com.agroruta.crop.domain.CostosSiembra.CostoMes d) {
+        public static CostoMesResponse de(CostosSiembra.CostoMes d) {
             return new CostoMesResponse(d.mes(), d.manoObra(), d.insumos(), d.otros(), d.ingresos());
         }
     }

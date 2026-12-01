@@ -53,7 +53,7 @@ public class FumigacionService implements FumigacionUseCase {
     public Fumigacion registrarFumigacion(
             LocalDate fecha,
             String producto,
-            Long agriculturalInputId, // ← nuevo parámetro
+            Long agriculturalInputId,
             Double dosis,
             String unidadMedida,
             Double areaAplicada,

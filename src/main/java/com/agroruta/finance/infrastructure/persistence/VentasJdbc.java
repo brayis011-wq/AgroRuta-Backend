@@ -1,8 +1,10 @@
 package com.agroruta.finance.infrastructure.persistence;
 
 import com.agroruta.finance.application.ports.out.VentasRepository;
+import com.agroruta.finance.domain.KilosEnBodega;
 import com.agroruta.finance.domain.Venta;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
@@ -153,19 +155,19 @@ public class VentasJdbc implements VentasRepository {
     }
 
     @Override
-    public List<com.agroruta.finance.domain.KilosEnBodega> kilosEnBodega(Long agricultorId) {
+    public List<KilosEnBodega> kilosEnBodega(Long agricultorId) {
         return agricultorId == null
                 ? bodega("", " LIMIT 300")
                 : bodega(" AND f.agricultor_id = ?", " LIMIT 300", agricultorId);
     }
 
     @Override
-    public java.util.Optional<com.agroruta.finance.domain.KilosEnBodega> kilosDeSiembra(Long siembraId) {
+    public Optional<KilosEnBodega> kilosDeSiembra(Long siembraId) {
         return bodega(" AND s.id = ?", "", siembraId).stream().findFirst();
     }
 
     /** Siembras con cosechas: kilos recogidos y vendidos (filtro: condición extra del WHERE) */
-    private List<com.agroruta.finance.domain.KilosEnBodega> bodega(String filtro, String limite, Object... args) {
+    private List<KilosEnBodega> bodega(String filtro, String limite, Object... args) {
         String sql = """
                 SELECT s.id, s.tipo_cultivo, s.variedad, l.nombre AS lote, f.nombre AS finca, s.estado_cultivo,
                        c.kg AS cosechados, c.ultima, COALESCE(v.kg, 0) AS vendidos
@@ -180,13 +182,13 @@ public class VentasJdbc implements VentasRepository {
                  WHERE s.eliminado_en IS NULL""";
         return jdbc.query(
                 sql + filtro + " ORDER BY c.ultima DESC, s.id DESC" + limite,
-                (rs, i) -> new com.agroruta.finance.domain.KilosEnBodega(
+                (rs, i) -> new KilosEnBodega(
                         rs.getLong("id"),
                         rs.getString("tipo_cultivo"),
                         rs.getString("variedad"),
                         rs.getString("lote"),
                         rs.getString("finca"),
-                        BigDecimal.valueOf(rs.getDouble("cosechados")).setScale(2, java.math.RoundingMode.HALF_UP),
+                        BigDecimal.valueOf(rs.getDouble("cosechados")).setScale(2, RoundingMode.HALF_UP),
                         rs.getBigDecimal("vendidos"),
                         rs.getDate("ultima").toLocalDate(),
                         "FINALIZADO".equals(rs.getString("estado_cultivo"))),

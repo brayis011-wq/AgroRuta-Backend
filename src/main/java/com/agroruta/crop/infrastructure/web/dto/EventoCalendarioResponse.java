@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.EventoCalendario;
 import java.time.LocalDate;
 
 /** Respuesta de la API con la misma forma que EventoCalendario: así un cambio en el dominio no cambia el JSON. */
@@ -15,7 +16,7 @@ public record EventoCalendarioResponse(
         String cultivo,
         Long refId) {
 
-    public static EventoCalendarioResponse de(com.agroruta.crop.domain.EventoCalendario d) {
+    public static EventoCalendarioResponse de(EventoCalendario d) {
         return new EventoCalendarioResponse(
                 d.fecha(),
                 d.tipo(),

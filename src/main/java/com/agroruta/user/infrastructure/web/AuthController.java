@@ -1,9 +1,11 @@
 package com.agroruta.user.infrastructure.web;
 
+import com.agroruta.shared.config.SesionProperties;
 import com.agroruta.shared.security.CookieSesion;
 import com.agroruta.user.application.ports.in.AuthUseCase;
 import com.agroruta.user.application.ports.in.SesionIniciada;
 import com.agroruta.user.application.ports.in.SesionUseCase;
+import com.agroruta.user.application.ports.in.SesionesAbiertasUseCase;
 import com.agroruta.user.infrastructure.web.dto.AuthResponse;
 import com.agroruta.user.infrastructure.web.dto.LoginRequest;
 import com.agroruta.user.infrastructure.web.dto.ReenviarVerificacionRequest;
@@ -14,6 +16,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +32,7 @@ public class AuthController {
     private final AuthUseCase authService;
     private final SesionUseCase sesiones;
     private final CookieSesion cookie;
-    private com.agroruta.user.application.ports.in.SesionesAbiertasUseCase abiertas;
+    private SesionesAbiertasUseCase abiertas;
 
     public AuthController(AuthUseCase authService, SesionUseCase sesiones, CookieSesion cookie) {
         this.authService = authService;
@@ -38,16 +41,15 @@ public class AuthController {
     }
 
     /** Cookie de "dispositivo recordado" (no pedir el código de dos pasos por 30 días) */
-    private CookieDispositivo cookieDispositivo =
-            new CookieDispositivo(new com.agroruta.shared.config.SesionProperties(30, true));
+    private CookieDispositivo cookieDispositivo = new CookieDispositivo(new SesionProperties(30, true));
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     public void setCookieDispositivo(CookieDispositivo cookieDispositivo) {
         this.cookieDispositivo = cookieDispositivo;
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
-    public void setAbiertas(com.agroruta.user.application.ports.in.SesionesAbiertasUseCase abiertas) {
+    @Autowired
+    public void setAbiertas(SesionesAbiertasUseCase abiertas) {
         this.abiertas = abiertas;
     }
 

@@ -3,11 +3,14 @@ package com.agroruta.report.infrastructure.pdf;
 import static com.agroruta.report.infrastructure.pdf.FormatoReporte.*;
 import static com.agroruta.report.infrastructure.pdf.PdfLienzo.*;
 
+import com.agroruta.report.domain.AplicacionCampo;
 import com.agroruta.report.domain.CostosTemporada;
 import com.agroruta.report.domain.CropDetail;
 import com.agroruta.report.domain.CropReport;
+import com.agroruta.report.domain.GastosGenerales;
 import com.agroruta.report.domain.MonthlyPayment;
 import com.agroruta.report.domain.PayrollReport;
+import com.agroruta.report.domain.Periodo;
 import com.agroruta.report.domain.RentabilidadLote;
 import com.agroruta.report.domain.ReporteFinanciero;
 import com.agroruta.report.domain.TemporadaFinanzas;
@@ -499,8 +502,7 @@ public class PdfReportService {
     }
 
     /** Gastos de las fincas que no son de una siembra: se restan para ver la ganancia real */
-    private void gastosGenerales(PdfLienzo pdf, com.agroruta.report.domain.GastosGenerales g, BigDecimal ganancia)
-            throws IOException {
+    private void gastosGenerales(PdfLienzo pdf, GastosGenerales g, BigDecimal ganancia) throws IOException {
         if (g == null || g.total().signum() <= 0) return;
         pdf.seccion("Gastos generales de las fincas");
         BigDecimal real = (ganancia == null ? BigDecimal.ZERO : ganancia).subtract(g.total());
@@ -543,10 +545,7 @@ public class PdfReportService {
      * carencia y reentrada), como lo piden las certificaciones y algunos compradores.
      */
     public byte[] generateFieldBookPdf(
-            List<com.agroruta.report.domain.AplicacionCampo> aplicaciones,
-            com.agroruta.report.domain.Periodo periodo,
-            String finca,
-            String preparadoPara) {
+            List<AplicacionCampo> aplicaciones, Periodo periodo, String finca, String preparadoPara) {
         String sub = "Registro de aplicaciones de productos" + (finca != null ? " · " + finca : "") + " · "
                 + textoPeriodo(periodo);
         try (PdfLienzo pdf = new PdfLienzo("Cuaderno de campo", sub)) {

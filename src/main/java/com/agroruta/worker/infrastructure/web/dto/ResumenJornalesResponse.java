@@ -1,5 +1,6 @@
 package com.agroruta.worker.infrastructure.web.dto;
 
+import com.agroruta.worker.domain.ResumenJornales;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -12,7 +13,7 @@ public record ResumenJornalesResponse(
         LocalDate primeraPendiente,
         LocalDate ultimaPendiente) {
 
-    public static ResumenJornalesResponse de(com.agroruta.worker.domain.ResumenJornales d) {
+    public static ResumenJornalesResponse de(ResumenJornales d) {
         return new ResumenJornalesResponse(
                 d.cantidad(),
                 d.valorTotal(),

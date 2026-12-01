@@ -1,5 +1,6 @@
 package com.agroruta.user.infrastructure.web.dto;
 
+import com.agroruta.user.application.ports.in.DatosLogin;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -22,7 +23,7 @@ public record LoginRequest(
         /** Con el código: no volver a pedirlo en este dispositivo durante 30 días (por defecto, sí) */
         Boolean recordarDispositivo) {
 
-    public com.agroruta.user.application.ports.in.DatosLogin aDatos() {
-        return new com.agroruta.user.application.ports.in.DatosLogin(email, password, codigo, recordarDispositivo);
+    public DatosLogin aDatos() {
+        return new DatosLogin(email, password, codigo, recordarDispositivo);
     }
 }

@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 import com.agroruta.crop.application.ports.in.SiembraUseCase;
 import com.agroruta.crop.application.ports.out.CosechaRepository;
 import com.agroruta.crop.application.ports.out.FumigacionRepository;
+import com.agroruta.crop.application.ports.out.RecolectoresPort;
+import com.agroruta.crop.application.ports.out.VentasSiembraPort;
 import com.agroruta.crop.domain.*;
 import com.agroruta.shared.exception.BusinessException;
 import com.agroruta.shared.exception.ErrorCode;
@@ -30,6 +32,12 @@ class CosechaServiceTest {
 
     @Mock
     private FumigacionRepository fumigacionRepository;
+
+    @Mock
+    private VentasSiembraPort ventasPort;
+
+    @Mock
+    private RecolectoresPort recolectoresPort;
 
     @InjectMocks
     private CosechaService service;

@@ -1,5 +1,6 @@
 package com.agroruta.user.infrastructure.web.dto;
 
+import com.agroruta.user.application.ports.in.DatosRegistro;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -29,7 +30,7 @@ public record RegisterRequest(
                 message = "La cédula debe tener entre 5 y 20 caracteres (números, letras, puntos o guiones)")
         String cedula) {
 
-    public com.agroruta.user.application.ports.in.DatosRegistro aDatos() {
-        return new com.agroruta.user.application.ports.in.DatosRegistro(nombre, email, password, rol, cedula);
+    public DatosRegistro aDatos() {
+        return new DatosRegistro(nombre, email, password, rol, cedula);
     }
 }

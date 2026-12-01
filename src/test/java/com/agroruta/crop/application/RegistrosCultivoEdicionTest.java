@@ -50,14 +50,24 @@ class RegistrosCultivoEdicionTest {
 
     @BeforeEach
     void setUp() {
-        cosechas = new CosechaService(cosechaRepository, siembraUseCase, fumigacionRepository);
+        cosechas = new CosechaService(
+                cosechaRepository,
+                siembraUseCase,
+                fumigacionRepository,
+                org.mockito.Mockito.mock(com.agroruta.crop.application.ports.out.VentasSiembraPort.class),
+                org.mockito.Mockito.mock(com.agroruta.crop.application.ports.out.RecolectoresPort.class));
         fumigaciones = new FumigacionService(
                 fumigacionRepository,
                 siembraUseCase,
                 org.mockito.Mockito.mock(com.agroruta.crop.application.ports.out.InventarioPort.class),
                 org.mockito.Mockito.mock(LoteRepository.class),
                 org.mockito.Mockito.mock(FincaRepository.class));
-        actividades = new ActividadCultivoService(actividadRepository, siembraUseCase);
+        actividades = new ActividadCultivoService(
+                actividadRepository,
+                siembraUseCase,
+                org.mockito.Mockito.mock(com.agroruta.crop.application.ports.out.InventarioPort.class),
+                org.mockito.Mockito.mock(LoteRepository.class),
+                org.mockito.Mockito.mock(FincaRepository.class));
 
         finalizada = new Siembra(5L, fecha.minusMonths(6), 100, Variedades.COLOMBIA, 1L);
         finalizada.finalizar(fecha);

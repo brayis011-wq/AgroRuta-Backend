@@ -3,11 +3,16 @@ package com.agroruta.user.application;
 import com.agroruta.shared.config.SesionProperties;
 import com.agroruta.shared.evento.ContrasenaCambiada;
 import com.agroruta.shared.exception.FalloInternoException;
+import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.exception.SesionInvalidaException;
 import com.agroruta.user.application.ports.in.SesionUseCase;
+import com.agroruta.user.application.ports.in.SesionesAbiertasUseCase;
+import com.agroruta.user.application.ports.out.ActividadRepository;
+import com.agroruta.user.application.ports.out.DispositivoPort;
 import com.agroruta.user.application.ports.out.SesionRepository;
 import com.agroruta.user.application.ports.out.UsuarioRepository;
 import com.agroruta.user.domain.Sesion;
+import com.agroruta.user.domain.SesionAbierta;
 import com.agroruta.user.domain.Usuario;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -15,9 +20,16 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +39,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class SesionService implements SesionUseCase, com.agroruta.user.application.ports.in.SesionesAbiertasUseCase {
+public class SesionService implements SesionUseCase, SesionesAbiertasUseCase {
 
     private static final Logger log = LoggerFactory.getLogger(SesionService.class);
 
@@ -41,13 +53,13 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
     private final Duration duracion;
     private final Clock reloj;
     private final SecureRandom azar = new SecureRandom();
-    private final com.agroruta.user.application.ports.out.DispositivoPort dispositivo;
+    private final DispositivoPort dispositivo;
 
     @Autowired
     public SesionService(
             SesionRepository sesiones,
             UsuarioRepository usuarios,
-            com.agroruta.user.application.ports.out.DispositivoPort dispositivo,
+            DispositivoPort dispositivo,
             SesionProperties propiedades,
             Clock reloj) {
         this(sesiones, usuarios, propiedades.duracion(), reloj, dispositivo);
@@ -62,7 +74,7 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
             UsuarioRepository usuarios,
             Duration duracion,
             Clock reloj,
-            com.agroruta.user.application.ports.out.DispositivoPort dispositivo) {
+            DispositivoPort dispositivo) {
         this.sesiones = sesiones;
         this.usuarios = usuarios;
         this.duracion = duracion;
@@ -124,10 +136,10 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
     }
 
     /** Días de uso de la aplicación; null en pruebas antiguas */
-    private com.agroruta.user.application.ports.out.ActividadRepository actividad;
+    private ActividadRepository actividad;
 
     @Autowired(required = false)
-    void setActividad(com.agroruta.user.application.ports.out.ActividadRepository actividad) {
+    void setActividad(ActividadRepository actividad) {
         this.actividad = actividad;
     }
 
@@ -139,25 +151,24 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
 
     @Override
     @Transactional(readOnly = true)
-    public java.util.List<com.agroruta.user.domain.SesionAbierta> listar(String token) {
+    public List<SesionAbierta> listar(String token) {
         LocalDateTime ahora = LocalDateTime.now(reloj);
         Sesion actual = vigente(token, ahora);
         // Dos pestañas que renovaron a la vez dejan dos filas abiertas de la misma familia: se muestra una
-        java.util.Map<String, Sesion> porFamilia = new java.util.LinkedHashMap<>();
+        Map<String, Sesion> porFamilia = new LinkedHashMap<>();
         for (Sesion s : sesiones.buscarAbiertas(actual.getUsuarioId(), ahora)) {
             porFamilia.merge(familiaDe(s), s, (a, b) -> a.getCreadoEn().isBefore(b.getCreadoEn()) ? b : a);
         }
         String miFamilia = familiaDe(actual);
         return porFamilia.values().stream()
-                .map(s -> new com.agroruta.user.domain.SesionAbierta(
+                .map(s -> new SesionAbierta(
                         s.getId(),
                         s.getDispositivo(),
                         instante(s.getIniciadaEn()),
                         instante(s.getCreadoEn()),
                         familiaDe(s).equals(miFamilia)))
-                .sorted(java.util.Comparator.comparing((com.agroruta.user.domain.SesionAbierta s) -> !s.actual())
-                        .thenComparing(
-                                com.agroruta.user.domain.SesionAbierta::ultimoUso, java.util.Comparator.reverseOrder()))
+                .sorted(Comparator.comparing((SesionAbierta s) -> !s.actual())
+                        .thenComparing(SesionAbierta::ultimoUso, Comparator.reverseOrder()))
                 .toList();
     }
 
@@ -170,8 +181,7 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
         Sesion objetivo = sesiones.buscarAbiertas(actual.getUsuarioId(), ahora).stream()
                 .filter(s -> s.getId().equals(sesionId))
                 .findFirst()
-                .orElseThrow(() ->
-                        new com.agroruta.shared.exception.ResourceNotFoundException("Esa sesión ya no está abierta."));
+                .orElseThrow(() -> new ResourceNotFoundException("Esa sesión ya no está abierta."));
         cerrarFamilia(objetivo, ahora);
         return familiaDe(objetivo).equals(familiaDe(actual));
     }
@@ -181,7 +191,7 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
     public int cerrarOtras(String token) {
         LocalDateTime ahora = LocalDateTime.now(reloj);
         Sesion actual = vigente(token, ahora);
-        java.util.Set<String> otras = new java.util.HashSet<>();
+        Set<String> otras = new HashSet<>();
         for (Sesion s : sesiones.buscarAbiertas(actual.getUsuarioId(), ahora)) {
             if (!familiaDe(s).equals(familiaDe(actual))) otras.add(familiaDe(s));
         }
@@ -220,23 +230,22 @@ public class SesionService implements SesionUseCase, com.agroruta.user.applicati
         return s.getFamilia() != null ? s.getFamilia() : "v" + s.getId();
     }
 
-    private java.time.Instant instante(LocalDateTime t) {
+    private Instant instante(LocalDateTime t) {
         return t == null ? null : t.atZone(reloj.getZone()).toInstant();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public java.util.List<com.agroruta.user.domain.SesionAbierta> deUsuario(Long usuarioId) {
+    public List<SesionAbierta> deUsuario(Long usuarioId) {
         LocalDateTime ahora = LocalDateTime.now(reloj);
-        java.util.Map<String, Sesion> porFamilia = new java.util.LinkedHashMap<>();
+        Map<String, Sesion> porFamilia = new LinkedHashMap<>();
         for (Sesion s : sesiones.buscarAbiertas(usuarioId, ahora)) {
             porFamilia.merge(familiaDe(s), s, (a, b) -> a.getCreadoEn().isBefore(b.getCreadoEn()) ? b : a);
         }
         return porFamilia.values().stream()
-                .map(s -> new com.agroruta.user.domain.SesionAbierta(
+                .map(s -> new SesionAbierta(
                         s.getId(), s.getDispositivo(), instante(s.getIniciadaEn()), instante(s.getCreadoEn()), false))
-                .sorted(java.util.Comparator.comparing(
-                        com.agroruta.user.domain.SesionAbierta::ultimoUso, java.util.Comparator.reverseOrder()))
+                .sorted(Comparator.comparing(SesionAbierta::ultimoUso, Comparator.reverseOrder()))
                 .toList();
     }
 

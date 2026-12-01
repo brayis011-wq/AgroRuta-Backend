@@ -1,5 +1,6 @@
 package com.agroruta.finance.infrastructure.web.dto;
 
+import com.agroruta.finance.domain.ResumenVentas;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -13,7 +14,7 @@ public record ResumenVentasResponse(
         BigDecimal cobradoMes,
         List<DeudorResponse> compradores) {
 
-    public static ResumenVentasResponse de(com.agroruta.finance.domain.ResumenVentas d) {
+    public static ResumenVentasResponse de(ResumenVentas d) {
         return new ResumenVentasResponse(
                 d.porCobrar(),
                 d.vencido(),
@@ -30,7 +31,7 @@ public record ResumenVentasResponse(
 
     public record DeudorResponse(String comprador, BigDecimal saldo, int ventas, boolean conVencidas) {
 
-        public static DeudorResponse de(com.agroruta.finance.domain.ResumenVentas.Deudor d) {
+        public static DeudorResponse de(ResumenVentas.Deudor d) {
             return new DeudorResponse(d.comprador(), d.saldo(), d.ventas(), d.conVencidas());
         }
     }

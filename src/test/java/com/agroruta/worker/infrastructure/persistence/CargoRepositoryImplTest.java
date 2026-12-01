@@ -123,47 +123,6 @@ class CargoRepositoryImplTest {
     }
 
     // ══════════════════════════════════════════════════════════════════════
-    //  listarTodos
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("listarTodos()")
-    class ListarTodos {
-
-        @Test
-        @DisplayName("Debe retornar todos los cargos mapeados al dominio")
-        void debeRetornarTodosLosCargos() {
-            CargoEntity otraEntity = new CargoEntity();
-            otraEntity.setId(2L);
-            otraEntity.setNombre("Supervisor");
-            otraEntity.setDescripcion("Cargo supervisor");
-            otraEntity.setValorJornal(new BigDecimal("120000"));
-            otraEntity.setActivo(false);
-
-            when(jpa.findAll()).thenReturn(List.of(entityBase, otraEntity));
-
-            List<Cargo> resultado = repository.listarTodos();
-
-            assertEquals(2, resultado.size());
-            assertEquals("Operario", resultado.get(0).getNombre());
-            assertEquals("Supervisor", resultado.get(1).getNombre());
-            assertTrue(resultado.get(0).isActivo());
-            assertFalse(resultado.get(1).isActivo());
-            verify(jpa, times(1)).findAll();
-        }
-
-        @Test
-        @DisplayName("Debe retornar lista vacía si no hay cargos registrados")
-        void debeRetornarListaVaciaSiNoHayCargos() {
-            when(jpa.findAll()).thenReturn(List.of());
-
-            List<Cargo> resultado = repository.listarTodos();
-
-            assertTrue(resultado.isEmpty());
-            verify(jpa, times(1)).findAll();
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
     //  listarActivos
     // ══════════════════════════════════════════════════════════════════════
     @Nested
@@ -192,66 +151,6 @@ class CargoRepositoryImplTest {
 
             assertTrue(resultado.isEmpty());
             verify(jpa, times(1)).findByActivoTrue();
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
-    //  existsByNombre
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("existsByNombre()")
-    class ExistsByNombre {
-
-        @Test
-        @DisplayName("Debe retornar true cuando el nombre ya está registrado")
-        void debeRetornarTrueSiNombreExiste() {
-            when(jpa.existsByNombre("Operario")).thenReturn(true);
-
-            boolean resultado = repository.existsByNombre("Operario");
-
-            assertTrue(resultado);
-            verify(jpa, times(1)).existsByNombre("Operario");
-        }
-
-        @Test
-        @DisplayName("Debe retornar false cuando el nombre no está registrado")
-        void debeRetornarFalseSiNombreNoExiste() {
-            when(jpa.existsByNombre("Técnico")).thenReturn(false);
-
-            boolean resultado = repository.existsByNombre("Técnico");
-
-            assertFalse(resultado);
-            verify(jpa, times(1)).existsByNombre("Técnico");
-        }
-    }
-
-    // ══════════════════════════════════════════════════════════════════════
-    //  existsByNombreAndIdNot
-    // ══════════════════════════════════════════════════════════════════════
-    @Nested
-    @DisplayName("existsByNombreAndIdNot()")
-    class ExistsByNombreAndIdNot {
-
-        @Test
-        @DisplayName("Debe retornar true cuando otro registro usa el mismo nombre")
-        void debeRetornarTrueSiHayConflictoDeNombre() {
-            when(jpa.existsByNombreAndIdNot("Operario", 2L)).thenReturn(true);
-
-            boolean resultado = repository.existsByNombreAndIdNot("Operario", 2L);
-
-            assertTrue(resultado);
-            verify(jpa, times(1)).existsByNombreAndIdNot("Operario", 2L);
-        }
-
-        @Test
-        @DisplayName("Debe retornar false cuando el propio registro tiene ese nombre (sin conflicto)")
-        void debeRetornarFalseSiElMismoRegistroTieneElNombre() {
-            when(jpa.existsByNombreAndIdNot("Operario", 1L)).thenReturn(false);
-
-            boolean resultado = repository.existsByNombreAndIdNot("Operario", 1L);
-
-            assertFalse(resultado);
-            verify(jpa, times(1)).existsByNombreAndIdNot("Operario", 1L);
         }
     }
 

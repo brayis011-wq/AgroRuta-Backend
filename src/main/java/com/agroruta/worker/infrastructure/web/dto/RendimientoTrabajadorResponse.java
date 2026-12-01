@@ -1,5 +1,6 @@
 package com.agroruta.worker.infrastructure.web.dto;
 
+import com.agroruta.worker.domain.RendimientoTrabajador;
 import java.math.BigDecimal;
 
 /** Respuesta de la API con la misma forma que RendimientoTrabajador: así un cambio en el dominio no cambia el JSON. */
@@ -18,7 +19,7 @@ public record RendimientoTrabajadorResponse(
         BigDecimal costoKiloPorDia,
         BigDecimal costoKiloPorKilo) {
 
-    public static RendimientoTrabajadorResponse de(com.agroruta.worker.domain.RendimientoTrabajador d) {
+    public static RendimientoTrabajadorResponse de(RendimientoTrabajador d) {
         return new RendimientoTrabajadorResponse(
                 d.trabajadorId(),
                 d.nombre(),

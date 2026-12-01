@@ -1,5 +1,7 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.DiagnosticoPlaga;
+import com.agroruta.crop.domain.DiagnosticosSiembra;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -7,7 +9,7 @@ import java.util.List;
 public record DiagnosticosSiembraResponse(
         boolean disponible, int restantesHoy, List<DiagnosticoPlagaResponse> diagnosticos) {
 
-    public static DiagnosticosSiembraResponse de(com.agroruta.crop.domain.DiagnosticosSiembra d) {
+    public static DiagnosticosSiembraResponse de(DiagnosticosSiembra d) {
         return new DiagnosticosSiembraResponse(
                 d.disponible(),
                 d.restantesHoy(),
@@ -31,7 +33,7 @@ public record DiagnosticosSiembraResponse(
             List<String> otrasPosibilidades,
             String advertencia) {
 
-        public static DiagnosticoPlagaResponse de(com.agroruta.crop.domain.DiagnosticoPlaga d) {
+        public static DiagnosticoPlagaResponse de(DiagnosticoPlaga d) {
             return new DiagnosticoPlagaResponse(
                     d.id(),
                     d.siembraId(),

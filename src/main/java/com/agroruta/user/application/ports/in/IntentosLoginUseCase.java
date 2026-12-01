@@ -1,5 +1,8 @@
 package com.agroruta.user.application.ports.in;
 
+import com.agroruta.user.domain.BloqueoLogin;
+import java.util.List;
+
 /** Intentos fallidos de inicio de sesión por correo: al pasar el límite, la cuenta se bloquea un rato. */
 public interface IntentosLoginUseCase {
 
@@ -13,5 +16,5 @@ public interface IntentosLoginUseCase {
     void limpiar(String email);
 
     /** Los correos bloqueados ahora mismo */
-    java.util.List<com.agroruta.user.domain.BloqueoLogin> bloqueados();
+    List<BloqueoLogin> bloqueados();
 }

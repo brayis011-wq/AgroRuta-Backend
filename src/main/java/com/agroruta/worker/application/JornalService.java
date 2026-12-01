@@ -16,11 +16,16 @@ import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.Labor;
 import com.agroruta.worker.domain.PlanillaSemanal;
 import com.agroruta.worker.domain.Trabajador;
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,6 +38,9 @@ public class JornalService implements RegistrarJornalUseCase {
     private final TrabajadorRepository trabajadorRepository;
     private final LaborRepository laborRepository;
     private final CultivoPort cultivoPort;
+    /** Los jornales nuevos se suman solos a la nómina pendiente que cubre ese día */
+    private final NominaRepository nominaRepository;
+
     private final Clock reloj;
 
     public JornalService(
@@ -40,8 +48,10 @@ public class JornalService implements RegistrarJornalUseCase {
             TrabajadorRepository trabajadorRepository,
             LaborRepository laborRepository,
             CultivoPort cultivoPort,
+            NominaRepository nominaRepository,
             Clock reloj) {
         this.reloj = reloj;
+        this.nominaRepository = nominaRepository;
         this.jornalRepository = jornalRepository;
         this.trabajadorRepository = trabajadorRepository;
         this.laborRepository = laborRepository;
@@ -66,7 +76,7 @@ public class JornalService implements RegistrarJornalUseCase {
             LocalDate fecha,
             List<Long> actividadIds,
             String observaciones,
-            java.math.BigDecimal kilos) {
+            BigDecimal kilos) {
         Jornal jornal = nuevoJornal(trabajadorId, cultivoId, fecha, actividadIds, observaciones, kilos);
         Jornal guardado = jornalRepository.guardar(jornal);
         sumarANominaPendiente(guardado);
@@ -75,20 +85,12 @@ public class JornalService implements RegistrarJornalUseCase {
 
     // ── Nóminas pendientes al día ────────────────────────────────────────────
 
-    /** null en pruebas antiguas: los jornales nuevos no se suman solos a la nómina pendiente */
-    private NominaRepository nominaRepository;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setNominaRepository(NominaRepository nominaRepository) {
-        this.nominaRepository = nominaRepository;
-    }
-
     /**
      * Si el trabajador ya tiene una nómina pendiente que cubre ese día (se generó la quincena y luego se
      * anotó un día que faltaba), el jornal entra en ella y el total se recalcula.
      */
     void sumarANominaPendiente(Jornal j) {
-        if (nominaRepository == null || j == null || j.getTrabajador() == null) return;
+        if (j == null || j.getTrabajador() == null) return;
         nominaRepository.buscarPorTrabajadorYEstado(j.getTrabajador().getId(), EstadoNomina.PENDIENTE).stream()
                 .filter(n -> n.cubre(j.getFecha()))
                 .findFirst()
@@ -105,8 +107,8 @@ public class JornalService implements RegistrarJornalUseCase {
     @Override
     public List<Jornal> registrarVarios(
             Long agricultorId, Long cultivoId, List<Long> actividadIds, List<PlanillaSemanal.Entrada> entradas) {
-        List<Jornal> creados = new java.util.ArrayList<>();
-        java.util.Set<String> vistos = new java.util.HashSet<>();
+        List<Jornal> creados = new ArrayList<>();
+        Set<String> vistos = new HashSet<>();
         for (PlanillaSemanal.Entrada e : entradas) {
             Trabajador t = trabajadorRepository
                     .buscarPorId(e.trabajadorId())
@@ -141,10 +143,10 @@ public class JornalService implements RegistrarJornalUseCase {
                 jornalRepository.estadosDeNomina(List.of(jornalId)).get(jornalId);
         if (jornal.isLiquidado() || (estado != null && estado != EstadoNomina.PENDIENTE)) {
             throw new EstadoInvalidoException("Este jornal está en una nómina "
-                    + (estado == null ? "pagada" : estado.name().toLowerCase(java.util.Locale.ROOT))
+                    + (estado == null ? "pagada" : estado.name().toLowerCase(Locale.ROOT))
                     + ": para cambiarlo, primero anula esa nómina.");
         }
-        if (estado == EstadoNomina.PENDIENTE && nominaRepository != null) {
+        if (estado == EstadoNomina.PENDIENTE) {
             nominaRepository.buscarPorJornal(jornalId).ifPresent(n -> {
                 if (n.getJornales().size() <= 1) nominaRepository.eliminar(n.getId());
                 else {
@@ -162,7 +164,7 @@ public class JornalService implements RegistrarJornalUseCase {
             LocalDate fecha,
             List<Long> actividadIds,
             String observaciones,
-            java.math.BigDecimal kilos) {
+            BigDecimal kilos) {
         Jornal jornal = nuevoJornalBase(trabajadorId, cultivoId, fecha, actividadIds, observaciones);
         jornal.registrarKilos(kilos);
         return jornal;

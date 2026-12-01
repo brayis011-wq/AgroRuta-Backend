@@ -1,5 +1,6 @@
 package com.agroruta.worker.application;
 
+import com.agroruta.shared.exception.DatoInvalidoException;
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.shared.util.Pagina;
@@ -14,7 +15,11 @@ import com.agroruta.worker.domain.ResumenNominas;
 import com.agroruta.worker.domain.Trabajador;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,15 +66,20 @@ public class NominaService implements NominaUseCase {
     @Override
     public List<Nomina> generarParaTodos(Long agricultorId, LocalDate periodoInicio, LocalDate periodoFin) {
         if (periodoInicio == null || periodoFin == null || periodoFin.isBefore(periodoInicio)) {
-            throw new com.agroruta.shared.exception.DatoInvalidoException("Revisa las fechas del periodo.");
+            throw new DatoInvalidoException("Revisa las fechas del periodo.");
         }
         List<Trabajador> equipo = agricultorId == null
                 ? trabajadorRepository.listarTodos()
                 : trabajadorRepository.listarTodosPorAgricultor(agricultorId);
-        List<Nomina> creadas = new java.util.ArrayList<>();
+        // Una sola consulta para todo el equipo, no una por trabajador
+        Map<Long, List<Jornal>> porTrabajador = jornalRepository
+                .buscarDisponiblesParaNominaDe(
+                        equipo.stream().map(Trabajador::getId).toList(), periodoInicio, periodoFin)
+                .stream()
+                .collect(Collectors.groupingBy(j -> j.getTrabajador().getId()));
+        List<Nomina> creadas = new ArrayList<>();
         for (Trabajador t : equipo) {
-            List<Jornal> disponibles =
-                    jornalRepository.buscarDisponiblesParaNomina(t.getId(), periodoInicio, periodoFin);
+            List<Jornal> disponibles = porTrabajador.getOrDefault(t.getId(), List.of());
             if (disponibles.isEmpty()) continue;
             creadas.add(nominaRepository.guardar(
                     new Nomina(null, t, periodoInicio, periodoFin, disponibles, LocalDate.now(reloj))));
@@ -82,8 +92,8 @@ public class NominaService implements NominaUseCase {
 
     @Override
     public List<Nomina> aprobarVarias(Long agricultorId, List<Long> nominaIds) {
-        List<Nomina> resultado = new java.util.ArrayList<>();
-        for (Long id : new java.util.LinkedHashSet<>(nominaIds)) {
+        List<Nomina> resultado = new ArrayList<>();
+        for (Long id : new LinkedHashSet<>(nominaIds)) {
             Nomina n = nominaDe(agricultorId, id);
             if (n.estaPendiente()) {
                 n.aprobar();

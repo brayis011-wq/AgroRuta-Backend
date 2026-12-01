@@ -9,6 +9,7 @@ import com.agroruta.user.application.ports.in.BuscarUsuarioUseCase;
 import com.agroruta.user.application.ports.in.DatosLogin;
 import com.agroruta.user.application.ports.in.DatosRegistro;
 import com.agroruta.user.application.ports.in.RegistrarUsuarioUseCase;
+import com.agroruta.user.application.ports.in.SegundoFactorUseCase;
 import com.agroruta.user.application.ports.in.SesionIniciada;
 import com.agroruta.user.application.ports.out.TokenPort;
 import com.agroruta.user.application.ports.out.VerificacionCorreoPort;
@@ -18,6 +19,7 @@ import com.agroruta.user.domain.Usuario;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.context.ApplicationEventPublisher;
@@ -43,7 +45,7 @@ public class AuthService implements AuthUseCase {
     private final IntentosLogin intentosLogin;
     private final ApplicationEventPublisher eventos;
     private final VerificacionCorreoPort verificacion;
-    private final com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor;
+    private final SegundoFactorUseCase segundoFactor;
     private final Clock reloj;
 
     public AuthService(
@@ -56,7 +58,7 @@ public class AuthService implements AuthUseCase {
             IntentosLogin intentosLogin,
             ApplicationEventPublisher eventos,
             VerificacionCorreoPort verificacion,
-            com.agroruta.user.application.ports.in.SegundoFactorUseCase segundoFactor,
+            SegundoFactorUseCase segundoFactor,
             Clock reloj) {
         this.reloj = reloj;
         this.segundoFactor = segundoFactor;
@@ -205,7 +207,7 @@ public class AuthService implements AuthUseCase {
 
     /** Los correos se guardan en minúscula y sin espacios: "Ana@X.com " y "ana@x.com" son la misma cuenta. */
     static String normalizarEmail(String email) {
-        return email == null ? null : email.trim().toLowerCase(java.util.Locale.ROOT);
+        return email == null ? null : email.trim().toLowerCase(Locale.ROOT);
     }
 
     private Rol resolverRolAutoRegistro(String rolSolicitado) {

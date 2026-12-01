@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.ResumenSiembra;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -19,7 +20,7 @@ public record ResumenSiembraResponse(
         RestriccionResponse reentrada,
         List<TemporadaComparadaResponse> otrasTemporadas) {
 
-    public static ResumenSiembraResponse de(com.agroruta.crop.domain.ResumenSiembra d) {
+    public static ResumenSiembraResponse de(ResumenSiembra d) {
         return new ResumenSiembraResponse(
                 d.siembraId(),
                 d.totalKg(),
@@ -46,7 +47,7 @@ public record ResumenSiembraResponse(
 
     public record SemanaCosechaResponse(LocalDate semana, double primera, double segunda, double tercera) {
 
-        public static SemanaCosechaResponse de(com.agroruta.crop.domain.ResumenSiembra.SemanaCosecha d) {
+        public static SemanaCosechaResponse de(ResumenSiembra.SemanaCosecha d) {
             return new SemanaCosechaResponse(d.semana(), d.primera(), d.segunda(), d.tercera());
         }
     }
@@ -54,7 +55,7 @@ public record ResumenSiembraResponse(
     public record RestriccionResponse(
             String producto, LocalDate aplicada, LocalDate libreDesde, long diasRestantes, int valor) {
 
-        public static RestriccionResponse de(com.agroruta.crop.domain.ResumenSiembra.Restriccion d) {
+        public static RestriccionResponse de(ResumenSiembra.Restriccion d) {
             return new RestriccionResponse(d.producto(), d.aplicada(), d.libreDesde(), d.diasRestantes(), d.valor());
         }
     }
@@ -69,7 +70,7 @@ public record ResumenSiembraResponse(
             Double kgPorPlanta,
             boolean mismoCultivo) {
 
-        public static TemporadaComparadaResponse de(com.agroruta.crop.domain.ResumenSiembra.TemporadaComparada d) {
+        public static TemporadaComparadaResponse de(ResumenSiembra.TemporadaComparada d) {
             return new TemporadaComparadaResponse(
                     d.siembraId(),
                     d.cultivo(),

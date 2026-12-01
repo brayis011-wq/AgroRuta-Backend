@@ -11,12 +11,17 @@ import com.agroruta.worker.domain.CultivoInfo;
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
 import com.agroruta.worker.domain.PlanillaSemanal;
+import com.agroruta.worker.domain.RendimientoTrabajador;
 import com.agroruta.worker.domain.ResumenJornales;
 import com.agroruta.worker.domain.ResumenJornalesInicio;
 import com.agroruta.worker.domain.Trabajador;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,12 +58,12 @@ public class ConsultaJornalesService implements ConsultarJornalesUseCase {
         if (inicio == null || fin == null || fin.isBefore(inicio)) {
             throw new DatoInvalidoException("Indica el primer y el último día de la planilla.");
         }
-        if (java.time.temporal.ChronoUnit.DAYS.between(inicio, fin) >= MAX_DIAS_PLANILLA) {
+        if (ChronoUnit.DAYS.between(inicio, fin) >= MAX_DIAS_PLANILLA) {
             throw new DatoInvalidoException("La planilla muestra como máximo " + MAX_DIAS_PLANILLA + " días.");
         }
         List<Jornal> jornales = jornalRepository.buscarDelEquipo(agricultorId, inicio, fin);
         // Los activos, más quien tuvo jornal esos días aunque ya no esté activo (para no esconder lo anotado)
-        java.util.Map<Long, Trabajador> filas = new java.util.LinkedHashMap<>();
+        Map<Long, Trabajador> filas = new LinkedHashMap<>();
         List<Trabajador> activos = agricultorId == null
                 ? trabajadorRepository.listarActivos()
                 : trabajadorRepository.listarActivosPorAgricultor(agricultorId);
@@ -68,10 +73,10 @@ public class ConsultaJornalesService implements ConsultarJornalesUseCase {
                 .filter(Objects::nonNull)
                 .forEach(t -> filas.putIfAbsent(t.getId(), t));
         List<Trabajador> ordenados = filas.values().stream()
-                .sorted(java.util.Comparator.comparing((Trabajador t) -> !t.estaActivo())
+                .sorted(Comparator.comparing((Trabajador t) -> !t.estaActivo())
                         .thenComparing(Trabajador::getNombreCompleto, String.CASE_INSENSITIVE_ORDER))
                 .toList();
-        java.util.Map<Long, EstadoNomina> enNomina = jornalRepository.estadosDeNomina(
+        Map<Long, EstadoNomina> enNomina = jornalRepository.estadosDeNomina(
                 jornales.stream().map(Jornal::getId).toList());
         return new PlanillaSemanal(inicio, fin, ordenados, jornales, enNomina);
     }
@@ -80,8 +85,7 @@ public class ConsultaJornalesService implements ConsultarJornalesUseCase {
 
     @Transactional(readOnly = true)
     @Override
-    public List<com.agroruta.worker.domain.RendimientoTrabajador> rendimiento(
-            Long agricultorId, LocalDate inicio, LocalDate fin) {
+    public List<RendimientoTrabajador> rendimiento(Long agricultorId, LocalDate inicio, LocalDate fin) {
         LocalDate hasta = fin != null ? fin : LocalDate.now(reloj);
         LocalDate desde = inicio != null ? inicio : hasta.minusDays(89);
         if (hasta.isBefore(desde)) throw new DatoInvalidoException("La fecha final no puede ser antes de la inicial.");

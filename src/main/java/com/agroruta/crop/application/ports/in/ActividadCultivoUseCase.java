@@ -1,6 +1,7 @@
 package com.agroruta.crop.application.ports.in;
 
 import com.agroruta.crop.domain.ActividadCultivo;
+import com.agroruta.crop.domain.UsoInsumo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,12 +18,7 @@ public interface ActividadCultivoUseCase {
      * sin costo escrito, el costo se calcula a precio promedio de compra.
      */
     ActividadCultivo registrarActividad(
-            String tipo,
-            String descripcion,
-            LocalDate fecha,
-            Long siembraId,
-            BigDecimal costo,
-            com.agroruta.crop.domain.UsoInsumo insumo);
+            String tipo, String descripcion, LocalDate fecha, Long siembraId, BigDecimal costo, UsoInsumo insumo);
 
     default ActividadCultivo registrarActividad(String tipo, String descripcion, LocalDate fecha, Long siembraId) {
         return registrarActividad(tipo, descripcion, fecha, siembraId, null);
@@ -41,12 +37,7 @@ public interface ActividadCultivoUseCase {
 
     /** insumo: como al registrar (null = sin insumo; si tenía, el producto vuelve a la bodega) */
     ActividadCultivo actualizarActividad(
-            Long id,
-            String tipo,
-            String descripcion,
-            LocalDate fecha,
-            BigDecimal costo,
-            com.agroruta.crop.domain.UsoInsumo insumo);
+            Long id, String tipo, String descripcion, LocalDate fecha, BigDecimal costo, UsoInsumo insumo);
 
     void eliminarActividad(Long id);
 }

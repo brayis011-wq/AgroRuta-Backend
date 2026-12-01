@@ -28,6 +28,7 @@ import java.util.Locale;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Diagnóstico de plagas y enfermedades con una foto. La foto se reduce y se le quitan los
@@ -44,6 +45,8 @@ public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase, Limites
     private final SiembraRepository siembras;
     /** Los del servidor (variables de entorno): rigen si el administrador no los cambió */
     private final LimitesDiagnostico delServidor;
+    /** Los que guardó el administrador; mandan sobre los del servidor */
+    private final AjustesDiagnosticoRepository ajustes;
 
     private final Clock reloj;
 
@@ -51,39 +54,32 @@ public class DiagnosticoPlagaService implements DiagnosticoPlagaUseCase, Limites
             DiagnosticoPlagaRepository repositorio,
             DiagnosticoIaPort ia,
             SiembraRepository siembras,
+            AjustesDiagnosticoRepository ajustes,
             @Value("${app.diagnostico.max-por-dia:15}") int maxPorDia,
             @Value("${app.diagnostico.max-total-dia:300}") int maxTotalDia,
             Clock reloj) {
         this.repositorio = repositorio;
         this.ia = ia;
         this.siembras = siembras;
+        this.ajustes = ajustes;
         this.delServidor = new LimitesDiagnostico(Math.min(maxPorDia, maxTotalDia), maxTotalDia);
         this.reloj = reloj;
     }
 
-    /** Los que guardó el administrador; null en pruebas antiguas */
-    private AjustesDiagnosticoRepository ajustes;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setAjustes(AjustesDiagnosticoRepository ajustes) {
-        this.ajustes = ajustes;
-    }
-
     private LimitesDiagnostico limites() {
-        return ajustes == null ? delServidor : ajustes.guardados().orElse(delServidor);
+        return ajustes.guardados().orElse(delServidor);
     }
 
     @Override
     public EstadoDiagnostico estadoDiagnostico() {
-        boolean propios = ajustes != null && ajustes.guardados().isPresent();
+        boolean propios = ajustes.guardados().isPresent();
         return new EstadoDiagnostico(ia.disponible(), limites(), repositorio.usoTotal(LocalDate.now(reloj)), propios);
     }
 
     @Override
-    @org.springframework.transaction.annotation.Transactional
+    @Transactional
     public EstadoDiagnostico cambiarLimites(int porPersona, int totalDia) {
         LimitesDiagnostico nuevos = new LimitesDiagnostico(porPersona, totalDia);
-        if (ajustes == null) throw new IllegalStateException("Sin dónde guardar los límites");
         ajustes.guardar(nuevos);
         return estadoDiagnostico();
     }
