@@ -1,5 +1,6 @@
 package com.agroruta.report.infrastructure.web;
 
+import com.agroruta.report.application.ports.in.CampoUseCase;
 import com.agroruta.report.application.ports.in.GenerarReporteFinancieroUseCase;
 import com.agroruta.report.application.ports.in.GenerateCropReportUseCase;
 import com.agroruta.report.application.ports.in.GeneratePayrollReportUseCase;
@@ -23,6 +24,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,7 +44,7 @@ public class ReportController {
     private final GenerateCropReportUseCase generateCropReport;
     private final PdfReportService pdfReportService;
     private final GenerarReporteFinancieroUseCase generarReporteFinanciero;
-    private final com.agroruta.report.application.ports.in.CampoUseCase campo;
+    private final CampoUseCase campo;
 
     @GetMapping(value = "/payroll", produces = MediaType.APPLICATION_PDF_VALUE)
     public ResponseEntity<byte[]> payrollReport(
@@ -126,8 +128,7 @@ public class ReportController {
      * carencia y fecha). ?farmId=3 para una sola finca.
      */
     @GetMapping(value = "/field-book", produces = MediaType.APPLICATION_PDF_VALUE)
-    @org.springframework.security.access.prepost.PreAuthorize(
-            "#fincaId == null or @ownership.fincaPropia(#fincaId, authentication)")
+    @PreAuthorize("#fincaId == null or @ownership.fincaPropia(#fincaId, authentication)")
     public ResponseEntity<byte[]> fieldBook(
             @RequestParam(value = "farmId", required = false) Long fincaId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,

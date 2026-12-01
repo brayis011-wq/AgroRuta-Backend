@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -97,10 +98,10 @@ public class Nomina {
             throw new EstadoInvalidoException(
                     "Solo se pueden corregir nóminas pendientes. Si ya la aprobaste, anúlala y genérala de nuevo.");
         }
-        if (jornales.size() == 1 && java.util.Objects.equals(jornales.get(0).getId(), jornalId)) {
+        if (jornales.size() == 1 && Objects.equals(jornales.get(0).getId(), jornalId)) {
             throw new EstadoInvalidoException("La nómina quedaría sin jornales: mejor elimínala.");
         }
-        if (!jornales.removeIf(j -> java.util.Objects.equals(j.getId(), jornalId))) {
+        if (!jornales.removeIf(j -> Objects.equals(j.getId(), jornalId))) {
             throw new EstadoInvalidoException("Ese jornal no está en esta nómina.");
         }
         calcular();
@@ -113,7 +114,7 @@ public class Nomina {
         }
         int antes = jornales.size();
         for (Jornal j : nuevos) {
-            boolean ya = jornales.stream().anyMatch(x -> java.util.Objects.equals(x.getId(), j.getId()));
+            boolean ya = jornales.stream().anyMatch(x -> Objects.equals(x.getId(), j.getId()));
             if (!ya) jornales.add(j);
         }
         calcular();
@@ -125,7 +126,7 @@ public class Nomina {
         if (!estaPendiente()) {
             throw new EstadoInvalidoException("Solo se pueden corregir nóminas pendientes.");
         }
-        jornales.replaceAll(j -> java.util.Objects.equals(j.getId(), corregido.getId()) ? corregido : j);
+        jornales.replaceAll(j -> Objects.equals(j.getId(), corregido.getId()) ? corregido : j);
         calcular();
     }
 

@@ -1,14 +1,18 @@
 package com.agroruta.report.infrastructure.pdf;
 
 import com.agroruta.report.domain.CropDetail;
+import com.agroruta.report.domain.Periodo;
 import com.agroruta.report.domain.RentabilidadLote;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,8 +32,7 @@ final class FormatoReporte {
             "COSECHA", "Cosecha",
             "FINALIZADO", "Finalizado");
 
-    static final java.time.format.DateTimeFormatter DIA_CUADERNO =
-            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    static final DateTimeFormatter DIA_CUADERNO = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private FormatoReporte() {}
 
@@ -80,7 +83,7 @@ final class FormatoReporte {
             YearMonth m = YearMonth.parse(mes);
             String base = MESES[m.getMonthValue() - 1];
             return conAnio ? base + " " + String.valueOf(m.getYear()).substring(2) : base;
-        } catch (java.time.format.DateTimeParseException | NullPointerException e) {
+        } catch (DateTimeParseException | NullPointerException e) {
             return mes;
         }
     }
@@ -96,7 +99,7 @@ final class FormatoReporte {
 
     // ── Textos de los reportes (antes en PdfReportService) ──
 
-    static String textoPeriodo(com.agroruta.report.domain.Periodo p) {
+    static String textoPeriodo(Periodo p) {
         if (p == null || p.esTodo()) return "todo el historial";
         if (p.desde() == null) return "hasta el " + p.hasta().format(DIA_CUADERNO);
         if (p.hasta() == null) return "desde el " + p.desde().format(DIA_CUADERNO);
@@ -104,7 +107,7 @@ final class FormatoReporte {
     }
 
     static String numeroCorto(double v) {
-        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(java.util.Locale.forLanguageTag("es-CO"));
+        NumberFormat f = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-CO"));
         f.setMaximumFractionDigits(2);
         return f.format(v);
     }

@@ -8,7 +8,7 @@ import com.agroruta.crop.application.ports.out.DiagnosticoPlagaRepository;
 import com.agroruta.crop.application.ports.out.SiembraRepository;
 import com.agroruta.shared.prueba.RelojDePrueba;
 
-/** Arma el servicio de diagnóstico con los límites guardados (el setter es del paquete) */
+/** Arma el servicio de diagnóstico con los límites guardados (los del administrador mandan sobre los del servidor) */
 public final class DiagnosticoPlagaServicePrueba {
 
     private DiagnosticoPlagaServicePrueba() {}
@@ -19,10 +19,10 @@ public final class DiagnosticoPlagaServicePrueba {
                 repositorio,
                 mock(DiagnosticoIaPort.class),
                 mock(SiembraRepository.class),
+                ajustes,
                 porDia,
                 totalDia,
                 RelojDePrueba.colombia());
-        s.setAjustes(ajustes);
         return s;
     }
 }

@@ -1,5 +1,8 @@
 package com.agroruta.report.infrastructure.web.dto;
 
+import com.agroruta.report.domain.MonthlyPayment;
+import com.agroruta.report.domain.PayrollReport;
+import com.agroruta.report.domain.WorkerPayrollDetail;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,7 +17,7 @@ public record PayrollReportResponse(
         BigDecimal totalPendiente,
         int nominasPendientes) {
 
-    public static PayrollReportResponse de(com.agroruta.report.domain.PayrollReport d) {
+    public static PayrollReportResponse de(PayrollReport d) {
         return new PayrollReportResponse(
                 d.generatedAt(),
                 d.totalAccumulated(),
@@ -42,7 +45,7 @@ public record PayrollReportResponse(
             Integer totalJornales,
             String workerInitials) {
 
-        public static WorkerPayrollDetailResponse de(com.agroruta.report.domain.WorkerPayrollDetail d) {
+        public static WorkerPayrollDetailResponse de(WorkerPayrollDetail d) {
             return new WorkerPayrollDetailResponse(
                     d.workerId(),
                     d.workerName(),
@@ -57,7 +60,7 @@ public record PayrollReportResponse(
 
     public record MonthlyPaymentResponse(String mes, BigDecimal total, int pagos) {
 
-        public static MonthlyPaymentResponse de(com.agroruta.report.domain.MonthlyPayment d) {
+        public static MonthlyPaymentResponse de(MonthlyPayment d) {
             return new MonthlyPaymentResponse(d.mes(), d.total(), d.pagos());
         }
     }

@@ -1,6 +1,8 @@
 package com.agroruta.worker.infrastructure.persistence;
 
+import com.agroruta.worker.domain.EstadoTrabajador;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -83,10 +85,10 @@ interface JpaJornalRepository extends JpaRepository<JornalEntity, Long> {
     /** [id del jornal, estado de su nómina]; las anuladas no cuentan (sus jornales quedan libres) */
     @Query("SELECT jn.id, n.estado FROM NominaEntity n JOIN n.jornales jn WHERE jn.id IN :ids "
             + "AND n.estado <> com.agroruta.worker.domain.EstadoNomina.ANULADA")
-    List<Object[]> estadosDeNomina(@Param("ids") java.util.Collection<Long> ids);
+    List<Object[]> estadosDeNomina(@Param("ids") Collection<Long> ids);
 
     @Query("SELECT jn.id FROM NominaEntity n JOIN n.jornales jn WHERE jn.id IN :ids")
-    List<Long> idsEnNomina(@Param("ids") java.util.Collection<Long> ids);
+    List<Long> idsEnNomina(@Param("ids") Collection<Long> ids);
 
     List<JornalEntity> findByTrabajadorId(Long trabajadorId);
 
@@ -94,7 +96,7 @@ interface JpaJornalRepository extends JpaRepository<JornalEntity, Long> {
 
     List<JornalEntity> findByCultivoId(Long cultivoId);
 
-    List<JornalEntity> findByCosechaIdIn(java.util.Collection<Long> cosechaIds);
+    List<JornalEntity> findByCosechaIdIn(Collection<Long> cosechaIds);
 
     List<JornalEntity> findByCultivoIdAndFechaBetween(Long cultivoId, LocalDate inicio, LocalDate fin);
 
@@ -103,18 +105,23 @@ interface JpaJornalRepository extends JpaRepository<JornalEntity, Long> {
     List<JornalEntity> findByTrabajadorIdAndLiquidadoFalseAndFechaBetween(
             Long trabajadorId, LocalDate inicio, LocalDate fin);
 
-    // ✅ NUEVO: jornales no liquidados y que NO están en ninguna nómina
+    /**
+     * Jornales sin liquidar del periodo que todavía no están en ninguna nómina. NOT EXISTS mira solo
+     * las nóminas de cada jornal; el NOT IN de antes armaba la lista de jornales de todas las nóminas.
+     */
     @Query("""
         SELECT j FROM JornalEntity j
-        WHERE j.trabajador.id = :trabajadorId
+        WHERE j.trabajador.id IN :trabajadorIds
         AND j.liquidado = false
         AND j.fecha BETWEEN :inicio AND :fin
-        AND j.id NOT IN (
-            SELECT jn.id FROM NominaEntity n JOIN n.jornales jn
+        AND NOT EXISTS (
+            SELECT 1 FROM NominaEntity n JOIN n.jornales jn WHERE jn.id = j.id
         )
     """)
     List<JornalEntity> findDisponiblesParaNomina(
-            @Param("trabajadorId") Long trabajadorId, @Param("inicio") LocalDate inicio, @Param("fin") LocalDate fin);
+            @Param("trabajadorIds") Collection<Long> trabajadorIds,
+            @Param("inicio") LocalDate inicio,
+            @Param("fin") LocalDate fin);
 
     @Query(value = """
         SELECT j FROM JornalEntity j
@@ -158,7 +165,7 @@ interface JpaJornalRepository extends JpaRepository<JornalEntity, Long> {
         """)
     List<Object[]> conteoPorMes(
             @Param("agricultorId") Long agricultorId,
-            @Param("estado") com.agroruta.worker.domain.EstadoTrabajador estado,
+            @Param("estado") EstadoTrabajador estado,
             @Param("desde") LocalDate desde,
             @Param("inicioMes") LocalDate inicioMes,
             @Param("hoy") LocalDate hoy);
@@ -171,6 +178,6 @@ interface JpaJornalRepository extends JpaRepository<JornalEntity, Long> {
         """)
     List<Long> trabajadoresConJornal(
             @Param("agricultorId") Long agricultorId,
-            @Param("estado") com.agroruta.worker.domain.EstadoTrabajador estado,
+            @Param("estado") EstadoTrabajador estado,
             @Param("hoy") LocalDate hoy);
 }

@@ -2,6 +2,7 @@ package com.agroruta.crop.infrastructure.persistence;
 
 import com.agroruta.crop.application.ports.out.EtapaSiembraRepository;
 import com.agroruta.crop.domain.EtapaSiembra;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
@@ -28,6 +29,14 @@ public class EtapaSiembraRepositoryImpl implements EtapaSiembraRepository {
     @Override
     public List<EtapaSiembra> findBySiembraId(Long siembraId) {
         return jpa.findBySiembraIdOrderByFechaAscIdAsc(siembraId).stream()
+                .map(this::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<EtapaSiembra> findBySiembraIds(Collection<Long> siembraIds) {
+        if (siembraIds.isEmpty()) return List.of();
+        return jpa.findBySiembraIdInOrderByFechaAscIdAsc(siembraIds).stream()
                 .map(this::toDomain)
                 .toList();
     }

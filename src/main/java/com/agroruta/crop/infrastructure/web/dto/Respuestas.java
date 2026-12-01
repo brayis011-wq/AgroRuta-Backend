@@ -1,6 +1,7 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
 import com.agroruta.crop.domain.*;
+import com.agroruta.crop.domain.RecolectorCosecha;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -99,7 +100,7 @@ public final class Respuestas {
             Long siembraId,
             BigDecimal precioKg,
             boolean enCarencia,
-            List<com.agroruta.crop.domain.RecolectorCosecha> recolectores) {
+            List<RecolectorCosecha> recolectores) {
         public static CosechaResponse from(Cosecha c) {
             return new CosechaResponse(
                     c.getId(),

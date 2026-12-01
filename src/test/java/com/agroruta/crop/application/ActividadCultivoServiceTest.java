@@ -6,6 +6,9 @@ import static org.mockito.Mockito.*;
 
 import com.agroruta.crop.application.ports.in.SiembraUseCase;
 import com.agroruta.crop.application.ports.out.ActividadCultivoRepository;
+import com.agroruta.crop.application.ports.out.FincaRepository;
+import com.agroruta.crop.application.ports.out.InventarioPort;
+import com.agroruta.crop.application.ports.out.LoteRepository;
 import com.agroruta.crop.domain.*;
 import com.agroruta.shared.exception.BusinessException;
 import java.time.LocalDate;
@@ -25,6 +28,15 @@ class ActividadCultivoServiceTest {
 
     @Mock
     private SiembraUseCase siembraUseCase;
+
+    @Mock
+    private InventarioPort inventario;
+
+    @Mock
+    private LoteRepository loteRepository;
+
+    @Mock
+    private FincaRepository fincaRepository;
 
     @InjectMocks
     private ActividadCultivoService service;

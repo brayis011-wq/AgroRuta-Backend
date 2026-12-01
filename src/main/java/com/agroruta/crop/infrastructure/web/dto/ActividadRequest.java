@@ -1,5 +1,6 @@
 package com.agroruta.crop.infrastructure.web.dto;
 
+import com.agroruta.crop.domain.UsoInsumo;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -41,10 +42,8 @@ public record ActividadRequest(
         @NotNull(message = "La siembra es obligatoria") @Positive(message = "La siembra no es válida")
         Long siembraId) {
 
-    public com.agroruta.crop.domain.UsoInsumo insumo() {
+    public UsoInsumo insumo() {
         boolean hay = (producto != null && !producto.isBlank()) || agriculturalInputId != null;
-        return hay
-                ? new com.agroruta.crop.domain.UsoInsumo(agriculturalInputId, producto, cantidadUsada, unidadCantidad)
-                : null;
+        return hay ? new UsoInsumo(agriculturalInputId, producto, cantidadUsada, unidadCantidad) : null;
     }
 }

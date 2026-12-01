@@ -1,6 +1,7 @@
 package com.agroruta.shared.config;
 
 import com.zaxxer.hikari.HikariDataSource;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.config.BeanPostProcessor;
@@ -42,7 +43,7 @@ public class ZonaBaseDatosConfig {
 
     static boolean traeZona(String url) {
         if (url == null) return false;
-        String u = url.toLowerCase(java.util.Locale.ROOT);
+        String u = url.toLowerCase(Locale.ROOT);
         return u.contains("servertimezone=") || u.contains("connectiontimezone=");
     }
 }

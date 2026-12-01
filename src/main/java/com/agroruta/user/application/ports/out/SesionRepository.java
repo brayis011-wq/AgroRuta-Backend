@@ -2,6 +2,7 @@ package com.agroruta.user.application.ports.out;
 
 import com.agroruta.user.domain.Sesion;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface SesionRepository {
@@ -11,7 +12,7 @@ public interface SesionRepository {
     /** Cierra todas las sesiones abiertas del usuario (cambio de contraseña o token robado). */
     void revocarTodas(Long usuarioId, LocalDateTime ahora);
     /** Sesiones del usuario que siguen abiertas (ni cerradas, ni reemplazadas, ni vencidas). */
-    java.util.List<Sesion> buscarAbiertas(Long usuarioId, LocalDateTime ahora);
+    List<Sesion> buscarAbiertas(Long usuarioId, LocalDateTime ahora);
 
     /** Cierra un inicio de sesión completo (todas sus renovaciones). */
     void revocarFamilia(Long usuarioId, String familia, LocalDateTime ahora);

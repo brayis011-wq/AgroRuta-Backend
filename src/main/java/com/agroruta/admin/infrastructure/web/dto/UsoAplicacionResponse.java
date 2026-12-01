@@ -1,5 +1,6 @@
 package com.agroruta.admin.infrastructure.web.dto;
 
+import com.agroruta.admin.domain.UsoAplicacion;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -10,7 +11,7 @@ public record UsoAplicacionResponse(
         List<InactivoResponse> agricultoresInactivos,
         int diasInactividad) {
 
-    public static UsoAplicacionResponse de(com.agroruta.admin.domain.UsoAplicacion d) {
+    public static UsoAplicacionResponse de(UsoAplicacion d) {
         return new UsoAplicacionResponse(
                 d.semanas() == null
                         ? null
@@ -32,21 +33,21 @@ public record UsoAplicacionResponse(
 
     public record SemanaResponse(LocalDate inicio, int personas) {
 
-        public static SemanaResponse de(com.agroruta.admin.domain.UsoAplicacion.Semana d) {
+        public static SemanaResponse de(UsoAplicacion.Semana d) {
             return new SemanaResponse(d.inicio(), d.personas());
         }
     }
 
     public record RegistrosResponse(String modulo, long cantidad) {
 
-        public static RegistrosResponse de(com.agroruta.admin.domain.UsoAplicacion.Registros d) {
+        public static RegistrosResponse de(UsoAplicacion.Registros d) {
             return new RegistrosResponse(d.modulo(), d.cantidad());
         }
     }
 
     public record InactivoResponse(Long id, String nombre, String email, LocalDate ultimoUso) {
 
-        public static InactivoResponse de(com.agroruta.admin.domain.UsoAplicacion.Inactivo d) {
+        public static InactivoResponse de(UsoAplicacion.Inactivo d) {
             return new InactivoResponse(d.id(), d.nombre(), d.email(), d.ultimoUso());
         }
     }

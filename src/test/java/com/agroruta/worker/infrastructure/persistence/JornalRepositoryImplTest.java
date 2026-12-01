@@ -381,7 +381,7 @@ class JornalRepositoryImplTest {
         @Test
         @DisplayName("Debe retornar jornales disponibles para liquidar en la nómina del periodo")
         void debeRetornarJornalesDisponiblesParaNomina() {
-            when(jpa.findDisponiblesParaNomina(1L, INICIO, FIN)).thenReturn(List.of(entityBase));
+            when(jpa.findDisponiblesParaNomina(List.of(1L), INICIO, FIN)).thenReturn(List.of(entityBase));
 
             List<Jornal> resultado = repository.buscarDisponiblesParaNomina(1L, INICIO, FIN);
 
@@ -389,18 +389,18 @@ class JornalRepositoryImplTest {
             assertFalse(resultado.get(0).isLiquidado());
             assertEquals(FECHA, resultado.get(0).getFecha());
             assertEquals(1L, resultado.get(0).getTrabajador().getId());
-            verify(jpa, times(1)).findDisponiblesParaNomina(1L, INICIO, FIN);
+            verify(jpa, times(1)).findDisponiblesParaNomina(List.of(1L), INICIO, FIN);
         }
 
         @Test
         @DisplayName("Debe retornar lista vacía si no hay jornales disponibles para la nómina")
         void debeRetornarListaVaciaSiNoHayDisponibles() {
-            when(jpa.findDisponiblesParaNomina(1L, INICIO, FIN)).thenReturn(List.of());
+            when(jpa.findDisponiblesParaNomina(List.of(1L), INICIO, FIN)).thenReturn(List.of());
 
             List<Jornal> resultado = repository.buscarDisponiblesParaNomina(1L, INICIO, FIN);
 
             assertTrue(resultado.isEmpty());
-            verify(jpa, times(1)).findDisponiblesParaNomina(1L, INICIO, FIN);
+            verify(jpa, times(1)).findDisponiblesParaNomina(List.of(1L), INICIO, FIN);
         }
     }
 

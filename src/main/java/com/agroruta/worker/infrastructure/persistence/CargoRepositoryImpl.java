@@ -27,11 +27,6 @@ class CargoRepositoryImpl implements CargoRepository {
     }
 
     @Override
-    public List<Cargo> listarTodos() {
-        return jpa.findAll().stream().map(WorkerMapper::toDomain).collect(Collectors.toList());
-    }
-
-    @Override
     public List<Cargo> listarActivos() {
         return jpa.findByActivoTrue().stream().map(WorkerMapper::toDomain).collect(Collectors.toList());
     }
@@ -41,16 +36,6 @@ class CargoRepositoryImpl implements CargoRepository {
         return jpa.findByActivoTrueAndAgricultorId(agricultorId).stream()
                 .map(WorkerMapper::toDomain)
                 .collect(Collectors.toList());
-    }
-
-    @Override
-    public boolean existsByNombre(String nombre) {
-        return jpa.existsByNombre(nombre);
-    }
-
-    @Override
-    public boolean existsByNombreAndIdNot(String nombre, Long id) {
-        return jpa.existsByNombreAndIdNot(nombre, id);
     }
 
     @Override

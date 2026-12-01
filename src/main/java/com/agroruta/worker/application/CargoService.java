@@ -8,6 +8,7 @@ import com.agroruta.worker.application.ports.out.CargoRepository;
 import com.agroruta.worker.domain.Cargo;
 import com.agroruta.worker.domain.ModalidadPago;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -111,7 +112,7 @@ public class CargoService implements CargoUseCase {
 
     @Override
     public List<Cargo> crearTipicos(Long agricultorId) {
-        List<Cargo> creados = new java.util.ArrayList<>();
+        List<Cargo> creados = new ArrayList<>();
         for (CargoTipico t : TIPICOS) {
             if (cargoRepository.existsByNombreAndAgricultorId(t.nombre(), agricultorId)) continue;
             creados.add(crearCargo(
@@ -147,10 +148,5 @@ public class CargoService implements CargoUseCase {
     public List<Cargo> listarActivosDe(Long agricultorId) {
         if (agricultorId == null) return List.of();
         return cargoRepository.listarActivosPorAgricultor(agricultorId);
-    }
-
-    @Transactional(readOnly = true)
-    public List<Cargo> listarTodos() {
-        return cargoRepository.listarTodos();
     }
 }

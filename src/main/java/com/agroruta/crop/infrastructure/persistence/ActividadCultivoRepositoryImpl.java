@@ -4,6 +4,7 @@ import com.agroruta.crop.application.ports.out.ActividadCultivoRepository;
 import com.agroruta.crop.domain.ActividadCultivo;
 import com.agroruta.crop.domain.TipoActividad;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -40,6 +41,14 @@ public class ActividadCultivoRepositoryImpl implements ActividadCultivoRepositor
         return jpaRepository.findBySiembraId(siembraId).stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ActividadCultivo> findBySiembraIds(Collection<Long> siembraIds) {
+        if (siembraIds.isEmpty()) return List.of();
+        return jpaRepository.findBySiembraIdIn(siembraIds).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override

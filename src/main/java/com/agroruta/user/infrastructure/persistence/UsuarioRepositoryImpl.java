@@ -62,7 +62,7 @@ public class UsuarioRepositoryImpl implements UsuarioRepository {
         return jpaRepository.countByRolAndActivoTrue(rol);
     }
 
-    // --- MÉTODOS AUXILIARES PARA MAPEAR (Convertir) ---
+    // Conversión entre la entidad JPA y el dominio
     // Pasan los datos de la clase del Dominio a la clase de la Base de Datos y viceversa
 
     private UsuarioEntity toEntity(Usuario domain) {

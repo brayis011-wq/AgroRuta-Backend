@@ -48,6 +48,4 @@ public interface CargoUseCase {
 
     /** Cargos activos de un agricultor. Si agricultorId es null devuelve lista vacía. */
     List<Cargo> listarActivosDe(Long agricultorId);
-
-    List<Cargo> listarTodos();
 }

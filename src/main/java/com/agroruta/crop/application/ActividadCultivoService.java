@@ -29,19 +29,20 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
 
     private final ActividadCultivoRepository actividadRepository;
     private final SiembraUseCase siembraUseCase;
+    /** Bodega de insumos: cada actividad con insumo descuenta de ella */
+    private final InventarioPort inventario;
 
-    public ActividadCultivoService(ActividadCultivoRepository actividadRepository, SiembraUseCase siembraUseCase) {
+    private final LoteRepository loteRepository;
+    private final FincaRepository fincaRepository;
+
+    public ActividadCultivoService(
+            ActividadCultivoRepository actividadRepository,
+            SiembraUseCase siembraUseCase,
+            InventarioPort inventario,
+            LoteRepository loteRepository,
+            FincaRepository fincaRepository) {
         this.actividadRepository = actividadRepository;
         this.siembraUseCase = siembraUseCase;
-    }
-
-    // ── Bodega de insumos (null en pruebas que no la usan) ──
-    private InventarioPort inventario;
-    private LoteRepository loteRepository;
-    private FincaRepository fincaRepository;
-
-    @org.springframework.beans.factory.annotation.Autowired(required = false)
-    void setBodega(InventarioPort inventario, LoteRepository loteRepository, FincaRepository fincaRepository) {
         this.inventario = inventario;
         this.loteRepository = loteRepository;
         this.fincaRepository = fincaRepository;
@@ -52,7 +53,6 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
      * se escribió el costo, lo calcula a precio promedio de compra. Sin insumo de la bodega, el producto vuelve.
      */
     private ActividadCultivo sincronizarBodega(ActividadCultivo a) {
-        if (inventario == null) return a;
         UsoInsumo uso = a.usoInsumo();
         if (uso == null || !uso.descuentaDeBodega()) {
             inventario.quitarUsoDeActividad(a.getId());
@@ -70,7 +70,6 @@ public class ActividadCultivoService implements ActividadCultivoUseCase {
     }
 
     private Long agricultorDe(Long siembraId) {
-        if (loteRepository == null || fincaRepository == null) return null;
         Siembra s = siembraUseCase.buscarSiembraPorId(siembraId);
         if (s.getLoteId() == null) return null;
         return loteRepository

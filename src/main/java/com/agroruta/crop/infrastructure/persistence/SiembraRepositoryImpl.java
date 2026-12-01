@@ -3,6 +3,7 @@ package com.agroruta.crop.infrastructure.persistence;
 import com.agroruta.crop.application.ports.out.SiembraRepository;
 import com.agroruta.crop.domain.EstadoCultivo;
 import com.agroruta.crop.domain.Siembra;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -47,6 +48,14 @@ public class SiembraRepositoryImpl implements SiembraRepository {
         return jpaRepository.findByLoteIdAndEliminadoEnIsNullOrderByFechaSiembraDescIdDesc(loteId).stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Siembra> findHistorialByLoteIds(Collection<Long> loteIds) {
+        if (loteIds.isEmpty()) return List.of();
+        return jpaRepository.findByLoteIdInAndEliminadoEnIsNullOrderByFechaSiembraDescIdDesc(loteIds).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.agroruta.crop.infrastructure.persistence;
 import com.agroruta.crop.application.ports.out.LoteRepository;
 import com.agroruta.crop.domain.EstadoCultivo;
 import com.agroruta.crop.domain.Lote;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -36,6 +37,14 @@ public class LoteRepositoryImpl implements LoteRepository {
         return jpaRepository.findByFincaIdAndEliminadoEnIsNull(fincaId).stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Lote> findByFincaIds(Collection<Long> fincaIds) {
+        if (fincaIds.isEmpty()) return List.of();
+        return jpaRepository.findByFincaIdInAndEliminadoEnIsNull(fincaIds).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override

@@ -18,6 +18,8 @@ import com.agroruta.worker.domain.ResumenPagos;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -103,8 +105,8 @@ public class PagoService implements PagoUseCase {
         if (nominaIds == null || nominaIds.isEmpty()) {
             throw new DatoInvalidoException("Elige al menos una nómina para pagar.");
         }
-        List<Pago> pagos = new java.util.ArrayList<>();
-        for (Long id : new java.util.LinkedHashSet<>(nominaIds)) {
+        List<Pago> pagos = new ArrayList<>();
+        for (Long id : new LinkedHashSet<>(nominaIds)) {
             Nomina nomina = nominaRepository
                     .buscarPorId(id)
                     .orElseThrow(() -> new ResourceNotFoundException("Nómina no encontrada con id: " + id));

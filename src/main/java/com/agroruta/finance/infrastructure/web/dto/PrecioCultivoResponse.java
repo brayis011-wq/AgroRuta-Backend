@@ -1,5 +1,7 @@
 package com.agroruta.finance.infrastructure.web.dto;
 
+import com.agroruta.finance.domain.PrecioCultivo;
+import com.agroruta.finance.domain.PrecioReferencia;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +19,7 @@ public record PrecioCultivoResponse(
         boolean elegido,
         List<PrecioReferenciaResponse> alternativas) {
 
-    public static PrecioCultivoResponse de(com.agroruta.finance.domain.PrecioCultivo d) {
+    public static PrecioCultivoResponse de(PrecioCultivo d) {
         return new PrecioCultivoResponse(
                 d.cultivo(),
                 d.fuente(),
@@ -43,7 +45,7 @@ public record PrecioCultivoResponse(
             BigDecimal maximoKg,
             int mercados) {
 
-        public static PrecioReferenciaResponse de(com.agroruta.finance.domain.PrecioReferencia d) {
+        public static PrecioReferenciaResponse de(PrecioReferencia d) {
             return new PrecioReferenciaResponse(
                     d.producto(), d.semana(), d.precioKg(), d.minimoKg(), d.maximoKg(), d.mercados());
         }

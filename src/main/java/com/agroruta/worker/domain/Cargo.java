@@ -1,6 +1,7 @@
 package com.agroruta.worker.domain;
 
 import com.agroruta.shared.exception.DatoInvalidoException;
+import com.agroruta.shared.exception.EstadoInvalidoException;
 import java.math.BigDecimal;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -79,7 +80,7 @@ public class Cargo {
     /** El agricultor dueño (sale de la sesión, nunca de lo que envía el cliente). No se pasa a otro dueño. */
     public void asignarAgricultor(Long dueno) {
         if (this.agricultorId != null && !this.agricultorId.equals(dueno)) {
-            throw new com.agroruta.shared.exception.EstadoInvalidoException("Ya pertenece a otro agricultor.");
+            throw new EstadoInvalidoException("Ya pertenece a otro agricultor.");
         }
         this.agricultorId = dueno;
     }

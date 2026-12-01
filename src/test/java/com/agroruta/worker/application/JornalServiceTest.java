@@ -10,6 +10,7 @@ import com.agroruta.shared.exception.ResourceNotFoundException;
 import com.agroruta.worker.application.ports.out.CultivoPort;
 import com.agroruta.worker.application.ports.out.JornalRepository;
 import com.agroruta.worker.application.ports.out.LaborRepository;
+import com.agroruta.worker.application.ports.out.NominaRepository;
 import com.agroruta.worker.application.ports.out.TrabajadorRepository;
 import com.agroruta.worker.domain.*;
 import com.agroruta.worker.domain.CultivoInfo;
@@ -41,6 +42,9 @@ class JornalServiceTest {
 
     @Mock
     private CultivoPort cultivoPort;
+
+    @Mock
+    private NominaRepository nominaRepository;
 
     @org.mockito.Spy
     java.time.Clock reloj = new com.agroruta.shared.prueba.RelojDePrueba();

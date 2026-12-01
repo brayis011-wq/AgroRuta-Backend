@@ -1,6 +1,7 @@
 package com.agroruta.notification.domain;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
@@ -82,7 +83,7 @@ public final class CifradoWebPush {
             cuerpo.write(publicaServidor);
             cuerpo.write(cifrado);
             return cuerpo.toByteArray();
-        } catch (GeneralSecurityException | java.io.IOException | IllegalArgumentException e) {
+        } catch (GeneralSecurityException | IOException | IllegalArgumentException e) {
             throw new IllegalArgumentException("No se pudo cifrar el aviso push: " + e.getMessage(), e);
         }
     }

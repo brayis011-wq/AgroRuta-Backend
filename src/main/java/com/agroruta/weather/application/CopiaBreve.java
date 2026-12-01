@@ -2,6 +2,7 @@ package com.agroruta.weather.application;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
@@ -40,10 +41,10 @@ final class CopiaBreve<T> {
 
     /** Dos decimales ≈ 1 km: fincas vecinas comparten la misma copia */
     static String lugar(double lat, double lon) {
-        return String.format(java.util.Locale.ROOT, "%.2f,%.2f", lat, lon);
+        return String.format(Locale.ROOT, "%.2f,%.2f", lat, lon);
     }
 
     static String ciudad(String nombre) {
-        return nombre == null ? "" : nombre.trim().toLowerCase(java.util.Locale.ROOT);
+        return nombre == null ? "" : nombre.trim().toLowerCase(Locale.ROOT);
     }
 }

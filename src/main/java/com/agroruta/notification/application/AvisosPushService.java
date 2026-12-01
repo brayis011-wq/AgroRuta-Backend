@@ -15,6 +15,7 @@ import java.net.URI;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -134,7 +135,7 @@ public class AvisosPushService implements AvisosPushUseCase {
             String host = u.getHost();
             if (!"https".equalsIgnoreCase(u.getScheme()) || host == null || u.getUserInfo() != null) return false;
             if (u.getPort() != -1 && u.getPort() != 443) return false;
-            String h = host.toLowerCase(java.util.Locale.ROOT);
+            String h = host.toLowerCase(Locale.ROOT);
             return SERVICIOS.stream().anyMatch(s -> h.equals(s) || h.endsWith("." + s));
         } catch (IllegalArgumentException e) {
             return false;

@@ -4,6 +4,7 @@ import com.agroruta.crop.application.ports.out.CosechaRepository;
 import com.agroruta.crop.domain.CalidadCosecha;
 import com.agroruta.crop.domain.Cosecha;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -35,6 +36,14 @@ public class CosechaRepositoryImpl implements CosechaRepository {
         return jpaRepository.findBySiembraId(siembraId).stream()
                 .map(this::toDomain)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Cosecha> findBySiembraIds(Collection<Long> siembraIds) {
+        if (siembraIds.isEmpty()) return List.of();
+        return jpaRepository.findBySiembraIdIn(siembraIds).stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override
@@ -72,7 +81,7 @@ public class CosechaRepositoryImpl implements CosechaRepository {
 
     private Cosecha toDomain(CosechaEntity entity) {
         return Cosecha.reconstituir()
-                .recolectores(java.util.List.of())
+                .recolectores(List.of())
                 .id(entity.getId())
                 .fecha(entity.getFecha())
                 .cantidadKg(entity.getCantidadKg())

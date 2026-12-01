@@ -1,5 +1,8 @@
 package com.agroruta.worker.domain;
 
+import com.agroruta.shared.exception.DatoInvalidoException;
+import com.agroruta.shared.exception.EstadoInvalidoException;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,7 +36,7 @@ public class Labor {
 
     /** La puede usar en sus jornales: es común o es suya. */
     public boolean visiblePara(Long agricultorId) {
-        return esComun() || java.util.Objects.equals(this.agricultorId, agricultorId);
+        return esComun() || Objects.equals(this.agricultorId, agricultorId);
     }
 
     public void desactivar() {
@@ -47,7 +50,7 @@ public class Labor {
     /** El agricultor dueño (sale de la sesión, nunca de lo que envía el cliente). No se pasa a otro dueño. */
     public void asignarAgricultor(Long dueno) {
         if (this.agricultorId != null && !this.agricultorId.equals(dueno)) {
-            throw new com.agroruta.shared.exception.EstadoInvalidoException("Ya pertenece a otro agricultor.");
+            throw new EstadoInvalidoException("Ya pertenece a otro agricultor.");
         }
         this.agricultorId = dueno;
     }
@@ -55,7 +58,7 @@ public class Labor {
     /** Nuevo nombre (ya limpio y revisado que no se repita) y descripción */
     public void renombrar(String nuevoNombre, String nuevaDescripcion) {
         if (nuevoNombre == null || nuevoNombre.isBlank()) {
-            throw new com.agroruta.shared.exception.DatoInvalidoException("El nombre de la labor es obligatorio.");
+            throw new DatoInvalidoException("El nombre de la labor es obligatorio.");
         }
         this.nombre = nuevoNombre;
         this.descripcion = nuevaDescripcion;

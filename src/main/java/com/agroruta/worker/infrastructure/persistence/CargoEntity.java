@@ -1,5 +1,6 @@
 package com.agroruta.worker.infrastructure.persistence;
 
+import com.agroruta.worker.domain.ModalidadPago;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import lombok.Getter;
@@ -37,7 +38,7 @@ public class CargoEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "modalidad_pago", nullable = false, length = 10)
-    private com.agroruta.worker.domain.ModalidadPago modalidadPago = com.agroruta.worker.domain.ModalidadPago.JORNAL;
+    private ModalidadPago modalidadPago = ModalidadPago.JORNAL;
 
     @Column(name = "valor_kilo", precision = 14, scale = 2)
     private BigDecimal valorKilo;

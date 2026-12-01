@@ -171,7 +171,7 @@ public class Jornal {
 
     /** Corrige el día del jornal (solo si no está en una nómina aprobada o pagada: lo revisa el servicio) */
     public void moverA(LocalDate nuevaFecha) {
-        if (liquidado) throw new com.agroruta.shared.exception.EstadoInvalidoException("El jornal ya se pagó.");
+        if (liquidado) throw new EstadoInvalidoException("El jornal ya se pagó.");
         this.fecha = nuevaFecha;
     }
 }

@@ -2,6 +2,7 @@ package com.agroruta.worker.domain;
 
 import com.agroruta.shared.exception.EstadoInvalidoException;
 import java.time.LocalDate;
+import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -73,7 +74,7 @@ public class Trabajador {
     }
 
     public static String iniciales(String nombre, String apellido) {
-        String r = (primera(nombre) + primera(apellido)).toUpperCase(java.util.Locale.ROOT);
+        String r = (primera(nombre) + primera(apellido)).toUpperCase(Locale.ROOT);
         return r.isEmpty() ? "?" : r;
     }
 
@@ -151,7 +152,7 @@ public class Trabajador {
     /** El agricultor dueño (sale de la sesión, nunca de lo que envía el cliente). No se pasa a otro dueño. */
     public void asignarAgricultor(Long dueno) {
         if (this.agricultorId != null && !this.agricultorId.equals(dueno)) {
-            throw new com.agroruta.shared.exception.EstadoInvalidoException("Ya pertenece a otro agricultor.");
+            throw new EstadoInvalidoException("Ya pertenece a otro agricultor.");
         }
         this.agricultorId = dueno;
     }

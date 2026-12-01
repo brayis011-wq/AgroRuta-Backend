@@ -7,9 +7,11 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -41,15 +43,13 @@ public class UsoAplicacionJdbc implements UsoAplicacionPort {
     @Override
     public List<UsoAplicacion.Semana> personasPorSemana(LocalDate desde) {
         // Se agrupa en Java por lunes: así no depende de cómo cuenta las semanas MySQL o TiDB
-        Map<LocalDate, java.util.Set<Long>> porSemana = new TreeMap<>();
+        Map<LocalDate, Set<Long>> porSemana = new TreeMap<>();
         jdbc.query(
                 "SELECT usuario_id, dia FROM actividad_diaria WHERE dia >= ?",
                 rs -> {
                     LocalDate dia = rs.getDate(2).toLocalDate();
                     LocalDate lunes = dia.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-                    porSemana
-                            .computeIfAbsent(lunes, k -> new java.util.HashSet<>())
-                            .add(rs.getLong(1));
+                    porSemana.computeIfAbsent(lunes, k -> new HashSet<>()).add(rs.getLong(1));
                 },
                 Date.valueOf(desde));
         List<UsoAplicacion.Semana> semanas = new ArrayList<>();

@@ -3,11 +3,18 @@ package com.agroruta.weather.infrastructure;
 import com.agroruta.shared.exception.ExternalApiException;
 import com.agroruta.shared.util.ZonaHoraria;
 import com.agroruta.weather.application.ports.out.WeatherApiPort;
+import com.agroruta.weather.domain.FranjaClima;
 import com.agroruta.weather.domain.Pronostico;
 import com.agroruta.weather.domain.Weather;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
 @Component
@@ -41,12 +48,7 @@ public class OpenWeatherAdapter implements WeatherApiPort {
     @SuppressWarnings("unchecked")
     public Pronostico fetchPronostico24h(double lat, double lon) {
         String url = String.format(
-                java.util.Locale.ROOT,
-                "%s/forecast?lat=%s&lon=%s&cnt=8&appid=%s&units=metric",
-                baseUrl,
-                lat,
-                lon,
-                apiKey);
+                Locale.ROOT, "%s/forecast?lat=%s&lon=%s&cnt=8&appid=%s&units=metric", baseUrl, lat, lon, apiKey);
         try {
             Map<String, Object> response = restTemplate.getForObject(url, Map.class);
             List<Map<String, Object>> franjas =
@@ -57,22 +59,16 @@ public class OpenWeatherAdapter implements WeatherApiPort {
         } catch (ExternalApiException e) {
             throw e;
         } catch (RuntimeException e) {
-            // Sin el mensaje original: trae la URL con la clave de la API, y este mensaje llega al navegador
-            throw new ExternalApiException("Error al consultar el pronóstico de OpenWeatherMap", e);
+            throw sinClave("Error al consultar el pronóstico de OpenWeatherMap", e);
         }
     }
 
     /** 16 franjas de 3 horas = 48 horas */
     @Override
     @SuppressWarnings("unchecked")
-    public List<com.agroruta.weather.domain.FranjaClima> fetchFranjas48h(double lat, double lon) {
+    public List<FranjaClima> fetchFranjas48h(double lat, double lon) {
         String url = String.format(
-                java.util.Locale.ROOT,
-                "%s/forecast?lat=%s&lon=%s&cnt=16&appid=%s&units=metric",
-                baseUrl,
-                lat,
-                lon,
-                apiKey);
+                Locale.ROOT, "%s/forecast?lat=%s&lon=%s&cnt=16&appid=%s&units=metric", baseUrl, lat, lon, apiKey);
         try {
             Map<String, Object> response = restTemplate.getForObject(url, Map.class);
             List<Map<String, Object>> franjas =
@@ -83,23 +79,22 @@ public class OpenWeatherAdapter implements WeatherApiPort {
         } catch (ExternalApiException e) {
             throw e;
         } catch (RuntimeException e) {
-            // Sin el mensaje original: trae la URL con la clave de la API
-            throw new ExternalApiException("Error al consultar el pronóstico de OpenWeatherMap", e);
+            throw sinClave("Error al consultar el pronóstico de OpenWeatherMap", e);
         }
     }
 
-    private static final java.time.ZoneId ZONA = ZonaHoraria.COLOMBIA;
+    private static final ZoneId ZONA = ZonaHoraria.COLOMBIA;
 
     @SuppressWarnings("unchecked")
-    static List<com.agroruta.weather.domain.FranjaClima> franjas(List<Map<String, Object>> lista) {
-        List<com.agroruta.weather.domain.FranjaClima> res = new java.util.ArrayList<>();
+    static List<FranjaClima> franjas(List<Map<String, Object>> lista) {
+        List<FranjaClima> res = new ArrayList<>();
         for (Map<String, Object> f : lista) {
             if (!(f.get("dt") instanceof Number dt)) continue;
             Map<String, Object> main = (Map<String, Object>) f.get("main");
             Map<String, Object> rain = (Map<String, Object>) f.get("rain");
             Map<String, Object> wind = (Map<String, Object>) f.get("wind");
-            res.add(new com.agroruta.weather.domain.FranjaClima(
-                    java.time.LocalDateTime.ofInstant(java.time.Instant.ofEpochSecond(dt.longValue()), ZONA),
+            res.add(new FranjaClima(
+                    LocalDateTime.ofInstant(Instant.ofEpochSecond(dt.longValue()), ZONA),
                     main == null ? 0 : numero(main.get("temp"), 0),
                     rain == null ? 0 : numero(rain.get("3h"), 0),
                     numero(f.get("pop"), 0),
@@ -156,8 +151,18 @@ public class OpenWeatherAdapter implements WeatherApiPort {
         } catch (ExternalApiException e) {
             throw e;
         } catch (RuntimeException e) {
-            // Sin el mensaje original: trae la URL con la clave de la API, y este mensaje llega al navegador
-            throw new ExternalApiException("Error al consultar OpenWeatherMap", e);
+            throw sinClave("Error al consultar OpenWeatherMap", e);
         }
+    }
+
+    /**
+     * Error del servicio sin la excepción original: su mensaje (y su traza en el log) lleva la URL con
+     * {@code appid}, o sea la clave de la API. Solo se conserva el código HTTP o el tipo de falla.
+     */
+    static ExternalApiException sinClave(String mensaje, RuntimeException causa) {
+        String detalle = causa instanceof RestClientResponseException r
+                ? "HTTP " + r.getStatusCode().value()
+                : causa.getClass().getSimpleName();
+        return new ExternalApiException(mensaje + " (" + detalle + ")");
     }
 }

@@ -1,5 +1,6 @@
 package com.agroruta.notification.infrastructure.web;
 
+import com.agroruta.finance.application.ports.in.PreciosReferenciaUseCase;
 import com.agroruta.notification.application.ports.in.AlertasDiariasUseCase;
 import com.agroruta.shared.maintenance.LimpiezaDatosVencidos;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,13 +31,13 @@ public class TareasController {
 
     private final AlertasDiariasUseCase alertas;
     private final LimpiezaDatosVencidos limpieza;
-    private final com.agroruta.finance.application.ports.in.PreciosReferenciaUseCase precios;
+    private final PreciosReferenciaUseCase precios;
     private final String token;
 
     public TareasController(
             AlertasDiariasUseCase alertas,
             LimpiezaDatosVencidos limpieza,
-            com.agroruta.finance.application.ports.in.PreciosReferenciaUseCase precios,
+            PreciosReferenciaUseCase precios,
             @Value("${tareas.token:}") String token) {
         this.alertas = alertas;
         this.limpieza = limpieza;
@@ -91,7 +93,7 @@ public class TareasController {
         }
         try (InputStream cuerpo = descomprimir(pedido.getInputStream())) {
             var estado = precios.cargarRespuesta(cuerpo);
-            Map<String, Object> r = new java.util.LinkedHashMap<>();
+            Map<String, Object> r = new LinkedHashMap<>();
             r.put("semana", String.valueOf(estado.ultimaSemana()));
             r.put("actualizadoEn", String.valueOf(estado.actualizadoEn()));
             return ResponseEntity.ok(r);

@@ -2,6 +2,7 @@ package com.agroruta.report.domain;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Locale;
 
 public record WorkerPayrollDetail(
         Long workerId,
@@ -37,6 +38,6 @@ public record WorkerPayrollDetail(
         String[] p = nombre == null ? new String[0] : nombre.strip().split("\\s+");
         if (p.length == 0 || p[0].isEmpty()) return "?";
         String r = p[0].substring(0, 1) + (p.length > 1 ? p[p.length - 1].substring(0, 1) : "");
-        return r.toUpperCase(java.util.Locale.ROOT);
+        return r.toUpperCase(Locale.ROOT);
     }
 }

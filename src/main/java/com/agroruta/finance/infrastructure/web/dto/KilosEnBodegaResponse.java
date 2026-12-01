@@ -1,5 +1,6 @@
 package com.agroruta.finance.infrastructure.web.dto;
 
+import com.agroruta.finance.domain.KilosEnBodega;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -17,7 +18,7 @@ public record KilosEnBodegaResponse(
         BigDecimal kgSinCosecha,
         BigDecimal kgDisponibles) {
 
-    public static KilosEnBodegaResponse de(com.agroruta.finance.domain.KilosEnBodega d) {
+    public static KilosEnBodegaResponse de(KilosEnBodega d) {
         return new KilosEnBodegaResponse(
                 d.siembraId(),
                 d.cultivo(),

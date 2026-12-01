@@ -8,6 +8,7 @@ import com.agroruta.worker.application.ports.in.RecolectoresCosechaUseCase.Recol
 import com.agroruta.worker.domain.EstadoNomina;
 import com.agroruta.worker.domain.Jornal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -52,7 +53,7 @@ public class RecolectoresPortAdapter implements RecolectoresPort {
                     boolean editable = !j.isLiquidado()
                             && (estado == null || estado == EstadoNomina.PENDIENTE || estado == EstadoNomina.ANULADA);
                     resultado
-                            .computeIfAbsent(j.getCosechaId(), k -> new java.util.ArrayList<>())
+                            .computeIfAbsent(j.getCosechaId(), k -> new ArrayList<>())
                             .add(new RecolectorCosecha(
                                     j.getId(),
                                     j.getTrabajador().getId(),

@@ -1,5 +1,6 @@
 package com.agroruta.notification.infrastructure.web.dto;
 
+import com.agroruta.weather.domain.ConsejoClima;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -18,7 +19,7 @@ public record ConsejoClimaResponse(
         LocalDateTime ventanaFin,
         Double valor) {
 
-    public static ConsejoClimaResponse de(com.agroruta.weather.domain.ConsejoClima d) {
+    public static ConsejoClimaResponse de(ConsejoClima d) {
         return new ConsejoClimaResponse(
                 d.tipo() == null ? null : d.tipo().name(),
                 d.nivel() == null ? null : d.nivel().name(),

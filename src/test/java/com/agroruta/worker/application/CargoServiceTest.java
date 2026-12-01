@@ -256,30 +256,4 @@ class CargoServiceTest {
         assertTrue(cargoService.listarActivosDe(null).isEmpty());
         verifyNoInteractions(cargoRepository);
     }
-
-    // ── listarTodos ───────────────────────────────────────────────────────
-
-    @Test
-    @DisplayName("listarTodos debe retornar todos los cargos sin importar estado")
-    void listarTodos_debeRetornarTodosLosCargos() {
-        Cargo inactivo = new Cargo(3L, "Auxiliar", "Desc 3", new BigDecimal("60000"), false);
-
-        List<Cargo> todos = List.of(cargoBase, inactivo);
-        when(cargoRepository.listarTodos()).thenReturn(todos);
-
-        List<Cargo> resultado = cargoService.listarTodos();
-
-        assertEquals(2, resultado.size());
-        verify(cargoRepository).listarTodos();
-    }
-
-    @Test
-    @DisplayName("listarTodos debe retornar lista vacía cuando no hay cargos")
-    void listarTodos_sinCargos_debeRetornarListaVacia() {
-        when(cargoRepository.listarTodos()).thenReturn(List.of());
-
-        List<Cargo> resultado = cargoService.listarTodos();
-
-        assertTrue(resultado.isEmpty());
-    }
 }

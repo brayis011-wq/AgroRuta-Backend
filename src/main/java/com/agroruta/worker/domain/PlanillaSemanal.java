@@ -1,7 +1,9 @@
 package com.agroruta.worker.domain;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /**
  * La cuadrícula de jornales de una semana: los trabajadores activos (y los que tuvieron jornal
@@ -14,8 +16,8 @@ public record PlanillaSemanal(
         LocalDate fin,
         List<Trabajador> trabajadores,
         List<Jornal> jornales,
-        java.util.Map<Long, EstadoNomina> enNomina) {
+        Map<Long, EstadoNomina> enNomina) {
 
     /** Un jornal para anotar desde la planilla. kilos solo para los cargos que se pagan por kilo. */
-    public record Entrada(Long trabajadorId, LocalDate fecha, java.math.BigDecimal kilos) {}
+    public record Entrada(Long trabajadorId, LocalDate fecha, BigDecimal kilos) {}
 }

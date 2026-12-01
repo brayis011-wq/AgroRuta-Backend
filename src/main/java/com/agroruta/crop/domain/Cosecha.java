@@ -3,6 +3,7 @@ package com.agroruta.crop.domain;
 import com.agroruta.shared.util.Dinero;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -26,7 +27,7 @@ public class Cosecha {
     /** Se registró dentro del periodo de carencia de una fumigación (la persona lo confirmó) */
     private boolean enCarencia;
     /** Quién la recogió (sus jornales); no se guarda aquí, lo llena el servicio al leerla */
-    private java.util.List<RecolectorCosecha> recolectores = java.util.List.of();
+    private List<RecolectorCosecha> recolectores = List.of();
 
     public Cosecha(
             Long id, LocalDate fecha, Double cantidadKg, CalidadCosecha calidad, String observaciones, Long siembraId) {
@@ -49,7 +50,7 @@ public class Cosecha {
     }
 
     /** Quién la recogió (viene del módulo de trabajadores; no se guarda con la cosecha) */
-    public void adjuntarRecolectores(java.util.List<RecolectorCosecha> lista) {
+    public void adjuntarRecolectores(List<RecolectorCosecha> lista) {
         this.recolectores = lista;
     }
 
@@ -63,7 +64,7 @@ public class Cosecha {
     }
 
     /** Nunca null: sin recolectores anotados es una lista vacía */
-    public java.util.List<RecolectorCosecha> getRecolectores() {
-        return recolectores == null ? java.util.List.of() : recolectores;
+    public List<RecolectorCosecha> getRecolectores() {
+        return recolectores == null ? List.of() : recolectores;
     }
 }

@@ -5,6 +5,7 @@ import com.agroruta.report.domain.AplicacionCampo;
 import com.agroruta.report.domain.GastosGenerales;
 import com.agroruta.report.domain.Periodo;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
@@ -107,7 +108,7 @@ public class CampoQueryJdbc implements CampoQueryPort {
     }
 
     private static BigDecimal pesos(BigDecimal v) {
-        return v == null ? BigDecimal.ZERO : v.setScale(0, java.math.RoundingMode.HALF_UP);
+        return v == null ? BigDecimal.ZERO : v.setScale(0, RoundingMode.HALF_UP);
     }
 
     private static Double numero(Object o) {

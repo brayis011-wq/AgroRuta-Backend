@@ -1,5 +1,6 @@
 package com.agroruta.finance.infrastructure.web.dto;
 
+import com.agroruta.finance.domain.EstadoPrecios;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -12,7 +13,7 @@ public record EstadoPreciosResponse(
         LocalDateTime ultimoIntento,
         String ultimoError) {
 
-    public static EstadoPreciosResponse de(com.agroruta.finance.domain.EstadoPrecios d) {
+    public static EstadoPreciosResponse de(EstadoPrecios d) {
         return new EstadoPreciosResponse(
                 d.hayPrecios(),
                 d.ultimaSemana(),

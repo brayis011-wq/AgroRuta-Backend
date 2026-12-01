@@ -1,5 +1,6 @@
 package com.agroruta.inventory.infrastructure.web.dto;
 
+import com.agroruta.inventory.domain.StockInsumo;
 import java.time.LocalDate;
 
 /** Respuesta de la API con la misma forma que StockInsumo: así un cambio en el dominio no cambia el JSON. */
@@ -15,7 +16,7 @@ public record StockInsumoResponse(
         String estado,
         LocalDate ultimoMovimiento) {
 
-    public static StockInsumoResponse de(com.agroruta.inventory.domain.StockInsumo d) {
+    public static StockInsumoResponse de(StockInsumo d) {
         return new StockInsumoResponse(
                 d.insumoId(),
                 d.nombre(),

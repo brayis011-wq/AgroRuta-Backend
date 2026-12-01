@@ -1,5 +1,6 @@
 package com.agroruta.finance.application.ports.in;
 
+import com.agroruta.finance.domain.KilosEnBodega;
 import com.agroruta.finance.domain.ResumenVentas;
 import com.agroruta.finance.domain.Venta;
 import java.math.BigDecimal;
@@ -41,5 +42,5 @@ public interface VentasUseCase {
     List<String> compradores(Long agricultorId);
 
     /** Kilos cosechados y vendidos por siembra: lo que queda para vender */
-    List<com.agroruta.finance.domain.KilosEnBodega> kilosEnBodega(Long agricultorId);
+    List<KilosEnBodega> kilosEnBodega(Long agricultorId);
 }

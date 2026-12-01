@@ -7,6 +7,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -71,22 +72,22 @@ public final class AlertasCultivo {
     private record Pendiente(Tipo tipo, String detalle, LocalDate fecha) {}
 
     /** Usa el mismo intervalo que el calendario (mediana entre fumigaciones, o 7 días) */
-    private static java.util.Optional<Pendiente> fumigacionPendiente(List<Fumigacion> fumigaciones, LocalDate hoy) {
+    private static Optional<Pendiente> fumigacionPendiente(List<Fumigacion> fumigaciones, LocalDate hoy) {
         LocalDate ultima = fumigaciones.stream()
                 .map(Fumigacion::getFecha)
                 .filter(Objects::nonNull)
                 .max(LocalDate::compareTo)
                 .orElse(null);
-        if (ultima == null || !ultima.isBefore(hoy)) return java.util.Optional.empty();
+        if (ultima == null || !ultima.isBefore(hoy)) return Optional.empty();
         return CalendarioCultivo.proximaFumigacion(fumigaciones, hoy).flatMap(sug -> {
             LocalDate tocaba = ultima.plusDays(sug.intervalo());
             long dias = ChronoUnit.DAYS.between(hoy, tocaba);
-            if (dias == 1) return java.util.Optional.of(new Pendiente(Tipo.FUMIGACION_MANANA, null, tocaba));
-            if (dias == 0) return java.util.Optional.of(new Pendiente(Tipo.FUMIGACION_HOY, null, tocaba));
+            if (dias == 1) return Optional.of(new Pendiente(Tipo.FUMIGACION_MANANA, null, tocaba));
+            if (dias == 0) return Optional.of(new Pendiente(Tipo.FUMIGACION_HOY, null, tocaba));
             if (dias < 0 && DIAS_RECORDAR_ATRASO.contains(-dias)) {
-                return java.util.Optional.of(new Pendiente(Tipo.FUMIGACION_ATRASADA, String.valueOf(-dias), tocaba));
+                return Optional.of(new Pendiente(Tipo.FUMIGACION_ATRASADA, String.valueOf(-dias), tocaba));
             }
-            return java.util.Optional.empty();
+            return Optional.empty();
         });
     }
 }

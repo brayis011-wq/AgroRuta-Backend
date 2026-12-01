@@ -1,5 +1,6 @@
 package com.agroruta.finance.infrastructure.web.dto;
 
+import com.agroruta.finance.domain.GastoFinca;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -13,7 +14,7 @@ public record GastoFincaResponse(
         String descripcion,
         BigDecimal monto) {
 
-    public static GastoFincaResponse de(com.agroruta.finance.domain.GastoFinca d) {
+    public static GastoFincaResponse de(GastoFinca d) {
         return new GastoFincaResponse(
                 d.id(),
                 d.fincaId(),

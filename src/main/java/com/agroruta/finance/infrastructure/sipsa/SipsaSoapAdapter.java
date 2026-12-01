@@ -23,6 +23,7 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -51,7 +52,7 @@ public class SipsaSoapAdapter implements SipsaPort {
 
     private final Duration espera;
 
-    @org.springframework.beans.factory.annotation.Autowired
+    @Autowired
     public SipsaSoapAdapter(
             @Value("${sipsa.url:https://appweb.dane.gov.co/sipsaWS/SrvSipsaUpraBeanService}") String url) {
         this(url, Duration.ofSeconds(5));

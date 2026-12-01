@@ -8,10 +8,6 @@ import org.springframework.data.repository.query.Param;
 interface JpaLaborRepository extends JpaRepository<LaborEntity, Long> {
     List<LaborEntity> findByActivaTrue();
 
-    boolean existsByNombre(String nombre); // ← nuevo
-
-    boolean existsByNombreAndIdNot(String nombre, Long id); // ← para validar en actualización
-
     /** Labores comunes y las del agricultor, activas, por nombre */
     @Query(
             "SELECT a FROM LaborEntity a WHERE a.activa = true AND (a.agricultorId IS NULL OR a.agricultorId = :agricultorId) ORDER BY a.nombre")

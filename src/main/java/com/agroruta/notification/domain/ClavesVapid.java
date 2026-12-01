@@ -16,6 +16,7 @@ import java.security.spec.ECParameterSpec;
 import java.security.spec.ECPoint;
 import java.security.spec.ECPrivateKeySpec;
 import java.security.spec.ECPublicKeySpec;
+import java.util.Arrays;
 import java.util.Base64;
 
 /**
@@ -91,8 +92,8 @@ public record ClavesVapid(String publica, String privada) {
     static ECPublicKey clavePublica(byte[] punto) throws GeneralSecurityException {
         if (punto.length != 65 || punto[0] != 4)
             throw new GeneralSecurityException("Clave pública con formato inesperado");
-        BigInteger x = new BigInteger(1, java.util.Arrays.copyOfRange(punto, 1, 33));
-        BigInteger y = new BigInteger(1, java.util.Arrays.copyOfRange(punto, 33, 65));
+        BigInteger x = new BigInteger(1, Arrays.copyOfRange(punto, 1, 33));
+        BigInteger y = new BigInteger(1, Arrays.copyOfRange(punto, 33, 65));
         ECParameterSpec curva = curva();
         // KeyFactory no comprueba que el punto esté en la curva (y² = x³ + ax + b mod p): una clave
         // inventada debilitaría el acuerdo de claves
